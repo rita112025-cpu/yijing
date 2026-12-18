@@ -315,8 +315,15 @@ function lineFromValue(value){
   };
 }
 
+/* 每枚硬幣取 crypto.getRandomValues 產生的一個位元：0 → 陰面 2，1 → 陽面 3 */
+function coinFlip(){
+  const a = new Uint8Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] & 1) ? 3 : 2;
+}
+
 function throwLine(){
-  const coins = [0,0,0].map(() => Math.random() < 0.5 ? 2 : 3);
+  const coins = [0,0,0].map(coinFlip);
   const value = coins.reduce((a,b) => a+b, 0);
   return Object.assign(lineFromValue(value), { coins });
 }
