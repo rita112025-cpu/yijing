@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>易經占卜</title>
+<meta name="claude:search" content="易經占卜工具。金錢卦（六爻納甲）、梅花易數、時間取卦三套分開起卦，列出計算過程、本卦變卦、用神或體用分析、建議與應期推估，並可保存占卜紀錄、日後標記是否應驗。朱紅底白色卦畫的繁體中文頁面，手機與電腦都能用。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <div class="ttl">
+      <h1>易經占卜</h1>
+      <p id="heroText">選一套系統，問一件事。</p>
+      <nav role="tablist" aria-label="功能">
+        <button role="tab" id="tab-cast" aria-controls="cast">起卦</button>
+        <button role="tab" id="tab-log" aria-controls="log">紀錄</button>
+        <button role="tab" id="tab-help" aria-controls="help">說明</button>
+      </nav>
+    </div>
+    <div id="heroHex" aria-hidden="true"></div>
+  </div>
+</header>
+<main>
+  <section id="cast" role="tabpanel" aria-labelledby="tab-cast">
+    <form id="form" autocomplete="off">
+      <fieldset><legend>用哪一套</legend><div id="sysBox" class="sys"></div></fieldset>
+      <fieldset><legend>問什麼</legend>
+        <div id="catBox" class="chips"></div>
+        <div id="catMore"></div>
+        <label for="q">想問的事（一次問一件，寫清楚時間和對象）</label>
+        <textarea id="q" rows="2" maxlength="300"></textarea>
+        <details id="pray"><summary>拜請文（可選）</summary>
+          <p class="hint">填了才會寫進拜請文。姓名、生辰、住處只留在這個畫面，不會存進紀錄，也不會放進給 Claude 的內容。</p>
+          <div class="two"><label>神明<input id="pGod" maxlength="40"></label><label>姓名<input id="pName" maxlength="40"></label><label>生辰<input id="pBirth" maxlength="60"></label><label>現居地<input id="pHome" maxlength="80"></label></div>
+          <div id="prayOut"></div>
+        </details>
+      </fieldset>
+      <fieldset><legend>起卦時間</legend><div id="timeBox"></div></fieldset>
+      <fieldset id="castSet"><legend>起卦</legend><div id="castBox"></div><p id="msg" role="alert"></p></fieldset>
+    </form>
+    <div id="result" tabindex="-1"></div>
+  </section>
+  <section id="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+    <h2>占卜紀錄</h2><p id="where"></p>
+    <div class="bar"><input id="find" type="search" placeholder="搜尋問題或卦名" aria-label="搜尋紀錄"><select id="flt" aria-label="篩選"><option value="">全部</option><option value="w">待驗證</option><option value="y">應驗</option><option value="p">部分應驗</option><option value="n">未應驗</option></select></div>
+    <div id="rows"></div>
+    <details id="io"><summary>備份與搬移</summary><p class="hint">換裝置或換網址時，把這段文字複製過去貼上，再按「匯入」。同一筆不會重複。</p>
+      <div class="btns"><button type="button" id="exp">產生備份文字</button><button type="button" id="saveFile" hidden>存成檔案</button><button type="button" id="imp">匯入下方文字</button></div>
+      <textarea id="ioText" rows="5" aria-label="備份文字"></textarea><p id="ioMsg" role="status"></p></details>
+  </section>
+  <section id="help" role="tabpanel" aria-labelledby="tab-help" hidden></section>
+</main>
+<footer><p>占卜是文化參考，屬於象徵性的詮釋，無法用科學方法驗證。重大醫療、投資、法律決定，請另尋專業意見。</p>
+<button type="button" id="lang">切換簡體</button></footer>
+<script src="data/yijing-data.js"></script>
+<script src="data/t2s.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
