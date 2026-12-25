@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>紫微斗數命盤</title>
+<meta name="claude:search" content="紫微斗數排盤工具（Zi Wei Dou Shu chart calculator）。輸入西曆或農曆生辰後排出十二宮方盤，可在通行版、飛星派、中州派、欽天門之間一鍵切換，疊上大限、小限、流年、流月，並儲存記錄、評論與解盤。白底深紫、字小而密的命盤介面，另有深色版。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>紫微斗數命盤</h1>
+  <nav role="tablist" aria-label="主要頁面">
+    <button type="button" role="tab" id="tab-cast" aria-controls="cast" aria-selected="true">排盤</button>
+    <button type="button" role="tab" id="tab-log" aria-controls="log" aria-selected="false">記錄</button>
+    <button type="button" role="tab" id="tab-help" aria-controls="help" aria-selected="false">說明</button>
+  </nav>
+</header>
+<main>
+<section id="cast" role="tabpanel" aria-labelledby="tab-cast">
+  <div id="sum" class="sum" hidden></div>
+  <form id="form" autocomplete="off" novalidate>
+    <div class="seg" role="radiogroup" aria-label="曆法"><label><input type="radio" name="mode" id="mode-s" value="s" checked>西曆</label><label><input type="radio" name="mode" id="mode-l" value="l">農曆</label></div>
+    <div class="row d3"><label for="fy">出生年<input id="fy" inputmode="numeric" maxlength="4" placeholder="例 1990"></label><label for="fm">月<input id="fm" inputmode="numeric" maxlength="2"></label><label for="fd">日<input id="fd" inputmode="numeric" maxlength="2"></label></div>
+    <label class="chk" id="leapBox" hidden><input type="checkbox" id="fleap">這是閏月</label>
+    <div class="row d2"><label for="fh">時（0–23）<input id="fh" inputmode="numeric" maxlength="2"></label><label for="fi">分<input id="fi" inputmode="numeric" maxlength="2"></label></div>
+    <label class="chk"><input type="checkbox" id="funk">時辰不詳</label>
+    <div class="seg" role="radiogroup" aria-label="性別"><label><input type="radio" name="sex" id="sex-m" value="男">男</label><label><input type="radio" name="sex" id="sex-f" value="女">女</label></div>
+    <div class="row d2"><label for="ftz">出生地時區<select id="ftz"></select></label><label for="fname">名稱（可不填）<input id="fname" maxlength="40" placeholder="方便日後搜尋"></label></div>
+    <div id="live" class="live" role="status"></div>
+    <button class="go" id="submit">排盤</button><p id="msg" class="warn" role="alert"></p>
+  </form>
+  <div id="view" hidden>
+    <div id="schools" class="seg four" role="group" aria-label="排盤法"></div>
+    <details id="optBox"><summary id="optSum"></summary><div id="diff"></div><div id="opts" class="row d2"></div></details>
+    <div id="unk" hidden></div>
+    <div class="cols"><div><div id="board" class="board"></div><p id="legend" class="hint"></p></div>
+    <div class="side"><div id="layers"></div><div id="detail" aria-live="polite"></div></div></div>
+    <section class="sec"><h2>解盤</h2><div id="read"></div></section>
+    <section class="sec"><h2>解釋與評論</h2><div id="notes"></div></section>
+  </div>
+</section>
+<section id="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+  <p id="where" class="hint"></p>
+  <label for="find">搜尋<input id="find" type="search" placeholder="名稱、日期、派別、星曜、備註、評論、書籍出處"></label>
+  <p id="cnt" class="hint" role="status"></p>
+  <div id="rows"></div>
+</section>
+<section id="help" role="tabpanel" aria-labelledby="tab-help" hidden></section>
+</main>
+<dialog id="dlg"><form method="dialog"><p id="dlgText"></p><div class="btns"><button value="no" id="dlgNo">先不要</button><button value="yes" id="dlgYes" class="danger">刪除</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
