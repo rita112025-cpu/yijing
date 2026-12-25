@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吠陀占星命盤｜Lahiri 恆星黃道・整宮制</title>
+<meta name="description" content="純前端吠陀占星（Jyotisha）排盤：Lahiri 歲差、整宮制、南印度與北印度盤面、星宿與 Vimshottari 大運。">
+<style>
+:root{
+  --paper:#E9ECE3; --ink:#1B2320; --card:#F3F5EE; --border:#C3CABB;
+  --red:#B23A2E; --muted:#5A665E; --accent-soft:#E2E7D8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  line-height:1.65; font-size:16px;
+}
+h1,h2,h3,.serif{font-family:"Songti TC","PMingLiU","Noto Serif TC","SimSun",serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px 14px 48px}
+a{color:var(--red)}
+.back{display:inline-block;margin:6px 0 14px;text-decoration:none;font-size:15px}
+.back:hover{text-decoration:underline}
+header.page{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+header.page h1{font-size:30px;margin:0 0 6px;letter-spacing:.04em}
+header.page p{margin:0;color:var(--muted);font-size:14.5px}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:18px 16px;margin:0 0 18px;
+}
+.card h2{font-size:21px;margin:0 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.card h3{font-size:17px;margin:18px 0 8px}
+.note{font-size:13.5px;color:var(--muted)}
+.warn{
+  border:1px solid var(--red);color:var(--red);border-radius:8px;
+  padding:10px 12px;margin:12px 0;font-size:14.5px;background:#F7EFEA;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .full{grid-column:1/-1}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}.grid .span2{grid-column:span 2}}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input,select,textarea{
+  width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;
+  background:#FBFCF8;color:var(--ink);font-size:16px;font-family:inherit;
+}
+input.invalid,select.invalid{border-color:var(--red);outline:1px solid var(--red)}
+.err{display:none;color:var(--red);font-size:13px;margin-top:3px}
+.err.show{display:block}
+.checkrow{display:flex;align-items:flex-start;gap:8px;font-weight:400}
+.checkrow input{width:auto;margin-top:5px;transform:scale(1.25)}
+button{
+  appearance:none;border:1px solid var(--ink);background:var(--ink);color:#F3F5EE;
+  padding:11px 20px;border-radius:8px;font-size:16px;cursor:pointer;font-family:inherit;
+}
+button.secondary{background:transparent;color:var(--ink)}
+button.small{padding:7px 12px;font-size:14px}
+button:active{transform:translateY(1px)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.toggle{display:flex;gap:0;margin:0 0 14px}
+.toggle button{border-radius:0;background:transparent;color:var(--ink)}
+.toggle button:first-child{border-radius:8px 0 0 8px}
+.toggle button:last-child{border-radius:0 8px 8px 0;border-left:none}
+.toggle button.on{background:var(--ink);color:#F3F5EE}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:720px){.summary{grid-template-columns:repeat(4,1fr)}}
+.summary .box{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:#FBFCF8}
+.summary .k{font-size:13px;color:var(--muted)}
+.summary .v{font-size:19px;font-weight:700;font-family:"Songti TC","PMingLiU","Noto Serif TC",serif}
+.summary .v .red{color:var(--red)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--border);padding:8px 8px;text-align:left;white-space:nowrap}
+th{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-size:15px;background:var(--accent-soft)}
+tr.current td{background:#F1E4DC;font-weight:700}
+.tag{display:inline-block;border:1px solid var(--red);color:var(--red);border-radius:999px;
+  padding:0 8px;font-size:12.5px;line-height:1.7;vertical-align:middle}
+.tag.plain{border-color:var(--border);color:var(--muted)}
+/* 南印度盤 */
+.south{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);max-width:560px;margin:0 auto;background:#FBFCF8}
+.south .cell{border:1px solid var(--border);aspect-ratio:1;padding:5px 6px;font-size:13px;overflow:hidden;position:relative}
+.south .cell .sign{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-weight:700;font-size:14px;color:var(--muted)}
+.south .cell.asc{background:#F1E4DC}
+.south .cell.asc .sign{color:var(--red)}
+.south .pl{display:inline-block;margin:1px 4px 1px 0;font-weight:600}
+.south .pl small{color:var(--muted);font-weight:400}
+.south .center{grid-column:2/span 2;grid-row:2/span 2;border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px}
+.south .center .t{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-size:19px;font-weight:700}
+.south .center .s{font-size:13.5px;color:var(--muted)}
+/* 北印度盤 */
+.north{max-width:520px;margin:0 auto}
+.north svg{width:100%;height:auto;display:block;background:#FBFCF8;border:2px solid var(--ink)}
+.north text{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;fill:var(--ink)}
+.north .hnum{font-size:11px;fill:var(--muted)}
+.north .hsign{font-size:12.5px;font-weight:700;fill:var(--muted)}
+.north .hpl{font-size:13.5px;font-weight:600}
+.reading p{margin:0 0 12px}
+.reading b{color:var(--red)}
+textarea.copybox{min-height:180px;font-size:13.5px;display:none;margin-top:12px}
+.record{border:1px solid var(--border);border-radius:8px;padding:12px;margin:0 0 12px;background:#FBFCF8}
+.record .meta{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.record input,.record textarea{margin-bottom:8px}
+.record textarea{min-height:44px;font-size:14.5px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:14px}
+.hidden{display:none!important}
+.status{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 回命理工具主站</a>
+  <header class="page">
+    <h1>吠陀占星命盤</h1>
+    <p>Jyotisha 排盤：恆星黃道（Lahiri 歲差）、整宮制、平均交點羅睺／計都、27 星宿與 Vimshottari 大運。純前端計算，資料只留在你的瀏覽器。</p>
+  </header>
+
+  <section class="card" aria-labelledby="input-h">
+    <h2 id="input-h">出生資料</h2>
+    <form id="chart-form" novalidate>
+      <div class="grid">
+        <div>
+          <label for="in-year">出生年（西曆）</label>
+          <input id="in-year" inputmode="numeric" autocomplete="off" placeholder="例：1990">
+          <span class="err" id="err-year"></span>
+        </div>
+        <div>
+          <label for="in-month">月</label>
+          <input id="in-month" inputmode="numeric" autocomplete="off" placeholder="1–12">
+          <span class="err" id="err-month"></span>
+        </div>
+        <div>
+          <label for="in-day">日</label>
+          <input id="in-day" inputmode="numeric" autocomplete="off" placeholder="1–31">
+          <span class="err" id="err-day"></span>
+        </div>
+        <div>
+          <label for="in-gender">性別</label>
+          <select id="in-gender">
+            <option value="">請選擇</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+          </select>
+          <span class="err" id="err-gender"></span>
+        </div>
+        <div>
+          <label for="in-hour">時（24 小時制）</label>
+          <input id="in-hour" inputmode="numeric" autocomplete="off" placeholder="0–23">
+          <span class="err" id="err-hour"></span>
+        </div>
+        <div>
+          <label for="in-minute">分</label>
+          <input id="in-minute" inputmode="numeric" autocomplete="off" placeholder="0–59">
+          <span class="err" id="err-minute"></span>
+        </div>
+        <div class="span2">
+          <label for="in-place">出生地</label>
+          <select id="in-place"></select>
+          <span class="err" id="err-place"></span>
+        </div>
+        <div id="custom-lat-wrap" class="hidden">
+          <label for="in-lat">自訂緯度（北緯為正）</label>
+          <input id="in-lat" inputmode="decimal" autocomplete="off" placeholder="例：25.03">
+          <span class="err" id="err-lat"></span>
+        </div>
+        <div id="custom-lon-wrap" class="hidden">
+          <label for="in-lon">自訂經度（東經為正）</label>
+          <input id="in-lon" inputmode="decimal" autocomplete="off" placeholder="例：121.56">
+          <span class="err" id="err-lon"></span>
+        </div>
+        <div>
+          <label for="in-tz">時區偏移（UTC+）</label>
+          <input id="in-tz" inputmode="decimal" autocomplete="off" value="8">
+          <span class="err" id="err-tz"></span>
+        </div>
+        <div class="full">
+          <label class="checkrow" for="in-unknown">
+            <input type="checkbox" id="in-unknown">
+            <span>時辰不詳（以中午 12:00 計算；上升與宮位不可靠，請只看月亮星座與大運）</span>
+          </label>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button type="submit" id="btn-calc">排盤</button>
+        <span class="status" id="form-status"></span>
+      </div>
+      <p class="note">支援年份 1800–2050。排盤後會自動保存一筆記錄到本機瀏覽器（localStorage，相同輸入不重複新增），可在下方記錄區改名、加備註或刪除。不預填任何個人資料。</p>
+    </form>
+  </section>
+
+  <div id="result" class="hidden">
+    <section class="card">
+      <h2>盤面總覽</h2>
+      <div id="result-warnings"></div>
+      <div class="summary" id="summary"></div>
+      <p class="note" id="moon-hint" style="margin-top:12px"></p>
+    </section>
+
+    <section class="card">
+      <h2>命盤圖</h2>
+      <div class="toggle" role="tablist" aria-label="盤面樣式">
+        <button type="button" id="tab-south" class="on">南印度式</button>
+        <button type="button" id="tab-north">北印度式</button>
+      </div>
+      <div id="chart-south"></div>
+      <div id="chart-north" class="hidden"></div>
+      <p class="note" id="chart-note"></p>
+    </section>
+
+    <section class="card">
+      <h2>行星表</h2>
+      <div class="tablewrap"><table id="planet-table"></table></div>
+      <p class="note">狀態依吠陀定義：擢升／落陷為各行星的擢升星座與其對宮；入廟為守護星座。羅睺、計都為平均交點，恆逆行，不另標逆行。</p>
+    </section>
+
+    <section class="card">
+      <h2>十二宮</h2>
+      <div class="tablewrap"><table id="house-table"></table></div>
+      <p class="note">整宮制：上升星座即第 1 宮，其後星座依序為第 2–12 宮。</p>
+    </section>
+
+    <section class="card">
+      <h2>Vimshottari 大運</h2>
+      <p class="note" id="dasha-intro"></p>
+      <div class="tablewrap"><table id="dasha-table"></table></div>
+      <h3 id="antar-title">目前大運的小運</h3>
+      <div class="tablewrap"><table id="antar-table"></table></div>
+      <p class="note">大運年數以 365.25 天為一年換算，起運依出生時月亮所在星宿的剩餘比例。</p>
+    </section>
+
+    <section class="card reading">
+      <h2>白話判讀</h2>
+      <div id="reading"></div>
+      <p class="note">以上為規則判讀、無 AI 即時生成；屬象徵性詮釋，非事實或預測。</p>
+      <div class="btnrow">
+        <button type="button" id="btn-copy">複製盤面文字給 AI 解析</button>
+        <span class="status" id="copy-status"></span>
+      </div>
+      <textarea class="copybox" id="copy-fallback" readonly aria-label="盤面文字（手動複製）"></textarea>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>我的記錄</h2>
+    <label for="record-search">搜尋記錄（名稱、備註或日期）</label>
+    <input id="record-search" type="search" placeholder="輸入關鍵字">
+    <div id="record-list" style="margin-top:14px"></div>
+    <p class="note">記錄只保存在這台裝置的瀏覽器（localStorage），清除瀏覽器資料會一併刪除。</p>
+  </section>
+
+  <section class="card">
+    <h2>計算方式與精度限制</h2>
+    <ul>
+      <li><b>歲差（Ayanamsa）</b>：Lahiri 近似公式 23.85306° + 0.013969° ×（年份 − 2000），熱帶黃經減歲差得恆星黃經。</li>
+      <li><b>行星</b>：JPL Keplerian elements（軌道根數，1800–2050 年適用範圍）求日心位置換算地心黃經，並加歲差進動修正至當日分點；太陽由地球位置反推。</li>
+      <li><b>月亮</b>：Meeus 簡化級數（取主要週期項）。<b>羅睺／計都</b>：Meeus 平均交點公式。</li>
+      <li><b>上升點</b>：依地方恆星時、出生地經緯度與黃赤交角計算熱帶上升，再減歲差。</li>
+      <li><b>精度</b>：行星約在角分至 0.5° 內、月亮約 0.3° 內（保守估計）；非 Swiss Ephemeris 精度。上升點對出生時間與地點敏感，接近星座交界時請以準確出生時間為準。</li>
+      <li><b>宮位</b>：整宮制（Whole Sign）。</li>
+    </ul>
+  </section>
+
+  <footer>象徵性詮釋，非事實或預測。重要決定請依現實資訊判斷。</footer>
+</div>
+<script id="vedic-core">
+/* ===== 吠陀占星計算核心（純函式，可在 Node 抽出測試） =====
+   Lahiri 歲差、整宮制、JPL Keplerian elements、Meeus 月亮簡化級數與平均交點。 */
+var VedicCore = (function () {
+  'use strict';
+  var SIGNS = ['牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座',
+               '天秤座','天蠍座','射手座','摩羯座','水瓶座','雙魚座'];
+  var SIGN_LORDS = ['火星','金星','水星','月亮','太陽','水星',
+                    '金星','火星','木星','土星','土星','木星'];
+  var PLANETS = ['太陽','月亮','火星','水星','木星','金星','土星','羅睺','計都'];
+  /* 星宿：中文對應宿名 + 英文名 + 守護大運主星 */
+  var NAKSHATRAS = [
+    ['婁宿','Ashwini','計都'],['胃宿','Bharani','金星'],['昴宿','Krittika','太陽'],
+    ['畢宿','Rohini','月亮'],['觜宿','Mrigashira','火星'],['參宿','Ardra','羅睺'],
+    ['井宿','Punarvasu','木星'],['鬼宿','Pushya','土星'],['柳宿','Ashlesha','水星'],
+    ['星宿','Magha','計都'],['張宿','Purva Phalguni','金星'],['翼宿','Uttara Phalguni','太陽'],
+    ['軫宿','Hasta','月亮'],['角宿','Chitra','火星'],['亢宿','Swati','羅睺'],
+    ['氐宿','Vishakha','木星'],['房宿','Anuradha','土星'],['心宿','Jyeshtha','水星'],
+    ['尾宿','Mula','計都'],['箕宿','Purva Ashadha','金星'],['斗宿','Uttara Ashadha','太陽'],
+    ['牛宿','Shravana','月亮'],['虛宿','Dhanishta','火星'],['危宿','Shatabhisha','羅睺'],
+    ['室宿','Purva Bhadrapada','木星'],['壁宿','Uttara Bhadrapada','土星'],['奎宿','Revati','水星']
+  ];
+  var DASHA_YEARS = {'計都':7,'金星':20,'太陽':6,'月亮':10,'火星':7,
+                     '羅睺':18,'木星':16,'土星':19,'水星':17};
+  var DASHA_ORDER = ['計都','金星','太陽','月亮','火星','羅睺','木星','土星','水星'];
+  /* 擢升星座（0=牡羊）；落陷為對宮。入廟為守護星座。 */
+  var EXALT = {'太陽':0,'月亮':1,'火星':9,'水星':5,'木星':3,'金星':11,'土星':6};
+  var OWN = {'太陽':[4],'月亮':[3],'火星':[0,7],'水星':[2,5],
+             '木星':[8,11],'金星':[1,6],'土星':[9,10]};
+  var HOUSE_THEMES = ['命宮・自我與身體','財帛宮・金錢與價值','手足宮・溝通與勇氣',
+    '田宅宮・家庭與根基','子女宮・創意與戀愛','工作宮・日常與健康習慣',
+    '夫妻宮・伴侶與合作','共享宮・共享資源與轉化','遷移宮・信念與遠行',
+    '官祿宮・事業與社會角色','福德宮・朋友與收益','玄祕宮・休息與潛意識'];
+
+  function norm360(x) { x = x % 360; return x < 0 ? x + 360 : x; }
+  function rad(d) { return d * Math.PI / 180; }
+  function deg(r) { return r * 180 / Math.PI; }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) {
+    return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  }
+  function isValidDate(y, m, d) {
+    return Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d) &&
+      m >= 1 && m <= 12 && d >= 1 && d <= daysInMonth(y, m);
+  }
+
+  /* 輸入驗證：raw 為字串欄位，回傳 {errors:{欄位:訊息}, value:{數值欄位}} */
+  function validateInput(raw) {
+    var errors = {}, v = {};
+    function intField(key, label, min, max) {
+      var s = String(raw[key] == null ? '' : raw[key]).trim();
+      if (s === '') { errors[key] = '請輸入' + label; return; }
+      if (!/^-?\d+$/.test(s)) { errors[key] = label + '須為整數'; return; }
+      var n = parseInt(s, 10);
+      if (n < min || n > max) { errors[key] = label + '須在 ' + min + '–' + max + ' 之間'; return; }
+      v[key] = n;
+    }
+    function numField(key, label, min, max) {
+      var s = String(raw[key] == null ? '' : raw[key]).trim();
+      if (s === '') { errors[key] = '請輸入' + label; return; }
+      var n = Number(s);
+      if (!isFinite(n)) { errors[key] = label + '須為數字'; return; }
+      if (n < min || n > max) { errors[key] = label + '須在 ' + min + '–' + max + ' 之間'; return; }
+      v[key] = n;
+    }
+    intField('year', '出生年', 1800, 2050);
+    intField('month', '月', 1, 12);
+    intField('day', '日', 1, 31);
+    if (!errors.year && !errors.month && !errors.day &&
+        !isValidDate(v.year, v.month, v.day)) {
+      errors.day = v.year + ' 年 ' + v.month + ' 月沒有 ' + v.day + ' 日';
+    }
+    v.unknownTime = !!raw.unknownTime;
+    if (v.unknownTime) { v.hour = 12; v.minute = 0; }
+    else {
+      intField('hour', '時', 0, 23);
+      intField('minute', '分', 0, 59);
+    }
+    if (raw.gender !== '男' && raw.gender !== '女') errors.gender = '請選擇性別';
+    else v.gender = raw.gender;
+    numField('lat', '緯度', -90, 90);
+    numField('lon', '經度', -180, 180);
+    numField('tz', '時區偏移', -12, 14);
+    v.placeName = String(raw.placeName || '自訂地點');
+    return { errors: errors, value: v, ok: Object.keys(errors).length === 0 };
+  }
+
+  /* 儒略日（UT） */
+  function julianDay(y, m, d, utHours) {
+    if (m <= 2) { y -= 1; m += 12; }
+    var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) +
+           d + B - 1524.5 + utHours / 24;
+  }
+
+  /* Lahiri 歲差近似：23.85306 + 0.013969*(年份-2000)，T 為距 J2000 的世紀數 */
+  function ayanamsa(T) { return 23.85306 + 1.3969 * T; }
+  /* J2000 黃經 → 當日分點黃經的進動修正（Meeus 近似） */
+  function precession(T) { return 1.396971 * T + 0.0003086 * T * T; }
+
+  /* JPL Keplerian elements Table 1（1800–2050）：a, e, I, L, ϖ, Ω 與每世紀變化率 */
+  var ELEMENTS = {
+    '水星': [[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593],
+             [0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081]],
+    '金星': [[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255],
+             [0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418]],
+    '地球': [[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0],
+             [0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0]],
+    '火星': [[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891],
+             [0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343]],
+    '木星': [[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909],
+             [-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106]],
+    '土星': [[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448],
+             [-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]]
+  };
+  function heliocentric(name, T) {
+    var el = ELEMENTS[name][0], rt = ELEMENTS[name][1], p = [], i;
+    for (i = 0; i < 6; i++) p.push(el[i] + rt[i] * T);
+    var a = p[0], e = p[1], I = p[2], L = p[3], varpi = p[4], Om = p[5];
+    var w = varpi - Om, M = rad(norm360(L - varpi));
+    var E = M + e * Math.sin(M);
+    for (i = 0; i < 50; i++) {
+      var dE = (M - (E - e * Math.sin(E))) / (1 - e * Math.cos(E));
+      E += dE; if (Math.abs(dE) < 1e-12) break;
+    }
+    var xp = a * (Math.cos(E) - e), yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+    var v = Math.atan2(yp, xp), r = Math.hypot(xp, yp);
+    var vw = v + rad(w), Omr = rad(Om), Ir = rad(I);
+    return [
+      r * (Math.cos(Omr) * Math.cos(vw) - Math.sin(Omr) * Math.sin(vw) * Math.cos(Ir)),
+      r * (Math.sin(Omr) * Math.cos(vw) + Math.cos(Omr) * Math.sin(vw) * Math.cos(Ir)),
+      r * (Math.sin(vw) * Math.sin(Ir))
+    ];
+  }
+  /* 地心恆星黃經（JPL 行星；太陽由地球反推） */
+  function planetSidereal(name, T) {
+    var earth = heliocentric('地球', T), lonJ2000;
+    if (name === '太陽') {
+      lonJ2000 = deg(Math.atan2(-earth[1], -earth[0]));
+    } else {
+      var p = heliocentric(name, T);
+      lonJ2000 = deg(Math.atan2(p[1] - earth[1], p[0] - earth[0]));
+    }
+    return norm360(lonJ2000 + precession(T) - ayanamsa(T));
+  }
+
+  /* 月亮：Meeus 簡化級數（主要週期項，係數單位 1e-6 度） */
+  var MOON_TERMS = [
+    [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],
+    [0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],
+    [2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
+    [0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],
+    [4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+    [2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],
+    [2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],
+    [2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],
+    [0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],
+    [2,0,0,2,-1495],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],
+    [2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],
+    [2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],
+    [4,1,0,0,520],[1,0,-2,0,-487]
+  ];
+  function moonSidereal(T) {
+    var Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T +
+             T * T * T / 538841 - T * T * T * T / 65194000;
+    var D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T +
+            T * T * T / 545868 - T * T * T * T / 113065000;
+    var M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T +
+            T * T * T / 24490000;
+    var Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T +
+             T * T * T / 69699 - T * T * T * T / 14712000;
+    var F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T * T -
+            T * T * T / 3526000 + T * T * T * T / 863310000;
+    var E = 1 - 0.002516 * T - 0.0000074 * T * T, sum = 0, i, t;
+    for (i = 0; i < MOON_TERMS.length; i++) {
+      t = MOON_TERMS[i];
+      sum += t[4] * Math.pow(E, Math.abs(t[1])) *
+             Math.sin(rad(t[0] * D + t[1] * M + t[2] * Mp + t[3] * F));
+    }
+    sum += 3958 * Math.sin(rad(119.75 + 131.849 * T)) +
+           1962 * Math.sin(rad(53.09 + 479264.29 * T)) +
+           318 * Math.sin(rad(313.45 + 481266.484 * T));
+    return norm360(Lp + sum / 1e6 - ayanamsa(T));
+  }
+
+  /* 羅睺：Meeus 平均交點 */
+  function rahuSidereal(T) {
+    var om = 125.04452 - 1934.136261 * T + 0.0020708 * T * T + T * T * T / 450000;
+    return norm360(om - ayanamsa(T));
+  }
+
+  /* 上升點：地方恆星時 + 經緯度 + 黃赤交角，熱帶上升減歲差 */
+  function ascendantSidereal(JD, T, lat, lon) {
+    var gmst = norm360(280.46061837 + 360.98564736629 * (JD - 2451545.0) +
+                       0.000387933 * T * T - T * T * T / 38710000);
+    var lst = norm360(gmst + lon);
+    var eps = rad(23.4392911 - 0.0130042 * T), ramc = rad(lst);
+    var ascTrop = norm360(deg(Math.atan2(Math.cos(ramc),
+      -(Math.sin(ramc) * Math.cos(eps) + Math.tan(rad(lat)) * Math.sin(eps)))));
+    return norm360(ascTrop - ayanamsa(T));
+  }
+
+  function signOf(lon) { return Math.floor(norm360(lon) / 30); }
+  function nakshatraOf(lon) {
+    var span = 360 / 27, idx = Math.floor(norm360(lon) / span);
+    var within = norm360(lon) - idx * span;
+    return { index: idx, zh: NAKSHATRAS[idx][0], en: NAKSHATRAS[idx][1],
+             lord: NAKSHATRAS[idx][2], pada: Math.floor(within / (span / 4)) + 1,
+             fraction: within / span };
+  }
+  function dignityOf(name, sign) {
+    var out = [];
+    if (EXALT[name] === sign) out.push('擢升');
+    if (EXALT[name] !== undefined && (EXALT[name] + 6) % 12 === sign) out.push('落陷');
+    if (OWN[name] && OWN[name].indexOf(sign) >= 0) out.push('入廟');
+    return out;
+  }
+  function fmtDeg(lon) {
+    var inSign = norm360(lon) % 30, d = Math.floor(inSign);
+    var m = Math.floor((inSign - d) * 60);
+    return d + '°' + (m < 10 ? '0' : '') + m + '′';
+  }
+  function fmtDate(ms) {
+    var d = new Date(ms);
+    return d.getUTCFullYear() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
+  }
+
+  /* Vimshottari 大運：依月亮星宿起運；nowMs 判定目前大運／小運 */
+  function dashaList(birthMs, moonLon, nowMs) {
+    var nak = nakshatraOf(moonLon), startLord = nak.lord;
+    var startIdx = DASHA_ORDER.indexOf(startLord);
+    var yearMs = 365.25 * 24 * 3600 * 1000;
+    var elapsedYears = DASHA_YEARS[startLord] * nak.fraction;
+    var cursor = birthMs - elapsedYears * yearMs; /* 理論起運時刻（出生前） */
+    var list = [], i, lord, years;
+    for (i = 0; i < 9; i++) {
+      lord = DASHA_ORDER[(startIdx + i) % 9];
+      years = DASHA_YEARS[lord];
+      var start = cursor, end = cursor + years * yearMs;
+      list.push({ lord: lord, years: years, startMs: start, endMs: end,
+                  displayStartMs: Math.max(start, birthMs),
+                  partial: i === 0,
+                  remainingYears: i === 0 ? years * (1 - nak.fraction) : years,
+                  current: nowMs >= start && nowMs < end });
+      cursor = end;
+    }
+    var current = null, antar = [];
+    for (i = 0; i < list.length; i++) if (list[i].current) current = list[i];
+    if (current) {
+      var aIdx = DASHA_ORDER.indexOf(current.lord), aCursor = current.startMs;
+      for (i = 0; i < 9; i++) {
+        lord = DASHA_ORDER[(aIdx + i) % 9];
+        var aYears = current.years * DASHA_YEARS[lord] / 120;
+        var aEnd = aCursor + aYears * yearMs;
+        antar.push({ lord: lord, years: aYears, startMs: aCursor, endMs: aEnd,
+                     current: nowMs >= aCursor && nowMs < aEnd });
+        aCursor = aEnd;
+      }
+    }
+    return { nakshatra: nak, startLord: startLord, list: list,
+             current: current, antar: antar,
+             currentAntar: antar.filter(function (a) { return a.current; })[0] || null };
+  }
+
+  /* 主計算：input 為 validateInput 的 value；nowMs 預設現在 */
+  function computeChart(input, nowMs) {
+    if (nowMs == null) nowMs = Date.now();
+    var utHours = input.hour + input.minute / 60 - input.tz;
+    var JD = julianDay(input.year, input.month, input.day, utHours);
+    var T = (JD - 2451545.0) / 36525;
+    var ascLon = ascendantSidereal(JD, T, input.lat, input.lon);
+    var ascSign = signOf(ascLon);
+    var lons = {};
+    ['太陽','火星','水星','木星','金星','土星'].forEach(function (n) {
+      lons[n] = planetSidereal(n, T);
+    });
+    lons['月亮'] = moonSidereal(T);
+    lons['羅睺'] = rahuSidereal(T);
+    lons['計都'] = norm360(lons['羅睺'] + 180);
+    /* 逆行：次日黃經差（太陽、月亮、交點不標） */
+    var T1 = T + 1 / 36525, retro = {};
+    ['火星','水星','木星','金星','土星'].forEach(function (n) {
+      var diff = norm360(planetSidereal(n, T1) - lons[n] + 180) - 180;
+      retro[n] = diff < 0;
+    });
+    var planets = PLANETS.map(function (name) {
+      var lon = lons[name], sign = signOf(lon);
+      return { name: name, lon: lon, sign: sign, signName: SIGNS[sign],
+               degInSign: lon % 30, degText: fmtDeg(lon),
+               house: ((sign - ascSign + 12) % 12) + 1,
+               nakshatra: nakshatraOf(lon),
+               retro: !!retro[name], dignity: dignityOf(name, sign) };
+    });
+    var byName = {};
+    planets.forEach(function (p) { byName[p.name] = p; });
+    var houses = [];
+    for (var h = 1; h <= 12; h++) {
+      var sign = (ascSign + h - 1) % 12, lord = SIGN_LORDS[sign];
+      houses.push({ house: h, theme: HOUSE_THEMES[h - 1], sign: sign,
+                    signName: SIGNS[sign], lord: lord,
+                    lordHouse: byName[lord].house,
+                    planets: planets.filter(function (p) { return p.house === h; })
+                                     .map(function (p) { return p.name; }) });
+    }
+    var birthMs = Date.UTC(input.year, input.month - 1, input.day,
+                           input.hour, input.minute) - input.tz * 3600 * 1000;
+    var ascDegInSign = ascLon % 30;
+    return {
+      input: input, JD: JD, ayanamsa: ayanamsa(T),
+      ascLon: ascLon, ascSign: ascSign, ascSignName: SIGNS[ascSign],
+      ascDegText: fmtDeg(ascLon),
+      ascSensitive: ascDegInSign < 2 || ascDegInSign > 28,
+      planets: planets, byName: byName, houses: houses,
+      moon: byName['月亮'], sun: byName['太陽'],
+      dasha: dashaList(birthMs, lons['月亮'], nowMs), birthMs: birthMs
+    };
+  }
+
+  return { SIGNS: SIGNS, SIGN_LORDS: SIGN_LORDS, PLANETS: PLANETS,
+           NAKSHATRAS: NAKSHATRAS, DASHA_YEARS: DASHA_YEARS,
+           HOUSE_THEMES: HOUSE_THEMES, norm360: norm360, isValidDate: isValidDate,
+           daysInMonth: daysInMonth, validateInput: validateInput,
+           julianDay: julianDay, ayanamsa: ayanamsa,
+           planetSidereal: planetSidereal, moonSidereal: moonSidereal,
+           rahuSidereal: rahuSidereal, ascendantSidereal: ascendantSidereal,
+           signOf: signOf, nakshatraOf: nakshatraOf, fmtDeg: fmtDeg,
+           fmtDate: fmtDate, dashaList: dashaList, computeChart: computeChart };
+})();
+if (typeof module !== 'undefined' && module.exports) { module.exports = VedicCore; }
+</script>
+<script>
+(function () {
+  'use strict';
+  var C = VedicCore;
+  var PLACES = [
+    ['台北',25.03,121.56],['新北',25.01,121.46],['桃園',24.99,121.30],
+    ['新竹',24.80,120.97],['台中',24.14,120.68],['彰化',24.08,120.54],
+    ['嘉義',23.48,120.45],['台南',22.99,120.21],['高雄',22.62,120.31],
+    ['屏東',22.67,120.49],['宜蘭',24.70,121.74],['花蓮',23.97,121.60],
+    ['台東',22.76,121.14],['基隆',25.13,121.74]
+  ];
+  var SIGN_TRAITS = [
+    '行動直接、喜歡自己開局','重視穩定與實際成果','好奇心強、善於溝通與學習',
+    '重視安全感與情感連結','表現慷慨、希望被看見','做事細緻、重視秩序與實用',
+    '重視平衡、合作與美感','專注深入、意志堅定','追求意義、喜歡探索與學習',
+    '務實有耐心、重視長遠規劃','想法獨立、重視理念與群體','感受力強、富有想像力'
+  ];
+  var PLANET_THEMES = {
+    '太陽':'自我認同與生命力','月亮':'情緒與安全感','火星':'行動力與企圖心',
+    '水星':'思考與溝通','木星':'成長、學習與機會','金星':'關係、美感與享受',
+    '土星':'責任、紀律與長期課題','羅睺':'渴望探索的新方向','計都':'放下與內在沉澱'
+  };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+
+  /* 出生地下拉 */
+  var placeSel = $('in-place');
+  PLACES.forEach(function (p, i) {
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = p[0] + '（' + p[1].toFixed(2) + ', ' + p[2].toFixed(2) + '）';
+    placeSel.appendChild(o);
+  });
+  var oc = document.createElement('option');
+  oc.value = 'custom'; oc.textContent = '自訂經緯度';
+  placeSel.appendChild(oc);
+
+  function currentRaw() {
+    var custom = placeSel.value === 'custom';
+    var place = custom ? null : PLACES[Number(placeSel.value)];
+    return {
+      year: $('in-year').value, month: $('in-month').value, day: $('in-day').value,
+      hour: $('in-hour').value, minute: $('in-minute').value,
+      gender: $('in-gender').value,
+      placeName: custom ? '自訂地點' : place[0],
+      placeValue: placeSel.value,
+      lat: custom ? $('in-lat').value : String(place[1]),
+      lon: custom ? $('in-lon').value : String(place[2]),
+      tz: $('in-tz').value,
+      unknownTime: $('in-unknown').checked
+    };
+  }
+  var FIELD_IDS = { year:'in-year', month:'in-month', day:'in-day', hour:'in-hour',
+                    minute:'in-minute', gender:'in-gender', lat:'in-lat', lon:'in-lon', tz:'in-tz' };
+  var touched = {};
+  function showErrors(errors, showAll) {
+    Object.keys(FIELD_IDS).forEach(function (key) {
+      var input = $(FIELD_IDS[key]), err = $('err-' + key);
+      var show = errors[key] && (showAll || touched[key]);
+      if (err) { err.textContent = show ? errors[key] : ''; err.className = 'err' + (show ? ' show' : ''); }
+      input.classList.toggle('invalid', !!show);
+    });
+  }
+  function validateLive() {
+    var r = C.validateInput(currentRaw());
+    showErrors(r.errors, false);
+    return r;
+  }
+  Object.keys(FIELD_IDS).forEach(function (key) {
+    var el = $(FIELD_IDS[key]);
+    el.addEventListener('input', function () { touched[key] = true; validateLive(); });
+    el.addEventListener('change', function () { touched[key] = true; validateLive(); });
+  });
+  placeSel.addEventListener('change', function () {
+    var custom = placeSel.value === 'custom';
+    $('custom-lat-wrap').classList.toggle('hidden', !custom);
+    $('custom-lon-wrap').classList.toggle('hidden', !custom);
+    validateLive();
+  });
+  $('in-unknown').addEventListener('change', function () {
+    var u = $('in-unknown').checked;
+    $('in-hour').disabled = u; $('in-minute').disabled = u;
+    validateLive();
+  });
+
+  var lastChart = null, lastRaw = null;
+
+  function planetLabel(p) {
+    return p.name + (p.retro ? '（逆）' : '');
+  }
+  function renderSummary(ch) {
+    var cur = ch.dasha.current, antar = ch.dasha.currentAntar;
+    var boxes = [
+      ['上升', ch.ascSignName + ' ' + ch.ascDegText],
+      ['月亮星座', ch.moon.signName + ' ' + ch.moon.degText],
+      ['太陽星座', ch.sun.signName + ' ' + ch.sun.degText],
+      ['目前大運', cur ? cur.lord + '大運' + (antar ? '・' + antar.lord + '小運' : '') : '—']
+    ];
+    $('summary').innerHTML = boxes.map(function (b) {
+      return '<div class="box"><div class="k">' + b[0] + '</div><div class="v">' +
+             esc(b[1]) + '</div></div>';
+    }).join('');
+    $('moon-hint').textContent = '看每日運勢時，吠陀占星通常以月亮星座（' +
+      ch.moon.signName + '）為主、上升星座為輔。月亮落在' + ch.moon.nakshatra.zh +
+      '（' + ch.moon.nakshatra.en + '）第 ' + ch.moon.nakshatra.pada + ' 足。' +
+      '本次 Lahiri 歲差約 ' + ch.ayanamsa.toFixed(2) + '°。';
+    var warns = [];
+    if (ch.input.unknownTime) {
+      warns.push('時辰不詳：以中午 12:00 計算，上升與宮位不可靠，請只看月亮星座與大運。');
+    } else if (ch.ascSensitive) {
+      warns.push('時間敏感：上升點距星座交界 2° 內（' + ch.ascSignName + ' ' +
+        ch.ascDegText + '），出生時間若差幾分鐘，上升星座與宮位可能改變，請確認出生時間。');
+    }
+    $('result-warnings').innerHTML = warns.map(function (w) {
+      return '<div class="warn">' + esc(w) + '</div>';
+    }).join('');
+  }
+
+  function renderSouth(ch) {
+    var grid = [[11,0,1,2],[10,-1,-1,3],[9,-1,-1,4],[8,7,6,5]];
+    var html = '<div class="south">';
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        var sign = grid[r][c];
+        if (sign === -1) {
+          if (r === 1 && c === 1) {
+            html += '<div class="center"><div class="t">上升 ' + ch.ascSignName + '</div>' +
+              '<div class="s">' + ch.ascDegText + '</div>' +
+              '<div class="t" style="font-size:16px;margin-top:8px">月亮 ' + ch.moon.signName + '</div>' +
+              '<div class="s">' + ch.moon.degText + '・' + ch.moon.nakshatra.zh + '</div></div>';
+          }
+          continue;
+        }
+        var pls = ch.planets.filter(function (p) { return p.sign === sign; });
+        html += '<div class="cell' + (sign === ch.ascSign ? ' asc' : '') + '">' +
+          '<div class="sign">' + C.SIGNS[sign].replace('座','') +
+          (sign === ch.ascSign ? ' <span class="tag">升</span>' : '') + '</div>' +
+          pls.map(function (p) {
+            return '<span class="pl">' + p.name + (p.retro ? '逆' : '') +
+                   ' <small>' + Math.floor(p.degInSign) + '°</small></span>';
+          }).join('') + '</div>';
+      }
+    }
+    $('chart-south').innerHTML = html + '</div>';
+  }
+
+  var NORTH = [
+    null,
+    ['200,0 300,100 200,200 100,100',200,78],
+    ['0,0 200,0 100,100',100,30],
+    ['0,0 100,100 0,200',34,92],
+    ['0,200 100,100 200,200 100,300',84,192],
+    ['0,400 0,200 100,300',34,292],
+    ['0,400 100,300 200,400',100,352],
+    ['200,400 100,300 200,200 300,300',200,292],
+    ['400,400 200,400 300,300',300,352],
+    ['400,400 300,300 400,200',366,292],
+    ['400,200 300,300 200,200 300,100',316,192],
+    ['400,0 400,200 300,100',366,92],
+    ['400,0 300,100 200,0',300,30]
+  ];
+  function renderNorth(ch) {
+    var svg = '<div class="north"><svg viewBox="0 0 400 400" role="img" aria-label="北印度式命盤">';
+    for (var h = 1; h <= 12; h++) {
+      var house = ch.houses[h - 1], pos = NORTH[h];
+      svg += '<polygon points="' + pos[0] + '" fill="' +
+        (h === 1 ? '#F1E4DC' : '#FBFCF8') + '" stroke="#C3CABB" stroke-width="1.5"/>';
+      svg += '<text class="hnum" x="' + pos[1] + '" y="' + pos[2] +
+        '" text-anchor="middle">' + h + '宮</text>';
+      svg += '<text class="hsign" x="' + pos[1] + '" y="' + (pos[2] + 16) +
+        '" text-anchor="middle">' + house.signName.replace('座','') +
+        (h === 1 ? '・升' : '') + '</text>';
+      var pls = ch.planets.filter(function (p) { return p.house === h; });
+      pls.forEach(function (p, i) {
+        svg += '<text class="hpl" x="' + pos[1] + '" y="' + (pos[2] + 34 + i * 17) +
+          '" text-anchor="middle">' + p.name + (p.retro ? '逆' : '') + ' ' +
+          Math.floor(p.degInSign) + '°</text>';
+      });
+    }
+    $('chart-north').innerHTML = svg + '</svg></div>';
+  }
+
+  function renderTables(ch) {
+    var head = '<tr><th>行星</th><th>星座</th><th>度分</th><th>宮位</th>' +
+               '<th>星宿</th><th>足</th><th>逆行</th><th>狀態</th></tr>';
+    $('planet-table').innerHTML = head + ch.planets.map(function (p) {
+      return '<tr><td><b>' + p.name + '</b></td><td>' + p.signName + '</td><td>' +
+        p.degText + '</td><td>第 ' + p.house + ' 宮</td><td>' + p.nakshatra.zh +
+        '（' + p.nakshatra.en + '）</td><td>第 ' + p.nakshatra.pada + ' 足</td><td>' +
+        (p.retro ? '<span class="tag">逆行</span>' : '—') + '</td><td>' +
+        (p.dignity.length ? p.dignity.map(function (d) {
+          return '<span class="tag' + (d === '落陷' ? ' plain' : '') + '">' + d + '</span>';
+        }).join(' ') : '—') + '</td></tr>';
+    }).join('');
+
+    $('house-table').innerHTML =
+      '<tr><th>宮位</th><th>主題</th><th>星座</th><th>宮內行星</th><th>宮主星</th><th>宮主星落宮</th></tr>' +
+      ch.houses.map(function (h) {
+        return '<tr><td>第 ' + h.house + ' 宮</td><td>' + h.theme + '</td><td>' +
+          h.signName + '</td><td>' + (h.planets.length ? h.planets.join('、') : '—') +
+          '</td><td>' + h.lord + '</td><td>第 ' + h.lordHouse + ' 宮</td></tr>';
+      }).join('');
+
+    $('dasha-intro').textContent = '出生月亮在' + ch.dasha.nakshatra.zh + '（' +
+      ch.dasha.nakshatra.en + '），起運為' + ch.dasha.startLord + '大運（出生時餘約 ' +
+      ch.dasha.list[0].remainingYears.toFixed(1) + ' 年）。';
+    $('dasha-table').innerHTML =
+      '<tr><th>大運</th><th>期間</th><th>年數</th><th></th></tr>' +
+      ch.dasha.list.map(function (d) {
+        return '<tr' + (d.current ? ' class="current"' : '') + '><td>' + d.lord +
+          '大運</td><td>' + C.fmtDate(d.displayStartMs) + ' – ' + C.fmtDate(d.endMs) +
+          '</td><td>' + (d.partial ? '餘 ' + d.remainingYears.toFixed(1) + ' 年' :
+            d.years + ' 年') + '</td><td>' +
+          (d.current ? '<span class="tag">目前</span>' : '') + '</td></tr>';
+      }).join('');
+    if (ch.dasha.current) {
+      $('antar-title').textContent = '目前大運（' + ch.dasha.current.lord + '）的小運';
+      $('antar-table').innerHTML =
+        '<tr><th>小運</th><th>期間</th><th>長度</th><th></th></tr>' +
+        ch.dasha.antar.map(function (a) {
+          var len = a.years >= 1 ? a.years.toFixed(1) + ' 年' :
+                    Math.round(a.years * 12) + ' 個月';
+          return '<tr' + (a.current ? ' class="current"' : '') + '><td>' + a.lord +
+            '小運</td><td>' + C.fmtDate(a.startMs) + ' – ' + C.fmtDate(a.endMs) +
+            '</td><td>' + len + '</td><td>' +
+            (a.current ? '<span class="tag">目前</span>' : '') + '</td></tr>';
+        }).join('');
+    } else {
+      $('antar-title').textContent = '目前大運的小運';
+      $('antar-table').innerHTML = '<tr><td>目前日期不在上列大運範圍內。</td></tr>';
+    }
+  }
+
+  function houseText(ch, h) {
+    var house = ch.houses[h - 1];
+    return '第 ' + h + ' 宮（' + house.theme.split('・')[1] + '）在' + house.signName +
+      '，宮主星' + house.lord + '落在第 ' + house.lordHouse + ' 宮' +
+      (house.planets.length ? '，宮內有' + house.planets.join('、') : '，宮內無行星');
+  }
+  function renderReading(ch) {
+    var paras = [];
+    if (ch.input.unknownTime) {
+      paras.push('時辰不詳，以下涉及上升與宮位的部分僅供參考，請以<b>月亮星座與大運</b>為主。');
+    }
+    var first = ch.houses[0].planets;
+    var ascPara = '<b>上升' + ch.ascSignName + '</b>：外在呈現與做事風格偏向' +
+      SIGN_TRAITS[ch.ascSign] + '。命主星' + ch.houses[0].lord + '落在第 ' +
+      ch.houses[0].lordHouse + ' 宮，自我發展常與該宮主題（' +
+      ch.houses[ch.houses[0].lordHouse - 1].theme + '）連動。';
+    if (first.length) {
+      ascPara += '命宮內有' + first.join('、') + '，' +
+        first.map(function (n) { return PLANET_THEMES[n]; }).join('、') +
+        '會是別人容易先感受到的特質。';
+      if (first.indexOf('羅睺') >= 0) {
+        ascPara += '羅睺在命宮，傳統上解讀為對自我定位與新方向有較強的探索動力。';
+      }
+    } else {
+      ascPara += '命宮無行星，判讀以命主星落宮為主。';
+    }
+    paras.push(ascPara);
+    paras.push('<b>月亮在' + ch.moon.signName + '、第 ' + ch.moon.house + ' 宮</b>（' +
+      ch.moon.nakshatra.zh + ' ' + ch.moon.nakshatra.en + ' 第 ' + ch.moon.nakshatra.pada +
+      ' 足）：情緒與安全感的來源偏向' + SIGN_TRAITS[ch.moon.sign] +
+      '，日常感受常與第 ' + ch.moon.house + ' 宮主題（' +
+      ch.houses[ch.moon.house - 1].theme + '）有關。看每日運勢以月亮星座為主。');
+    paras.push('<b>事業（10 宮）</b>：' + houseText(ch, 10) +
+      '。工作風格可參考' + ch.houses[9].signName + '的特質（' +
+      SIGN_TRAITS[ch.houses[9].sign] + '），宮主星落宮指出事業發展常借力的領域。');
+    paras.push('<b>財務（2 宮）</b>：' + houseText(ch, 2) +
+      '。收入與價值感的建立方式，可從宮主星' + ch.houses[1].lord +
+      '所代表的' + PLANET_THEMES[ch.houses[1].lord] + '方向觀察。');
+    paras.push('<b>關係（7 宮）</b>：' + houseText(ch, 7) +
+      '。親近關係中容易被' + SIGN_TRAITS[ch.houses[6].sign] + '的特質吸引，' +
+      '也適合用合作、協商的方式處理分歧。');
+    if (ch.dasha.current) {
+      var cur = ch.dasha.current, antar = ch.dasha.currentAntar;
+      paras.push('<b>目前' + cur.lord + '大運</b>（' + C.fmtDate(cur.displayStartMs) +
+        ' – ' + C.fmtDate(cur.endMs) + '）：這段期間的主題偏向' + PLANET_THEMES[cur.lord] +
+        '，' + cur.lord + '在本命盤落在第 ' + ch.byName[cur.lord].house + ' 宮（' +
+        ch.byName[cur.lord].signName + '）。' +
+        (antar ? '目前走<b>' + antar.lord + '小運</b>（至 ' + C.fmtDate(antar.endMs) +
+          '），近期重點加上' + PLANET_THEMES[antar.lord] + '的色彩。' : ''));
+    }
+    $('reading').innerHTML = paras.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+  }
+
+  function buildCopyText(ch, raw) {
+    var inp = ch.input, lines = [];
+    lines.push('請依吠陀占星（Jyotisha，Lahiri 恆星黃道、整宮制、平均交點）解析以下命盤，' +
+      '以白話說明上升、月亮、事業、財務、關係與目前大運小運，並標明哪些是傳統解讀、哪些需要現實資訊驗證。');
+    lines.push('');
+    lines.push('【輸入資料】');
+    lines.push('出生：' + inp.year + '-' + inp.month + '-' + inp.day + ' ' +
+      (inp.unknownTime ? '時辰不詳（以中午 12:00 計算，上升與宮位不可靠）' :
+        pad(inp.hour) + ':' + pad(inp.minute)));
+    lines.push('性別：' + inp.gender + '；出生地：' + inp.placeName +
+      '（緯度 ' + inp.lat + '，經度 ' + inp.lon + '）；時區：UTC' +
+      (inp.tz >= 0 ? '+' : '') + inp.tz);
+    lines.push('Lahiri 歲差：約 ' + ch.ayanamsa.toFixed(2) + '°');
+    lines.push('');
+    lines.push('【上升】' + ch.ascSignName + ' ' + ch.ascDegText +
+      (ch.ascSensitive && !inp.unknownTime ? '（距星座交界 2° 內，時間敏感）' : ''));
+    lines.push('【月亮星座】' + ch.moon.signName + '（看每日運勢以月亮星座為主）');
+    lines.push('');
+    lines.push('【行星表】');
+    ch.planets.forEach(function (p) {
+      lines.push(p.name + '：' + p.signName + ' ' + p.degText + '，第 ' + p.house +
+        ' 宮，' + p.nakshatra.zh + '（' + p.nakshatra.en + '）第 ' + p.nakshatra.pada + ' 足' +
+        (p.retro ? '，逆行' : '') +
+        (p.dignity.length ? '，' + p.dignity.join('／') : ''));
+    });
+    lines.push('');
+    lines.push('【十二宮】');
+    ch.houses.forEach(function (h) {
+      lines.push('第 ' + h.house + ' 宮（' + h.theme + '）：' + h.signName +
+        '，宮內行星 ' + (h.planets.length ? h.planets.join('、') : '無') +
+        '，宮主星 ' + h.lord + ' 落第 ' + h.lordHouse + ' 宮');
+    });
+    lines.push('');
+    lines.push('【Vimshottari 大運】起運：' + ch.dasha.startLord + '大運（月亮' +
+      ch.dasha.nakshatra.zh + '）');
+    ch.dasha.list.forEach(function (d) {
+      lines.push(d.lord + '大運：' + C.fmtDate(d.displayStartMs) + ' – ' +
+        C.fmtDate(d.endMs) + (d.current ? '（目前）' : ''));
+    });
+    if (ch.dasha.current) {
+      lines.push('【目前大運（' + ch.dasha.current.lord + '）的小運】');
+      ch.dasha.antar.forEach(function (a) {
+        lines.push(a.lord + '小運：' + C.fmtDate(a.startMs) + ' – ' +
+          C.fmtDate(a.endMs) + (a.current ? '（目前）' : ''));
+      });
+    }
+    lines.push('');
+    lines.push('以上為規則排盤結果，象徵性詮釋，非事實或預測。');
+    return lines.join('\n');
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* 記錄（localStorage） */
+  var LS_KEY = 'vedic-chart-records-v1';
+  function loadRecords() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function saveRecords(list) {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(list)); return true; }
+    catch (e) { return false; }
+  }
+  function autoSave(raw, ch) {
+    var list = loadRecords();
+    var key = JSON.stringify(raw);
+    for (var i = 0; i < list.length; i++) {
+      if (JSON.stringify(list[i].raw) === key) { renderRecords(); return '已存在相同輸入的記錄，未重複新增。'; }
+    }
+    var inp = ch.input;
+    list.unshift({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      name: inp.year + '-' + pad(inp.month) + '-' + pad(inp.day) + ' 上升' + ch.ascSignName,
+      note: '', raw: raw, createdAt: Date.now()
+    });
+    var ok = saveRecords(list);
+    renderRecords();
+    return ok ? '已自動保存一筆記錄到本機瀏覽器。' : '記錄保存失敗（瀏覽器儲存空間或權限問題）。';
+  }
+  function renderRecords() {
+    var q = $('record-search').value.trim().toLowerCase();
+    var list = loadRecords().filter(function (r) {
+      if (!q) return true;
+      var hay = (r.name + ' ' + (r.note || '') + ' ' + r.raw.year + '-' +
+                 r.raw.month + '-' + r.raw.day).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if (!list.length) {
+      $('record-list').innerHTML = '<p class="note">' +
+        (q ? '找不到符合的記錄。' : '尚無記錄。排盤後會自動保存一筆。') + '</p>';
+      return;
+    }
+    $('record-list').innerHTML = list.map(function (r) {
+      return '<div class="record" data-id="' + esc(r.id) + '">' +
+        '<label>名稱</label><input class="rec-name" value="' + esc(r.name) + '">' +
+        '<div class="meta">' + esc(r.raw.year) + '-' + esc(r.raw.month) + '-' + esc(r.raw.day) +
+        (r.raw.unknownTime ? ' 時辰不詳' : ' ' + esc(r.raw.hour) + ':' + esc(r.raw.minute)) +
+        '・' + esc(r.raw.gender) + '・' + esc(r.raw.placeName) + '</div>' +
+        '<label>備註</label><textarea class="rec-note" placeholder="備註（可留空）">' +
+        esc(r.note || '') + '</textarea>' +
+        '<div class="btnrow" style="margin-top:4px">' +
+        '<button type="button" class="small" data-action="load">載入排盤</button>' +
+        '<button type="button" class="small secondary" data-action="save">保存改名／備註</button>' +
+        '<button type="button" class="small secondary" data-action="delete">刪除</button>' +
+        '<span class="status rec-status"></span></div></div>';
+    }).join('');
+  }
+  $('record-search').addEventListener('input', renderRecords);
+  $('record-list').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-action]');
+    if (!btn) return;
+    var box = btn.closest('.record'), id = box.getAttribute('data-id');
+    var list = loadRecords();
+    var idx = list.findIndex(function (r) { return r.id === id; });
+    if (idx < 0) return;
+    var action = btn.getAttribute('data-action');
+    if (action === 'delete') {
+      if (!confirm('確定要刪除記錄「' + list[idx].name + '」嗎？')) return;
+      list.splice(idx, 1); saveRecords(list); renderRecords();
+    } else if (action === 'save') {
+      list[idx].name = box.querySelector('.rec-name').value.trim() || list[idx].name;
+      list[idx].note = box.querySelector('.rec-note').value;
+      saveRecords(list);
+      box.querySelector('.rec-status').textContent = '已保存。';
+      renderRecords();
+    } else if (action === 'load') {
+      fillForm(list[idx].raw);
+      $('chart-form').requestSubmit();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+  function fillForm(raw) {
+    $('in-year').value = raw.year; $('in-month').value = raw.month;
+    $('in-day').value = raw.day; $('in-hour').value = raw.hour || '';
+    $('in-minute').value = raw.minute || ''; $('in-gender').value = raw.gender || '';
+    placeSel.value = raw.placeValue != null ? raw.placeValue : 'custom';
+    $('in-lat').value = raw.lat; $('in-lon').value = raw.lon;
+    $('in-tz').value = raw.tz; $('in-unknown').checked = !!raw.unknownTime;
+    var custom = placeSel.value === 'custom';
+    $('custom-lat-wrap').classList.toggle('hidden', !custom);
+    $('custom-lon-wrap').classList.toggle('hidden', !custom);
+    $('in-hour').disabled = !!raw.unknownTime;
+    $('in-minute').disabled = !!raw.unknownTime;
+  }
+
+  /* 盤面切換 */
+  function setChartTab(north) {
+    $('tab-south').classList.toggle('on', !north);
+    $('tab-north').classList.toggle('on', north);
+    $('chart-south').classList.toggle('hidden', north);
+    $('chart-north').classList.toggle('hidden', !north);
+    $('chart-note').textContent = north ?
+      '北印度式：宮位位置固定（上方中央菱形為第 1 宮，逆時針遞增），星座隨上升移動。' :
+      '南印度式：星座位置固定，標「升」者為上升星座（第 1 宮），其後星座依序為第 2–12 宮。';
+  }
+  $('tab-south').addEventListener('click', function () { setChartTab(false); });
+  $('tab-north').addEventListener('click', function () { setChartTab(true); });
+  setChartTab(false);
+
+  /* 複製 */
+  $('btn-copy').addEventListener('click', function () {
+    if (!lastChart) return;
+    var text = buildCopyText(lastChart, lastRaw);
+    var status = $('copy-status'), fb = $('copy-fallback');
+    function fallback() {
+      fb.value = text; fb.style.display = 'block';
+      fb.focus(); fb.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      status.textContent = ok ? '已複製盤面文字。' :
+        '自動複製失敗，文字已選取，請手動複製（Ctrl/Cmd + C）。';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        fb.style.display = 'none';
+        status.textContent = '已複製盤面文字，可貼給 AI 解析。';
+      }, fallback);
+    } else { fallback(); }
+  });
+
+  /* 排盤 */
+  $('chart-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var raw = currentRaw();
+    var r = C.validateInput(raw);
+    Object.keys(FIELD_IDS).forEach(function (k) { touched[k] = true; });
+    showErrors(r.errors, true);
+    if (!r.ok) {
+      $('form-status').textContent = '請修正上方標示的欄位。';
+      return;
+    }
+    $('form-status').textContent = '';
+    lastRaw = raw;
+    lastChart = C.computeChart(r.value);
+    renderSummary(lastChart);
+    renderSouth(lastChart);
+    renderNorth(lastChart);
+    renderTables(lastChart);
+    renderReading(lastChart);
+    $('result').classList.remove('hidden');
+    $('copy-status').textContent = '';
+    $('copy-fallback').style.display = 'none';
+    $('form-status').textContent = autoSave(raw, lastChart);
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  renderRecords();
+})();
+</script>
+</body>
+</html>
