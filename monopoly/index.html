@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>命理大富翁｜命理工具主站</title>
+<meta name="description" content="單人小遊戲：擲骰走完 28 格，沿路抽卦象、塔羅、命運與機會卡，累計運勢值。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 回命理工具主站</a>
+  <header class="page">
+    <h1>命理大富翁</h1>
+    <p>擲骰走完一圈 28 格，沿路抽卡累計運勢值。象徵性詮釋、娛樂與文化參考，非事實或預測。</p>
+  </header>
+
+  <section class="card" aria-label="棋盤">
+    <div id="board">
+      <div id="center">
+        <p id="luck">運勢值 <b>0</b></p>
+        <div id="die" role="img" aria-label="骰子"></div>
+        <button type="button" id="btn-roll">擲骰</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </div>
+    <div id="drawn" aria-live="polite"></div>
+  </section>
+
+  <section class="card hidden" id="result" aria-labelledby="result-h">
+    <h2 id="result-h">走完一圈</h2>
+    <p id="summary"></p>
+    <div class="btnrow">
+      <button type="button" id="btn-again">再玩一局</button>
+      <button type="button" class="secondary" id="btn-copy">複製文字給 AI 解析</button>
+      <span class="status" id="copy-status" role="status"></span>
+    </div>
+    <textarea class="copybox hidden" id="copy-fallback" readonly aria-label="本局文字（手動複製）"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="log-h">
+    <h2 id="log-h">本局抽到的卡</h2>
+    <ol id="log"></ol>
+  </section>
+
+  <section class="card" aria-labelledby="rec-h">
+    <h2 id="rec-h">我的紀錄</h2>
+    <p id="record"></p>
+    <div class="btnrow"><button type="button" class="secondary small" id="btn-clear">清除紀錄</button></div>
+    <p class="note">只記最佳運勢值、完成局數與牌堆剩餘的牌，存在這台裝置的瀏覽器。中途離開的那一局不會保留。</p>
+  </section>
+
+  <details class="card">
+    <summary>玩法與運勢值規則</summary>
+    <ul>
+      <li>從起點擲骰（1–6）前進，走滿 28 步回到起點就結算；點數超過時停在終點。</li>
+      <li><b>卦</b>：六十四卦抽一卦。運勢值＝當位的爻數減 3（初、三、五爻為陽，二、四、上爻為陰，稱為當位）。</li>
+      <li><b>牌</b>：塔羅 78 張抽一張。大牌 3、宮廷牌 2、數字牌 1，正位加、逆位減；死神、惡魔、高塔、月亮與幾張主題較沉重的小牌則相反。</li>
+      <li><b>命</b>與<b>機</b>：事件卡各 24 張，運勢值寫在卡上。<b>休</b>：固定 +1。</li>
+      <li>四疊牌各自抽完才會重洗，下一局接著抽剩下的牌。</li>
+      <li>卡片與運勢值由隨機與固定規則產生、無 AI 即時生成，純屬遊戲，不是傳統的吉凶判定。</li>
+    </ul>
+  </details>
+
+  <footer>象徵性詮釋、娛樂與文化參考，非事實或預測；醫療、投資與法律事項請另尋專業意見。</footer>
+</div>
+<script src="../data/hexagrams.js"></script>
+<script src="../tarot/cards.js"></script>
+<script src="events.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

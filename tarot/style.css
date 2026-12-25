@@ -1,0 +1,84 @@
+:root{--paper:#E9ECE3;--ink:#1B2320;--card:#F3F5EE;--field:#FBFCF8;--border:#C3CABB;--red:#B23A2E;--muted:#5A665E;--indigo:#3B4E66;
+  --serif:"Songti TC","Noto Serif TC","PMingLiU","SimSun",serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.65;font-size:16px}
+h1,h2,h3{font-family:var(--serif)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+a{color:var(--red)}
+.back{display:inline-block;margin:6px 0 14px;text-decoration:none;font-size:15px}
+.back:hover{text-decoration:underline}
+header.page{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+header.page h1{font-size:30px;margin:0 0 6px;letter-spacing:.04em}
+header.page p{margin:0;color:var(--muted);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 16px;margin:0 0 18px}
+.card h2{font-size:21px;margin:0 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.note,.status{font-size:13.5px;color:var(--muted)}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input,select,textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--field);color:var(--ink);font:inherit}
+button{border:1px solid var(--ink);background:var(--ink);color:var(--card);padding:11px 20px;border-radius:8px;font:inherit;cursor:pointer}
+button.secondary{background:transparent;color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.copybox{min-height:180px;font-size:13.5px;margin-top:12px}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:14px}
+button.small{padding:7px 14px;font-size:14.5px}
+h3{font-size:18px;margin:20px 0 8px}
+fieldset{border:0;padding:0;margin:14px 0 16px;display:grid;gap:8px}
+legend{font-size:14px;font-weight:600;padding:0;margin-bottom:4px}
+fieldset label{display:flex;gap:10px;align-items:center;margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--field);font-weight:400;cursor:pointer}
+fieldset label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+fieldset input{width:auto}
+fieldset b{font-family:var(--serif);font-size:17px;margin-right:10px}
+@media(min-width:640px){fieldset{grid-template-columns:repeat(3,1fr)}fieldset b{display:block}}
+
+/* 牌 */
+.slot{perspective:900px}
+.tcard{display:block;position:relative;width:100%;aspect-ratio:3/5;padding:0;border:0;background:none;color:var(--ink);transform-style:preserve-3d;transition:transform .6s}
+.tcard.open{transform:rotateY(180deg);cursor:default}
+.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.backside{background:var(--indigo) repeating-linear-gradient(45deg,transparent 0 5px,rgba(233,236,227,.16) 5px 6px);box-shadow:inset 0 0 0 4px var(--indigo),inset 0 0 0 5px var(--paper);display:grid;place-items:center}
+.backside span{background:var(--paper);border-radius:3px;padding:1px 6px;font:700 14px/1.4 var(--serif);max-width:86%;text-align:center}
+.front{background:var(--field);transform:rotateY(180deg)}
+.front.rev{transform:rotateY(180deg) rotate(180deg)}
+.front svg{position:absolute;left:12%;top:5%;width:76%;height:74%}
+.front b{position:absolute;left:0;right:0;bottom:3%;text-align:center;font:700 clamp(11px,var(--name,14px),18px)/1.25 var(--serif);color:var(--ink)}
+.front text{fill:currentColor;stroke:none;text-anchor:middle;font-family:var(--serif)}
+.num{font-size:11px}.court{font-size:19px;font-weight:700}
+.major{color:var(--ink)}.wands{color:var(--red)}.cups{color:var(--indigo)}.swords{color:#4D5753}.pentacles{color:#80611B}
+.cap{text-align:center;font-size:14px;margin:6px 0 0}
+.s-one{max-width:170px;margin:18px auto 4px}
+.s-three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:480px;margin:18px auto 4px}
+/* 凱爾特十字：寬 100、高 142 為單位，牌寬 20、牌高 33.3 */
+.s-celtic{position:relative;max-width:460px;aspect-ratio:100/142;margin:18px auto 4px;--name:2.7vw}
+.s-celtic .slot{position:absolute;width:20%}
+.s-celtic .cap{display:none}
+.s-celtic .backside span{font-size:12px;padding:1px 3px}
+.s-celtic .p1,.s-celtic .p2{left:26.7%;top:38.27%}
+.s-celtic .p2{transform:rotate(90deg)}
+.s-celtic .p3{left:26.7%;top:12%}.s-celtic .p4{left:26.7%;top:64.54%}
+.s-celtic .p5{left:0;top:38.27%}.s-celtic .p6{left:53.4%;top:38.27%}
+.s-celtic .p7{left:80%;top:76.52%}.s-celtic .p8{left:80%;top:51.01%}.s-celtic .p9{left:80%;top:25.51%}.s-celtic .p10{left:80%;top:0}
+/* 橫放的第 2 張只蓋住第 1 張中段，上下仍可點到第 1 張 */
+#legend{font-size:13.5px;color:var(--muted);text-align:center;margin:12px 0 0}
+#legend span{display:inline-block;margin:0 6px}
+/* 洗牌 */
+#deck{position:relative;height:190px}
+#deck i{position:absolute;left:calc(50% - 48px);top:15px;width:96px;height:160px;border:1px solid var(--ink);border-radius:6px;
+  background:var(--indigo) repeating-linear-gradient(45deg,transparent 0 5px,rgba(233,236,227,.16) 5px 6px);box-shadow:inset 0 0 0 4px var(--indigo),inset 0 0 0 5px var(--paper);animation:riffle .7s ease-in-out 2 both}
+#deck i:nth-child(even){--d:-1}
+@keyframes riffle{40%{transform:translateX(calc(var(--d,1)*72px)) rotate(calc(var(--d,1)*7deg))}60%{transform:translateX(calc(var(--d,1)*72px)) rotate(calc(var(--d,1)*7deg))}}
+@media(prefers-reduced-motion:reduce){.tcard{transition:none}#deck i{animation:none}}
+#meanings{list-style:none;margin:0;padding:0}
+#meanings li{padding:12px 0;border-bottom:1px solid var(--border)}
+#meanings .pos{color:var(--muted);font-size:14px}
+#meanings .nm{font:700 19px/1.5 var(--serif)}
+#meanings .nm small{font:13px "PingFang TC","Microsoft JhengHei",sans-serif;color:var(--muted);margin-left:6px}
+#meanings .rv{color:var(--red)}
+#meanings p{margin:2px 0 0}
+#overall p{margin:0 0 8px}
+#result-q{overflow-wrap:anywhere}
+#records{list-style:none;margin:0;padding:0}
+#records li{padding:10px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+#records .btnrow{margin-top:6px}
