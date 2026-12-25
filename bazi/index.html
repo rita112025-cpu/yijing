@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八字命盤</title>
+<meta name="claude:search" content="八字命盤排盤工具，也叫四柱排盤、子平八字。用西曆、農曆或四柱干支輸入，排出命盤與細盤（大運、流年、流月、神煞、十神），附五行分布、強弱喜忌與格局，可請 Claude 依五個面向解盤，並自動保存紀錄。深紫標題配五行色干支大字的繁體中文頁面，手機優先。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&amp;text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5%E5%85%AB%E5%AD%97%E5%91%BD%E7%9B%A4&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="in"><h1>八字命盤</h1>
+    <nav role="tablist" aria-label="功能">
+      <button role="tab" id="tab-cast" aria-controls="cast">排盤</button>
+      <button role="tab" id="tab-chart" aria-controls="chart">命盤</button>
+      <button role="tab" id="tab-read" aria-controls="read">解盤</button>
+      <button role="tab" id="tab-log" aria-controls="log">記錄</button>
+      <button role="tab" id="tab-help" aria-controls="help">說明</button>
+    </nav></div>
+</header>
+<main>
+  <section id="cast" role="tabpanel" aria-labelledby="tab-cast">
+    <form id="form" autocomplete="off" novalidate>
+      <div class="seg big" id="modeSeg" role="group" aria-label="輸入方式"></div>
+      <div id="modeBox"></div>
+      <div id="common">
+        <div class="row"><span class="lb">性別</span><div class="seg" id="sexSeg" role="group" aria-label="性別"></div></div>
+        <div class="row"><span class="lb">時辰</span><label class="ck"><input type="checkbox" id="noHour"> 時辰不詳</label></div>
+        <div class="row"><label class="lb" for="tz">出生地時區</label><select id="tz"></select></div>
+        <div class="row"><span class="lb">子時換日</span><div class="seg" id="ziSeg" role="group" aria-label="子時換日"></div></div>
+        <div id="dst" class="note" hidden></div>
+      </div>
+      <p id="msg" class="err" role="alert"></p>
+      <button class="go" id="submit">排盤</button>
+    </form>
+  </section>
+  <section id="chart" role="tabpanel" aria-labelledby="tab-chart" hidden></section>
+  <section id="read" role="tabpanel" aria-labelledby="tab-read" hidden></section>
+  <section id="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+    <p id="where" class="hint"></p>
+    <label class="sr" for="find">搜尋記錄</label><input id="find" type="search" placeholder="搜尋名稱、備註、日期或干支">
+    <div id="rows"></div>
+  </section>
+  <section id="help" role="tabpanel" aria-labelledby="tab-help" hidden>
+    <h2>排盤規則</h2>
+    <ul>
+      <li><b>年柱、月柱：</b>年以立春、月以十二節的交節時刻為界，不是農曆初一。</li>
+      <li><b>子時換日：</b>選 23:00，23:00 起日柱算下一天。選 0:00，23:00 到 24:00 的日柱仍算當天，時干用下一天推，也就是晚子時的算法。</li>
+      <li><b>時區：</b>只用來把出生時間和交節時刻放在同一條時間線上。農曆日期固定採東亞曆書。</li>
+      <li><b>日光節約時間：</b>不會自動扣除。所選地區當時若有，畫面會提醒並列出標準時間，由你決定。</li>
+      <li><b>真太陽時：</b>沒有換算。離時辰交界 25 分鐘以內會提醒。</li>
+      <li><b>範圍：</b>西曆 1901 到 2100 年出生。</li>
+    </ul>
+    <h2>各派不同時，這裡採用的算法</h2>
+    <ul>
+      <li><b>十二長生：</b>陽干順行、陰干逆行，戊同丙、己同丁。「星運」是日干對各柱地支，「自坐」是各柱天干對自己的地支。</li>
+      <li><b>空亡：</b>每一柱各查自己所在的旬。</li>
+      <li><b>起運：</b>陽年男、陰年女順行，其餘逆行。出生到下一個（或上一個）節的時間，三天折一年，精確到分鐘。</li>
+      <li><b>小運：</b>由時柱起，順逆同大運。時辰不詳就不排小運。</li>
+      <li><b>歲數：</b>虛歲，以立春換年，和流年一致。</li>
+      <li><b>流年歸屬：</b>交運那一年整年列在新的大運，實際換運日期看起運說明。</li>
+      <li><b>三奇貴人：</b>要連續三柱依序出現才算。</li>
+      <li><b>地支關係：</b>列三會、三合、半合（含中間那一支）、六合、六沖、刑、害。不列破、暗合與拱合。「合」只表示組合出現，不代表已經化成那個五行。</li>
+      <li><b>格局：</b>依月支藏干有沒有透出天干來取，本氣優先，再看中氣、餘氣；月支是日主同類時取建祿、陽刃或月劫。</li>
+      <li><b>強弱：</b>年干 8、年支 4、月干 12、月支 40、日支 12、時干 12、時支 12，地支再依藏干拆成 6：3：1 或 7：3。同類加生扶 55% 以上算偏強，45% 以下算偏弱。這是方便比較的簡化算法，不是古籍原有的分數。</li>
+      <li><b>調候：</b>採《窮通寶鑑》一系流傳的十干十二月用神表。</li>
+    </ul>
+    <h2>神煞查法</h2>
+    <p>坊間版本很多，這裡列 32 種。血刃、喪門、吊客、十惡大敗等名稱容易引起不安、各家查法又不一致的，沒有列入。</p>
+    <div id="shaList"></div>
+    <h2>資料來源與核對</h2>
+    <ul>
+      <li>節氣時刻以 Swiss Ephemeris 計算。2030 年以後的時刻受地球自轉預測影響，可能有一到數分鐘的差距。</li>
+      <li>農曆月份與<a href="https://www.hko.gov.hk/tc/gts/time/conversion1_text.htm">香港天文台公曆農曆對照表</a>一致。2057 年九月、2097 年七月的初一離午夜不到兩分鐘，別的曆書可能差一天。</li>
+      <li>四柱、起運、大運、十神、藏干、神煞另外和獨立的開源曆法套件比對過。</li>
+    </ul>
+    <h2>隱私</h2>
+    <ul>
+      <li>排盤在你的裝置上計算。記錄存在哪裡，記錄頁會寫明。</li>
+      <li>只有按下「開始解盤」或「重新生成」時，才會把性別、四柱、大運流年和分析結果送給 Claude。姓名、備註、出生地、出生日期與時間不會送出，但四柱本身可以反推出出生日期。</li>
+    </ul>
+  </section>
+</main>
+<footer><p>八字是傳統文化的象徵性詮釋，無法用科學方法驗證。醫療、投資、法律等重大決定，請找專業人士。</p></footer>
+<div id="pop" role="listbox" hidden></div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
