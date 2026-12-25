@@ -1,10 +1,10 @@
 # 命理工具主站
 
-易經、八字、紫微斗數工具的主站入口（GitHub Pages 首頁 `index.html`），連結四個純前端工具：
+易經、八字、紫微斗數工具的主站入口（GitHub Pages 首頁 `index.html`），連結本站四個純前端工具：
 
-- 易經占卜（金錢卦・梅花易數・時間取卦）：https://rita112025-cpu.github.io/iching-divination/
-- 八字命盤：https://rita112025-cpu.github.io/bazi-chart/
-- 紫微斗數命盤（四派排盤）：https://rita112025-cpu.github.io/ziwei-chart/
+- 易經占卜（金錢卦・梅花易數・時間取卦）：本站 `divination/`
+- 八字命盤：本站 `bazi/`
+- 紫微斗數命盤（四派排盤）：本站 `ziwei/`
 - 三枚硬幣起卦：本站 `coin.html`（原首頁起卦工具，說明見下）
 
 內容為象徵性詮釋與文化參考，非事實或預測；紀錄存瀏覽器本機，不上傳。
@@ -15,7 +15,7 @@
 
 一個純前端的易經起卦小工具，使用三枚硬幣法產生六爻，顯示本卦、變爻與之卦，並整理成可複製給 AI 解讀的文字格式。
 
-入口：`index.html` 或 `yijing.html`，兩者內容同步。請將 `enrich.css`、`enrich.js`、`data/` 資料夾與 HTML 放在相同目錄。
+入口：主站首頁為 `index.html`，起卦工具為 `coin.html`（`yijing.html` 為原起卦頁的另一份）。請將 `enrich.css`、`enrich.js`、`data/` 資料夾與 HTML 放在相同目錄。
 
 ## 新增探索與觀照功能
 
