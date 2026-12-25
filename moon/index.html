@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日月亮星座運勢｜命理工具主站</title>
+<meta name="description" content="純前端計算當日月亮的恆星黃道星座、27 星宿與月相，依本命月亮星座產生今日運勢卡。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 回命理工具主站</a>
+  <header class="page">
+    <h1>每日月亮星座運勢</h1>
+    <p>看今天的月亮走到哪個星座、哪個星宿，再對照你的本命月亮。象徵性詮釋、娛樂與文化參考，非事實或預測。</p>
+  </header>
+
+  <section class="card" aria-labelledby="sky-h">
+    <h2 id="sky-h">今日月亮</h2>
+    <div class="grid">
+      <div class="full"><label for="in-date">日期</label>
+        <div class="daterow">
+          <button type="button" class="secondary step" id="btn-prev" aria-label="前一天">‹</button>
+          <input id="in-date" type="date" min="1900-01-01" max="2100-12-31">
+          <button type="button" class="secondary step" id="btn-next" aria-label="後一天">›</button>
+          <button type="button" class="secondary step" id="btn-today">今天</button>
+        </div></div>
+      <div><label for="in-time">計算時刻</label><input id="in-time" type="time" value="12:00"></div>
+      <div><label for="in-tz">時區（UTC+）</label><input id="in-tz" type="number" min="-12" max="14" step="0.25" value="8"></div>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <div id="sky">
+      <div class="skyrow">
+        <div id="ring"></div>
+        <dl id="facts"></dl>
+      </div>
+      <p class="note" id="changes"></p>
+    </div>
+  </section>
+
+  <section class="card" id="fortune-card" aria-labelledby="fortune-h">
+    <h2 id="fortune-h">今日運勢</h2>
+    <label for="in-natal">我的本命月亮星座</label>
+    <select id="in-natal"><option value="">請選擇</option></select>
+    <label class="checkrow" for="in-remember"><input type="checkbox" id="in-remember"><span>記住我的選擇（只存在這台裝置的瀏覽器）</span></label>
+    <p class="note">這裡用的是恆星黃道的月亮星座，和一般說的太陽星座不同。不確定的話，可到<a href="../vedic/">吠陀占星命盤</a>查詢。</p>
+    <div class="toggle" role="group" aria-label="檢視方式">
+      <button type="button" id="tab-mine" aria-pressed="true">單一星座</button>
+      <button type="button" id="tab-all" aria-pressed="false">十二星座總覽</button>
+    </div>
+    <div id="view-mine"></div>
+    <ul id="view-all" class="hidden"></ul>
+    <p class="note">運勢文字、幸運色與幸運數字都由固定規則產生、無 AI 即時生成，僅供娛樂。</p>
+    <div class="btnrow">
+      <button type="button" id="btn-copy">複製文字給 AI 解析</button>
+      <span class="status" id="copy-status" role="status"></span>
+    </div>
+    <textarea class="copybox hidden" id="copy-fallback" readonly aria-label="運勢文字（手動複製）"></textarea>
+  </section>
+
+  <details class="card">
+    <summary>計算方式與限制</summary>
+    <ul>
+      <li><b>月亮位置</b>：Meeus 簡化級數，減去 Lahiri 歲差近似值（與本站吠陀占星命盤同一組公式）。月亮一天約走 13°，所以結果跟「計算時刻」有關，預設取中午 12:00。</li>
+      <li><b>星宿</b>：黃道自牡羊座 0° 起均分 27 份，每宿 13°20′。</li>
+      <li><b>月相</b>：由月亮與太陽的黃經差計算，朔 0°、上弦 90°、望 180°、下弦 270°。</li>
+      <li><b>宮位</b>：Chandra Lagna，以本命月亮星座為第 1 宮，數到今日月亮所在星座。傳統上 1、3、6、7、10、11 宮視為較順。</li>
+      <li><b>星宿性質</b>：採擇日傳統的七分類（固定、變動、猛烈、混合、輕快、柔和、銳利），各家對少數星宿的歸類略有出入。</li>
+      <li><b>幸運色與數字</b>：顏色取今日星宿守護星與本命星座守護星；數字取星宿守護星的代表數，以及（宮位＋日期）換算的 1–9。純屬娛樂。</li>
+      <li><b>限制</b>：同一個月亮星座的人看到的內容相同，沒有納入個人完整命盤。</li>
+    </ul>
+  </details>
+
+  <footer>象徵性詮釋、娛樂與文化參考，非事實或預測；醫療、投資與法律事項請另尋專業意見。</footer>
+</div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
