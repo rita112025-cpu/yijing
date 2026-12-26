@@ -84,12 +84,12 @@ v7.5.0
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ORACLE·脈絡 - 占卜 × 脈絡紀錄 × 現實驗證</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="ORACLE·脈絡 - 僅供自我反思與個人紀錄">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0e2a;--card:#1e1e3a;--card2:#0f0f23;--gold:#c9a86a;--gold2:#f5e6c8;--text:#e8e0d0;--border:rgba(201,168,106,0.25);--ok:#4ade80;--warn:#facc15;--bad:#f87171}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Serif TC',serif;background:linear-gradient(180deg,var(--bg),#1a1033);color:var(--text);font-size:16px;line-height:1.8;min-height:100vh}
+body{font-family:'Songti TC','Noto Serif TC','PMingLiU',serif;background:linear-gradient(180deg,var(--bg),#1a1033);color:var(--text);font-size:16px;line-height:1.8;min-height:100vh}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
 .card-sub{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px}
 .btn{height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border:none}
@@ -151,13 +151,13 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--border);borde
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="subCats"></div>
 <div id="customSubInput" style="display:none;margin-top:8px;gap:8px;flex-wrap:wrap">
-<input class="input" id="customSubText" maxlength="20" placeholder="輸入分類名稱（1–20字）" style="flex:1;min-width:160px;height:44px" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmCustomSub();}">
+<input class="input" id="customSubText" aria-label="自訂分類名稱" maxlength="20" placeholder="輸入分類名稱（1–20字）" style="flex:1;min-width:160px;height:44px" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmCustomSub();}">
 <button class="btn btn-ghost" onclick="confirmCustomSub()">新增</button>
 <button class="btn btn-ghost" onclick="cancelCustomSub()">取消</button>
 </div>
-<input class="input" id="qInput" placeholder="輸入你的問題，例如：在A公司能累積能力嗎？（避免真實姓名）" style="margin-top:16px">
+<input class="input" id="qInput" aria-label="你的問題" placeholder="輸入你的問題，例如：在A公司能累積能力嗎？（避免真實姓名）" style="margin-top:16px">
 <div style="display:flex;justify-content:space-between;margin-top:10px" class="small">
-<span>專案：<select id="projectSel"></select></span>
+<span>專案：<select id="projectSel" aria-label="專案"></select></span>
 <span id="drawMethodInfo">三枚銅錢法 6:1/8 7:3/8 8:3/8 9:1/8</span>
 </div>
 <button class="btn btn-gold" id="divineBtn" style="width:100%;margin-top:16px" onclick="doDivine()">抽取占卜 · 三枚銅錢法</button>
@@ -167,7 +167,7 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--border);borde
 </div>
 <div id="view-context" class="hidden"><div class="card">
 <h2>脈絡時間軸</h2>
-<div class="small" style="margin-top:10px">範圍：<select id="contextProjectSel" onchange="onContextProjectChange(this.value)"></select></div>
+<div class="small" style="margin-top:10px">範圍：<select id="contextProjectSel" aria-label="脈絡時間軸範圍" onchange="onContextProjectChange(this.value)"></select></div>
 <div id="contextAnalysis" style="margin-top:14px"></div>
 <div id="timeline" class="timeline" style="margin-top:16px"></div>
 </div></div>
@@ -193,7 +193,7 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--border);borde
 </div>
 <div id="manualCopyBox" class="card hidden" style="margin-top:20px">
 <p class="content"><b style="color:var(--gold)">自動複製未成功</b>：請手動選取下方文字複製（此瀏覽器或內嵌環境不允許程式寫入剪貼簿）。</p>
-<textarea id="manualCopyText" style="height:200px;margin-top:8px" readonly></textarea>
+<textarea id="manualCopyText" aria-label="手動複製文字" style="height:200px;margin-top:8px" readonly></textarea>
 <button class="btn btn-ghost" style="margin-top:8px" onclick="document.getElementById('manualCopyBox').classList.add('hidden')">關閉</button>
 </div>
 </main>
