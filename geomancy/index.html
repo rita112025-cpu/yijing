@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西洋地占｜命理工具主站</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="description" content="純前端西洋地占：點沙起盤，逐步推出盾形盤，附白話解讀與複製給 AI 的文字，記錄只存在本機。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="page">
+  <a class="back" href="../">← 回命理工具主站</a>
+  <h1>西洋地占</h1>
+  <p>在沙上點出十六行，只看每行是單是雙，再一步步加成一個答案。象徵性詮釋，不是事實或預測。</p>
+</header>
+
+<main>
+<section id="cast" aria-label="起盤">
+  <div class="ask">
+    <label for="in-q">想問的一件事（可不填）</label>
+    <textarea id="in-q" rows="2" maxlength="200" placeholder="例如：接下來三個月，我該把心力放在哪裡？"></textarea>
+    <p class="note" id="q-note" role="status" hidden></p>
+    <label for="in-topic">想看哪個面向</label>
+    <select id="in-topic"><option value="all">整體</option><option value="work">工作與學習</option><option value="love">感情與人際</option><option value="money">金錢與資源</option><option value="plan">計畫與行動</option></select>
+    <fieldset id="methods">
+      <legend>起盤方式</legend>
+      <label><input type="radio" name="method" id="m-hand" value="hand" checked><span><b>按住點沙</b>點十六行</span></label>
+      <label><input type="radio" name="method" id="m-quick" value="quick"><span><b>快速起盤</b>一次點好</span></label>
+      <label><input type="radio" name="method" id="m-manual" value="manual"><span><b>自行輸入</b>紙上已點好</span></label>
+    </fieldset>
+  </div>
+
+  <div class="traybox">
+    <div id="tray" aria-hidden="true"></div>
+    <div id="act">
+      <button type="button" id="btn-hold">按住點沙</button>
+      <button type="button" id="btn-quick" hidden>快速起盤</button>
+      <button type="button" id="btn-manual" hidden>用這十六行排盤</button>
+      <button type="button" class="secondary" id="btn-reset" hidden>重新開始</button>
+    </div>
+    <p class="note" id="cast-status" role="status"></p>
+  </div>
+</section>
+
+<section id="shield" hidden aria-labelledby="shield-h">
+  <h2 id="shield-h">推算過程</h2>
+  <p class="note" id="rec-info"></p>
+  <div class="split">
+    <div>
+      <div id="chart"></div>
+      <div class="btnrow" id="stepper">
+        <button type="button" id="btn-next">下一步</button>
+        <button type="button" class="secondary" id="btn-all">直接排完</button>
+      </div>
+      <p class="note">由右往左排。點任一個圖形，看它怎麼來、代表什麼。</p>
+    </div>
+    <div id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="result" hidden aria-labelledby="result-h">
+  <h2 id="result-h">白話解讀</h2>
+  <p id="result-q"></p>
+  <div id="reading"></div>
+  <details><summary>再看四組背景</summary><div id="nieces"></div>
+    <p class="note">把四個孫圖讀成「自己、事情、環境、他人」，是現代作者 John Michael Greer 的讀法，並非各派通用。</p></details>
+  <p class="note">解讀由固定規則組成，文字是本站自撰的白話整理，不是古籍原文，也不是 AI 即時生成。</p>
+  <div class="btnrow">
+    <button type="button" id="btn-copy">複製給 AI 解讀</button>
+    <button type="button" class="secondary" id="btn-save">儲存這張盤</button>
+    <label class="check"><input type="checkbox" id="keep-q">連同問題一起存</label>
+  </div>
+  <p class="note" id="copy-status" role="status"></p>
+  <textarea id="copy-fallback" rows="8" readonly hidden aria-label="給 AI 的文字，請手動複製"></textarea>
+</section>
+
+<section aria-labelledby="fig-h">
+  <h2 id="fig-h">十六圖形</h2>
+  <p class="note">一點是單，兩點是雙。行星、元素與動向是傳統歸屬，關鍵詞是本站整理。</p>
+  <div id="figs"></div>
+</section>
+
+<section aria-labelledby="rec-h">
+  <h2 id="rec-h">儲存的盤</h2>
+  <ul id="records"></ul>
+  <p class="note">只存在這個瀏覽器，不會上傳，最多 50 筆；清除瀏覽器資料會一併刪除。沒有勾選就不會存問題。過一陣子可以打開來，對照實際發展。</p>
+</section>
+
+<section aria-labelledby="src-h">
+  <h2 id="src-h">依據與限制</h2>
+  <ul class="src">
+    <li><b>排法：</b>歐洲盾形盤。四母、四女、四孫、兩位證人、一位裁判，第十六個「調和」是裁判加母一。參考 <a href="https://www.princeton.edu/~ezb/geomancy/geostep.html">普林斯頓的中世紀地占教學</a> 與 <a href="https://digitalambler.com/2020/05/08/how-to-construct-the-shield-chart-of-geomancy/">Digital Ambler</a>。</li>
+    <li><b>行星與元素：</b>採 <a href="https://www.princeton.edu/~ezb/geomancy/agrippa.html">Agrippa《Of Geomancy》1655 年英譯本</a> 所記，元素用書中「通行」的那一套。現代也有作者把「紅」歸風、「喜悅」歸火，本頁不混用。</li>
+    <li><b>動向：</b>進入、離開與兩可，依普林斯頓的圖形表。</li>
+    <li><b>證人：</b>右證人看自己與過去，左證人看事情與後續，是現代常見讀法。</li>
+    <li><b>沒有做：</b>占星十二宮的排法。各家放置方式不同，為了不混在一起而略過。</li>
+    <li><b>公平性：</b>點沙放開後，瀏覽器亂數會再加零或一點，所以單雙各半，不受按多久影響。</li>
+  </ul>
+</section>
+</main>
+<footer>象徵性詮釋與文化參考，目前無法用科學方法驗證。醫療、投資與法律事項，請找專業人士。</footer>
+<script src="figures.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
