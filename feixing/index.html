@@ -189,10 +189,17 @@ MONTH_NAMES.forEach(function(n,i){var o=document.createElement("option");o.value
 MOUNTAINS.forEach(function(g){g.list.forEach(function(m){
  var o=document.createElement("option");o.value=m[0];
  o.textContent=m[0]+"山（"+PALACES[g.palace].dir+"・"+m[1]+"元龍）";$("mountain").appendChild(o);});});
-var now=new Date(),defYear=now.getFullYear();
-if(now.getMonth()===0||(now.getMonth()===1&&now.getDate()<4))defYear-=1; // 立春前看上一年
+// 節氣月：太陽視黃經每 30 度一節，立春 315 度＝正月（低精度公式，交節前後約 20 分鐘內可能有誤差）
+function solarMonth(date){
+ var n=date.getTime()/864e5-10957.5,r=Math.PI/180; // 距 2000/1/1 12:00 UTC 的天數
+ var g=(357.528+0.9856003*n)*r;
+ var lon=280.46+0.9856474*n+1.915*Math.sin(g)+0.02*Math.sin(2*g);
+ return Math.floor((((lon+45)%360+360)%360)/30)+1;
+}
+var now=new Date(),defYear=now.getFullYear(),defMonth=solarMonth(now);
+if(now.getMonth()<2&&defMonth>10)defYear-=1; // 立春前（子月、丑月）看上一年
 $("year").value=defYear;$("myear").value=defYear;
-$("month").value=((now.getMonth()+10)%12)+1; // 近似節氣月：2月=正月
+$("month").value=defMonth;
 $("mountain").value="子";
 
 function starCell(p,chart){
