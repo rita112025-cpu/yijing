@@ -357,38 +357,40 @@ function readInput(){
  ['year','month','day','hour','minute','lat','lon','tz'].forEach(function(k){
   var e=$('err-'+k);if(e){e.textContent=errors[k]||'';e.classList.toggle('show',!!errors[k])}});
  return{ok:Object.keys(errors).length===0,value:v,errors:errors}}
-function polar(cx,cy,r,lon,asc){
- var a=(180+(lon-asc))*Math.PI/180;
+function polar(cx,cy,r,lon,base){
+ var a=(180+(lon-base))*Math.PI/180;
  return[cx+r*Math.cos(a),cy-r*Math.sin(a)]}
 function chartSVG(r,unknownTime){
  var cx=320,cy=320,R=300,parts=[],i;
+ /* 左方 9 點鐘的黃經：平常是上升點；時間不詳時固定為牡羊座 0° */
+ var base=unknownTime?0:r.asc;
  parts.push('<svg viewBox="0 0 640 640" role="img" aria-label="西洋占星本命盤圓盤圖">');
  parts.push('<circle cx="320" cy="320" r="300" fill="#FBFCF8" stroke="#1B2320" stroke-width="2"/>');
  parts.push('<circle cx="320" cy="320" r="252" fill="none" stroke="#C3CABB"/>');
  parts.push('<circle cx="320" cy="320" r="196" fill="none" stroke="#C3CABB"/>');
  parts.push('<circle cx="320" cy="320" r="150" fill="none" stroke="#C3CABB"/>');
  for(i=0;i<12;i++){
-  var p1=polar(cx,cy,R,i*30,r.asc),p2=polar(cx,cy,252,i*30,r.asc);
+  var p1=polar(cx,cy,R,i*30,base),p2=polar(cx,cy,252,i*30,base);
   parts.push('<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="#C3CABB"/>');
-  var g=polar(cx,cy,276,i*30+15,r.asc);
+  var g=polar(cx,cy,276,i*30+15,base);
   parts.push('<text x="'+g[0].toFixed(1)+'" y="'+g[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="26" fill="#3B4E66">'+SIGN_GLYPH[i]+'</text>');
   var d;
-  for(d=0;d<30;d+=5){var t1=polar(cx,cy,252,i*30+d,r.asc),t2=polar(cx,cy,244,i*30+d,r.asc);
+  for(d=0;d<30;d+=5){var t1=polar(cx,cy,252,i*30+d,base),t2=polar(cx,cy,244,i*30+d,base);
    parts.push('<line x1="'+t1[0].toFixed(1)+'" y1="'+t1[1].toFixed(1)+'" x2="'+t2[0].toFixed(1)+'" y2="'+t2[1].toFixed(1)+'" stroke="#C3CABB"/>')}}
  for(i=0;i<12&&!unknownTime;i++){
-  var a=polar(cx,cy,252,r.cusps[i],r.asc),b=polar(cx,cy,150,r.cusps[i],r.asc);
+  var a=polar(cx,cy,252,r.cusps[i],base),b=polar(cx,cy,150,r.cusps[i],base);
   var major=(i===0||i===3||i===6||i===9);
   parts.push('<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+(major?'#B23A2E':'#5A665E')+'" stroke-width="'+(major?2:1)+'"/>');
   var mid=r.cusps[i]+NatalCore.norm360(r.cusps[(i+1)%12]-r.cusps[i])/2;
-  var hp=polar(cx,cy,168,mid,r.asc);
+  var hp=polar(cx,cy,168,mid,base);
   parts.push('<text x="'+hp[0].toFixed(1)+'" y="'+hp[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="15" fill="#5A665E">'+(i+1)+'</text>')}
  if(!unknownTime){
-  var ascP=polar(cx,cy,252,r.asc,r.asc),mcP=polar(cx,cy,252,r.mc,r.asc);
+  var ascP=polar(cx,cy,252,r.asc,base),mcP=polar(cx,cy,252,r.mc,base);
   parts.push('<text x="'+(ascP[0]-4)+'" y="'+(ascP[1]-12)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#B23A2E">ASC</text>');
   parts.push('<text x="'+mcP[0]+'" y="'+(mcP[1]-10)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#B23A2E">MC</text>')}
  var byName={};r.planets.forEach(function(p){byName[p.name]=p});
  r.aspects.forEach(function(a){
-  var pa=polar(cx,cy,150,byName[a.a].lon,r.asc),pb=polar(cx,cy,150,byName[a.b].lon,r.asc);
+  var pa=polar(cx,cy,150,byName[a.a].lon,base),pb=polar(cx,cy,150,byName[a.b].lon,base);
   var col=a.name==='四分'||a.name==='對分'?'#B23A2E':(a.name==='合相'?'#8A7A3A':'#3B4E66');
   var dash=a.name==='六分'?' stroke-dasharray="5 4"':'';
   parts.push('<line x1="'+pa[0].toFixed(1)+'" y1="'+pa[1].toFixed(1)+'" x2="'+pb[0].toFixed(1)+'" y2="'+pb[1].toFixed(1)+'" stroke="'+col+'" stroke-width="1.2" opacity="0.65"'+dash+'/>')});
@@ -400,11 +402,11 @@ function chartSVG(r,unknownTime){
  if(disp[lastP.name]-first.lon>352){var shift=disp[lastP.name]-first.lon-352;
   sorted.forEach(function(p){disp[p.name]-=shift})}
  r.planets.forEach(function(p){
-  var gp=polar(cx,cy,222,disp[p.name],r.asc);
-  var tick1=polar(cx,cy,252,p.lon,r.asc),tick2=polar(cx,cy,240,p.lon,r.asc);
+  var gp=polar(cx,cy,222,disp[p.name],base);
+  var tick1=polar(cx,cy,252,p.lon,base),tick2=polar(cx,cy,240,p.lon,base);
   parts.push('<line x1="'+tick1[0].toFixed(1)+'" y1="'+tick1[1].toFixed(1)+'" x2="'+tick2[0].toFixed(1)+'" y2="'+tick2[1].toFixed(1)+'" stroke="#1B2320" stroke-width="1.6"/>');
   parts.push('<text x="'+gp[0].toFixed(1)+'" y="'+gp[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="24" fill="#1B2320">'+p.glyph+(p.retro?'<tspan font-size="13" fill="#B23A2E">℞</tspan>':'')+'</text>');
-  var dp=polar(cx,cy,204,disp[p.name],r.asc);
+  var dp=polar(cx,cy,204,disp[p.name],base);
   parts.push('<text x="'+dp[0].toFixed(1)+'" y="'+dp[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#5A665E">'+Math.floor(p.degInSign)+'°</text>')});
  parts.push('</svg>');
  return parts.join('')}
@@ -496,7 +498,7 @@ function calculate(save){
   '<div class="box"><div class="k">天頂 MC</div><div class="v">'+(v.unknownTime?'時間不詳，不列':signDeg(r.mc))+'</div></div>';
  $('chart').innerHTML=chartSVG(r,v.unknownTime);
  $('chart-note').textContent=v.unknownTime
-  ?'出生時間不詳：星盤圖只顯示行星星座位置，不畫宮位線與四軸；月亮以正午估算。相位線：紅＝四分與對分、靛藍＝三分、靛藍虛線＝六分、土黃＝合相。行星符號旁數字為星座內度數，℞ 為逆行。'
+  ?'出生時間不詳：星盤圖只顯示行星星座位置，不畫宮位線與四軸，方向固定為牡羊座 0° 在左方 9 點鐘；月亮以正午估算。相位線：紅＝四分與對分、靛藍＝三分、靛藍虛線＝六分、土黃＝合相。行星符號旁數字為星座內度數，℞ 為逆行。'
   :'慣例方向：上升（ASC）在左方 9 點鐘、天頂（MC）在上方。外圈為十二星座，紅線為四軸（ASC／IC／DSC／MC），內圈數字為宮位；相位線：紅＝四分與對分、靛藍＝三分、靛藍虛線＝六分、土黃＝合相。行星符號旁數字為星座內度數，℞ 為逆行。';
  $('house-card').classList.toggle('hidden',!!v.unknownTime);
  $('planet-table').innerHTML='<tr><th>行星</th><th>星座度數</th><th>宮位</th><th>狀態</th></tr>'+
