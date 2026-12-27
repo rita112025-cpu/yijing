@@ -58,7 +58,7 @@ for (const [name, raw, type] of [['JSON 截斷', '[{"id":"old"'], ['空字串', 
 
 /* 各頁都在自己的程式之前載入，鍵名與程式相同 */
 for (const [page, src, type = 'array'] of [['coin.html', 'enrich.js'], ['divination', 'app.js'], ['bazi', 'app.js'], ['ziwei', 'app.js'], ['vedic', 'index.html'],
-  ['feixing', 'index.html'], ['qian', 'index.html'], ['name', 'index.html'], ['geomancy', 'app.js'], ['tarot', 'app.js'], ['sibilla', 'app.js'], ['monopoly', 'app.js', 'object']]) {
+  ['feixing', 'index.html'], ['qian', 'index.html'], ['name', 'index.html'], ['maya', 'index.html'], ['geomancy', 'app.js'], ['tarot', 'app.js'], ['sibilla', 'app.js'], ['monopoly', 'app.js', 'object']]) {
   const dir = page.endsWith('.html') ? '' : page, rd = f => fs.readFileSync(path.join(root, dir, f), 'utf8');
   const html = rd(dir ? 'index.html' : page), body = html.slice(html.indexOf('<body'));
   const first = body.match(/<script[^>]*>/)[0], key = (first.match(/data-key="([^"]+)"/) || [])[1];

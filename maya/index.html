@@ -9,7 +9,7 @@
 :root{--paper:#E9ECE3;--paper-deep:#DDE2D6;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
-.wrap{width:100%;max-width:680px;padding:36px 28px 72px}
+.wrap{width:100%;min-width:0;max-width:680px;padding:36px 28px 72px}
 a.back{color:var(--indigo);text-decoration:none;font-size:14px}
 header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin:10px 0 24px}
 .eyebrow{letter-spacing:.25em;font-size:12px;color:var(--cinnabar);text-transform:uppercase}
@@ -33,7 +33,9 @@ textarea{width:100%;height:160px;border:1px solid var(--rule);border-radius:8px;
 .rec .meta{font-size:14px}
 footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
 h2{font-size:20px;margin:4px 0 8px}
-.matrix{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.mscroll{position:relative;overflow-x:auto;margin:12px 0;padding:3px}
+.matrix{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
+.swipe{display:none}
 .mcell{aspect-ratio:1;border:1px solid var(--rule);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-soft);padding:0;margin:0;cursor:pointer;font-family:inherit}
 .mcell.today{border-color:var(--indigo);color:var(--indigo);font-weight:700}
 .mcell.on{background:var(--cinnabar);border-color:var(--cinnabar);color:#fff;font-weight:700}
@@ -43,6 +45,11 @@ h2{font-size:20px;margin:4px 0 8px}
 .gcell .meta{font-size:12px;color:var(--ink-soft)}
 #guideDetail{margin-top:12px}
 .err{color:var(--cinnabar);font-size:14px}
+@media (max-width:679px){
+.matrix{grid-template-columns:repeat(13,minmax(44px,1fr))}
+.mcell{font-size:14px}
+.swipe{display:inline}
+}
 </style>
 </head>
 <body>
@@ -69,8 +76,8 @@ h2{font-size:20px;margin:4px 0 8px}
 
 <div class="card">
 <h2>260 天矩陣</h2>
-<p class="note">13 欄（調性 1–13）× 20 列（日名 Imix 到 Ajaw），每格是一個 KIN；紅格是目前查詢的日期，點任一格可看該 KIN。卓爾金曆的傳統呈現就是這種矩陣：同一欄調性相同、同一列日名相同，斜向讀就是連續的日子。</p>
-<div class="matrix" id="matrix"></div>
+<p class="note">13 欄（調性 1–13）× 20 列（日名 Imix 到 Ajaw），每格是一個 KIN；紅格是目前查詢的日期，點任一格可看該 KIN。卓爾金曆的傳統呈現就是這種矩陣：同一欄調性相同、同一列日名相同，斜向讀就是連續的日子。<span class="swipe">螢幕較窄時，矩陣可以左右滑動。</span></p>
+<div class="mscroll" id="matrixScroll"><div class="matrix" id="matrix"></div></div>
 <p class="note" id="matrixInfo"></p>
 </div>
 
@@ -89,11 +96,12 @@ h2{font-size:20px;margin:4px 0 8px}
 
 <footer>
 <p><strong>換算基準（重要）</strong>：本站採古典卓爾金曆的連續計日，與西曆的對應使用 GMT 相關常數（Goodman–Martínez–Thompson correlation）<strong>584283</strong>：長紀曆天數 ＝ 儒略日數（JDN）− 584283；調性 ＝ (天數＋3) mod 13 ＋ 1；日名序 ＝ (天數＋19) mod 20；KIN ＝ (天數＋159) mod 260 ＋ 1。錨點：2012-12-21（長紀曆 13.0.0.0.0）＝ 4 Ajaw、KIN 160。</p>
-<p>調性名稱（Magnetic、Lunar、Electric…）與關鍵詞、波符（Wavespell）概念來自現代夢語者曆法（Dreamspell，1980 年代 José Argüelles 創立）的詮釋系統，不是古典瑪雅文獻原有；本站借用其名稱方便對照，解讀文字為本站自撰。Dreamspell 另有「2/29 不計日」的規則且基準不同，所以用 Dreamspell 網站查到的 KIN 可能與本站差幾天；本站採古典連續計日（閏日照常計入），與瓜地馬拉高地至今仍在使用的傳統計日一致。</p>
+<p>調性名稱（Magnetic、Lunar、Electric…）與關鍵詞、波符（Wavespell）概念來自現代夢語者曆法（Dreamspell，1980 年代 José Argüelles 創立）的詮釋系統，不是古典瑪雅文獻原有；本站借用其名稱方便對照，解讀文字為本站自撰。Dreamspell 另有「2/29 不計日」的規則且基準不同，所以同一天在 Dreamspell 網站查到的 KIN 會和本站不同：2024-03-01 到 2028-02-28 之間的日期，Dreamspell 的 KIN 比本站多 44（超過 260 就減 260），例如 2026-12-27 本站是 KIN 79，Dreamspell 是 KIN 123。這個差距不是固定的，日期往後每過一個 2/29 少 1，往前每退過一個 2/29 多 1。本站採古典連續計日（閏日照常計入），與瓜地馬拉高地至今仍在使用的傳統計日一致。</p>
 <p>本頁內容為象徵性詮釋與文化參考，非事實或預測，請勿斷言命運；重大醫療、投資與法律事項請另尋專業意見。</p>
 </footer>
 </div>
 
+<script src="../data/record-guard.js" data-key="maya-records" data-type="array"></script>
 <script>
 "use strict";
 // 20 日名：名稱、字面義、關鍵詞、自撰解讀
@@ -177,10 +185,17 @@ function render(y,m,d,save){
 function markMatrix(kin){
   var cells=$("matrix").children;
   for(var i=0;i<cells.length;i++){
-    cells[i].classList.toggle("on",+cells[i].dataset.kin===kin);
+    var on=+cells[i].dataset.kin===kin;
+    cells[i].classList.toggle("on",on);
+    if(on)revealCell(cells[i]);
   }
   var r=current?current.res:null;
   if(r)$("matrixInfo").textContent="目前：KIN "+r.kin+"（"+r.tone+" "+DAYS[r.dayIdx][0]+"），在矩陣第 "+(r.dayIdx+1)+" 列（"+DAYS[r.dayIdx][0]+"）、第 "+r.tone+" 欄（調性 "+r.tone+"）。";
+}
+// 手機上矩陣可左右滑動：選到的格子不在可見範圍時，只水平捲動矩陣，不動整頁
+function revealCell(cell){
+  var box=$("matrixScroll"),left=cell.offsetLeft,right=left+cell.offsetWidth;
+  if(left<box.scrollLeft||right>box.scrollLeft+box.clientWidth)box.scrollLeft=left-(box.clientWidth-cell.offsetWidth)/2;
 }
 function buildMatrix(){
   var box=$("matrix");box.innerHTML="";
@@ -234,7 +249,17 @@ function copyResult(){
 }
 // 紀錄
 var KEY="maya-records";
-function loadRecords(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}}
+function validRecord(x){return !!x&&/^\d{3,6}-\d{2}-\d{2}$/.test(x.date)&&x.kin>=1&&x.kin<=260&&x.tone>=1&&x.tone<=13&&typeof x.day==="string";}
+function loadRecords(){
+  try{
+    var a=JSON.parse(localStorage.getItem(KEY)||"[]");
+    if(!Array.isArray(a))return[];
+    var ok=a.filter(validRecord);
+    // 有不完整的紀錄被略過時，先把完整原文另存一份（data/record-guard.js）
+    if(ok.length<a.length&&window.RecordGuard)RecordGuard.backup();
+    return ok;
+  }catch(e){return[];}
+}
 function saveRecord(y,m,d,r){
   var recs=loadRecords();
   var key=fmtDate(y,m,d);
