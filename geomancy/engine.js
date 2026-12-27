@@ -87,7 +87,8 @@ var GeoEngine = (function (FIGS) {
     var J = byP[f.J], R = byP[f.R], a = byP[f.RW], b = byP[f.LW], out = [], cnt = {}, rep;
     out.push({ h: '總結', t: '裁判是「' + J.zh + '」（' + J.la + '）。' + J.core });
     if (topic && topic !== 'all' && J.t[topic]) out.push({ h: TOPICS[topic], t: J.t[topic] });
-    out.push({ h: '從哪裡來、往哪裡去', t: '右證人「' + a.zh + '」說的是你這一邊：' + a.core + '左證人「' + b.zh + '」說的是事情那一邊：' + b.core + PAIR[a.tone + '-' + b.tone] });
+    out.push({ h: '從哪裡來、往哪裡去', t: (a.p === b.p ? '兩位證人都是「' + a.zh + '」，你這一邊和事情那一邊說的是同一個主題：' + a.core :
+      '右證人「' + a.zh + '」說的是你這一邊：' + a.core + '左證人「' + b.zh + '」說的是事情那一邊：' + b.core) + PAIR[a.tone + '-' + b.tone] });
     out.push({ h: '可以怎麼做', t: J.use + (b.p === J.p ? '' : '面對接下來的部分：' + b.use) });
     out.push({ h: '留意', t: J.care });
     out.push({ h: '回到你身上', t: '調和是「' + R.zh + '」，關鍵詞是' + R.kw.join('、') + '。' + (R.p === J.p ? '它和裁判相同，總結的主題也就是你自己要面對的主題。' : R.use) });

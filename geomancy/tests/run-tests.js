@@ -52,6 +52,8 @@ t('65,536 段判讀文字完整', badText === 0, txt + ' 段');
 const N = 20000; let odd = 0, range = true; const cell = Array(16).fill(0);
 for (let i = 0; i < N; i++) E.castLines().forEach((x, j) => { if (x % 2) { odd++; cell[j]++; } if (x < 8 || x > 19) range = false; });
 t('快速起盤 32 萬行單雙各半、範圍 8 到 19', range && Math.abs(odd / N / 16 - .5) < .004 && cell.every(c => Math.abs(c / N - .5) < .02), (odd / N / 16 * 100).toFixed(2) + '% 單');
+const same = E.chart(linesOf(['1222', '1112', '2111', '1111'])), sr = E.reading(same, 'all').find(s => s.h.startsWith('從哪裡來')).t;
+t('兩位證人相同時裁判為人群，解讀不重複同一句', same.RW === same.LW && la(same.J) === 'Populus' && sr.split(E.byP[same.RW].core).length === 2);
 const hand = [0, 1, 4, 7, 12, 20, 60].map(n => { let o = 0, ok = true; for (let i = 0; i < N; i++) { const x = E.finishLine(n); o += x % 2; if (x < 4 || x > 21) ok = false; } return ok && Math.abs(o / N - .5) < .02; });
 t('手點不論按多久，單雙各半', hand.every(Boolean));
 // 6. 文字與記錄
