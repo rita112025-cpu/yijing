@@ -7,7 +7,7 @@
 <meta name="description" content="玄空飛星年盤、月盤與二十四山宅盤排盤，純前端小工具，紀錄只存在瀏覽器本機。">
 <style>
 :root{--paper:#E9ECE3;--paper-deep:#DDE2D6;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F3F5EE;--gold:#9A7B2D;}
-*{box-sizing:border-box;} html,body{margin:0;padding:0;}
+*{box-sizing:border-box;} [hidden]{display:none!important;} html,body{margin:0;padding:0;}
 body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;}
 .wrap{width:100%;max-width:720px;padding:28px 22px 72px;}
 a.back{color:var(--indigo);text-decoration:none;font-size:15px;}
@@ -318,9 +318,14 @@ function renderRecords(){
   d.appendChild(b);box.appendChild(d);
  });
 }
+// 使用者當地日期（toISOString 是 UTC，台灣早上 8 點前會變成前一天）
+function localDate(){
+ var d=new Date();
+ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+}
 $("save").addEventListener("click",function(){
  var recs=loadRecords();
- recs.unshift({date:new Date().toISOString().slice(0,10),title:current.title});
+ recs.unshift({date:localDate(),title:current.title});
  localStorage.setItem(KEY,JSON.stringify(recs.slice(0,50)));
  renderRecords();$("msg").textContent="已存入紀錄。";
 });
