@@ -113,5 +113,15 @@ for (const [name, raw] of [['JSON 截斷', '[{"date":"2020-01'], ['缺欄位', '
   const p = open({ raw, limit: Math.floor(raw.length * 1.5) }); p.query('2026-12-27');
   eq('空間不足無法另存（' + name + '）：原文不被蓋掉', [p.main(), p.copies()], [raw, []]);
 }
+{
+  const msg = p => p.$('saveMsg').textContent.includes('這次沒有存成功'), shown = p => p.$('result').innerHTML.includes('KIN 79');
+  const p = open({ limit: 10 }); eq('開啟頁面時沒有存檔提示', msg(p), false);
+  p.query('2026-12-27'); eq('沒有舊紀錄、存不進去：顯示提示，結果照常', [p.main(), msg(p), shown(p)], [null, true, true]);
+  p.$('nextBtn').on.click(); eq('換到不存紀錄的日期：提示消失', msg(p), false);
+  const raw = '[' + old + ']', q = open({ raw, limit: raw.length + 5 }); q.query('2026-12-27');
+  eq('已有紀錄、存不進去：顯示提示，舊紀錄不變', [q.main(), msg(q)], [raw, true]);
+  const r = open(); r.query('2026-12-27');
+  eq('平常存成功時沒有提示', [dates(r), msg(r)], [['2026-12-27'], false]);
+}
 console.log('\n通過 ' + pass + '，失敗 ' + fail);
 process.exitCode = fail ? 1 : 0;

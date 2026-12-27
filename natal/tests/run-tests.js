@@ -103,4 +103,14 @@ const ticks = p => p.$$('#chart line').filter(e => e.getAttribute('stroke-width'
   const q = chart(open({ store: { [KEY]: raw } }), D);
   eq('損壞紀錄：原文另存，新紀錄照常', [q.damaged(KEY), recs(q).length], [[raw], 1]);
 }
+{
+  const has = p => [p.text('#result-warnings').includes('這次沒有存成功'), p.text('#reading').includes('太陽在')];
+  const p = chart(open({ limit: 10 }), D, [9, 30]);
+  eq('沒有舊紀錄、存不進去：結果上方說明沒存成功，判讀照常', [p.get(KEY), has(p)], [null, [true, true]]);
+  chart(p, D); eq('時間不詳的說明與存檔提示同時顯示', [has(p)[0], p.text('#result-warnings').includes('出生時間不詳')], [true, true]);
+  const raw = chart(open(), D, [9, 30]).get(KEY), q = chart(open({ store: { [KEY]: raw }, limit: raw.length + 5 }), D);
+  eq('已有紀錄、存不進去：說明沒存成功，舊紀錄不變', [q.get(KEY), has(q)], [raw, [true, true]]);
+  chart(q, D, [9, 30]); eq('輸入已在紀錄裡：不需要再存，沒有提示', has(q), [false, true]);
+  eq('平常存成功時沒有提示', has(chart(open(), D)), [false, true]);
+}
 done();

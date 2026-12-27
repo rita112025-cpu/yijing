@@ -71,6 +71,7 @@ h2{font-size:20px;margin:4px 0 8px}
 <button id="nextBtn" type="button" class="secondary">後一天 →</button>
 </div>
 <p class="err" id="err"></p>
+<p class="err" id="saveMsg" role="alert"></p>
 <div id="result"></div>
 </div>
 
@@ -178,9 +179,10 @@ function render(y,m,d,save){
   $("result").innerHTML=html;
   $("dateInput").value=fmtDate(y,m,d);
   $("err").textContent="";
+  $("saveMsg").textContent="";
   markMatrix(r.kin);
   $("copyBtn").addEventListener("click",copyResult);
-  if(save)saveRecord(y,m,d,r);
+  if(save&&!saveRecord(y,m,d,r))$("saveMsg").textContent="這次沒有存成功，這個瀏覽器目前無法儲存紀錄。需要留底的話，請用下方的「複製給 AI 解析」。";
 }
 function markMatrix(kin){
   var cells=$("matrix").children;
@@ -260,14 +262,16 @@ function loadRecords(){
     return ok;
   }catch(e){return[];}
 }
+// 回傳是否存成功
 function saveRecord(y,m,d,r){
-  var recs=loadRecords();
+  var recs=loadRecords(),ok=true;
   var key=fmtDate(y,m,d);
   recs=recs.filter(function(x){return x.date!==key;});
   recs.unshift({date:key,kin:r.kin,tone:r.tone,day:DAYS[r.dayIdx][0]});
   if(recs.length>100)recs=recs.slice(0,100);
-  try{localStorage.setItem(KEY,JSON.stringify(recs));}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(recs));}catch(e){ok=false;}
   renderRecords();
+  return ok;
 }
 function renderRecords(){
   var recs=loadRecords(),box=$("records");
