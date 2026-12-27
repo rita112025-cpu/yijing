@@ -161,7 +161,14 @@
   };
 
   /* ---------- 記錄 ---------- */
-  function load() { try { var a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter(E.validRecord) : []; } catch (e) { return []; } }
+  function load() {
+    try {
+      var a = JSON.parse(localStorage.getItem(KEY)); if (!Array.isArray(a)) return [];
+      var ok = a.filter(E.validRecord);
+      if (ok.length < a.length && window.RecordGuard) RecordGuard.backup();
+      return ok;
+    } catch (e) { return []; }
+  }
   function store(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); return true; } catch (e) { return false; } }
   $('keep-q').onchange = function () { S.keepQ = this.checked; keep(); };
   $('btn-save').onclick = function () {
