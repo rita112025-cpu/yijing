@@ -81,4 +81,14 @@ for (const [name, raw, n] of [['整份損壞', '[' + G.slice(0, 150), 0], ['一�
   eq('空間不足（' + name + '）：說明無法另存，不說已保留，完好的仍顯示', [listed(p), notice(p).includes('無法另存'), /已另存|已保留/.test(p.text('body').replace(/尚無紀錄.*/, ''))], [n, true, false]);
   save(p); eq('空間不足（' + name + '）：原文不被新紀錄蓋掉', [p.get(KEY), p.damaged(KEY)], [raw, []]);
 }
+{
+  const has = p => [p.text('#result').includes('這次沒有存成功'), p.$$('#readings .reading').length > 0];
+  const p = save(open({ limit: 10 }));
+  eq('沒有舊紀錄、存不進去：結果區說明沒存成功，解讀照常顯示', [p.get(KEY), has(p), notice(p)], [null, [true, true], '']);
+  const raw = '[' + G + ']', q = save(open({ store: { [KEY]: raw }, limit: raw.length + 5 }));
+  eq('已有紀錄、存不進去：說明沒存成功，舊紀錄不變', [q.get(KEY), listed(q), has(q)], [raw, 2, [true, true]]);
+  delete q.ls.x; q.ls.setItem(KEY, '[]'); save(q);
+  eq('空間恢復後再抽：存成功，提示消失', [recs(q).length, has(q)], [1, [false, true]]);
+  eq('平常存成功時沒有提示', has(save(open())), [false, true]);
+}
 done();
