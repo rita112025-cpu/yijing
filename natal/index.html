@@ -453,7 +453,8 @@ function copyText(r,v){
 var REC_KEY='natal-chart-records-v1';
 function loadRecords(){try{var a=JSON.parse(localStorage.getItem(REC_KEY)||'[]');
  return Array.isArray(a)?a:[]}catch(e){return[]}}
-function saveRecords(a){try{localStorage.setItem(REC_KEY,JSON.stringify(a))}catch(e){}}
+/* 回傳是否存成功 */
+function saveRecords(a){try{localStorage.setItem(REC_KEY,JSON.stringify(a));return true}catch(e){return false}}
 function renderRecords(){
  var list=loadRecords(),box=$('record-list');
  if(!list.length){box.innerHTML='<p class="note">尚無記錄。排盤後會自動保存到這台裝置。</p>';return}
@@ -523,7 +524,7 @@ function calculate(save){
   if(!list.some(function(rec){return JSON.stringify(rec.input)===key})){
    list.unshift({name:v.year+'/'+v.month+'/'+v.day+' '+v.placeName,input:v,
     summary:'太陽'+NatalCore.SIGNS[byName['太陽'].sign]+'・月亮'+NatalCore.SIGNS[byName['月亮'].sign]+(v.unknownTime?'・出生時間不詳，上升與宮位不列':'・上升'+NatalCore.SIGNS[Math.floor(NatalCore.norm360(r.asc)/30)]+'（'+r.system+'）')});
-   saveRecords(list.slice(0,50))}}
+   if(!saveRecords(list.slice(0,50)))$('result-warnings').innerHTML='<div class="warn" role="alert">這次沒有存成功，這個瀏覽器目前無法儲存紀錄。需要留底的話，請用下方的「複製盤面文字給 AI 解析」。</div>'+warns}}
  renderRecords();
  $('result').scrollIntoView({behavior:'smooth',block:'start'})}
 $('chart-form').addEventListener('submit',function(ev){ev.preventDefault();calculate(true)});
