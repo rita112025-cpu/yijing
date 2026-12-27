@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盧恩符文抽取</title>
+<meta name="description" content="長枝盧恩（Elder Futhark）24 符文抽取：單抽、三符文與十字牌陣，附 24 符文圖鑑。象徵性詮釋娛樂參考。">
+<style>
+:root{--paper:#E9ECE3;--paper-deep:#DDE2D6;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;max-width:680px;padding:36px 28px 72px}
+a.back{color:var(--indigo);text-decoration:none;font-size:14px}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin:10px 0 24px}
+.eyebrow{letter-spacing:.25em;font-size:12px;color:var(--cinnabar);text-transform:uppercase}
+h1{margin:6px 0;font-size:30px}
+.sub{color:var(--ink-soft);margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label{display:block;font-size:14px;color:var(--ink-soft);margin:10px 0 4px}
+input[type=text]{width:100%;padding:10px 12px;font-size:17px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+button{background:var(--indigo);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;cursor:pointer;margin:14px 8px 0 0}
+button.secondary{background:transparent;color:var(--indigo);border:1px solid var(--indigo)}
+button.small{padding:4px 10px;font-size:13px;margin:0}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mode button{background:transparent;color:var(--indigo);border:1px solid var(--rule);margin:0;padding:6px 14px;font-size:14px}
+.mode button.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.note{font-size:14px;color:var(--ink-soft)}
+.stones{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:18px 0 6px}
+.stone{width:118px;text-align:center}
+.stone .pos{font-size:13px;color:var(--cinnabar);letter-spacing:.1em;margin-bottom:6px}
+.stone .face{height:150px;border-radius:46% 54% 52% 48%/58% 60% 40% 42%;background:linear-gradient(145deg,#F7F8F2,#D8DDD0);border:1px solid var(--rule);box-shadow:inset 0 -8px 14px rgba(59,78,102,.14),0 3px 8px rgba(27,35,32,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:8px}
+.stone .glyph{font-size:58px;line-height:1.15;color:var(--indigo);font-family:"Segoe UI Symbol","Noto Sans Runic","Apple Symbols",sans-serif}
+.stone .glyph.rev{transform:rotate(180deg)}
+.stone .rname{font-size:15px;font-weight:600;margin-top:2px}
+.stone .orient{font-size:12px;color:var(--ink-soft)}
+.stone.hidden .glyph,.stone.hidden .rname,.stone.hidden .orient{visibility:hidden}
+.stone.hidden .face::after{content:"點選翻開";color:var(--ink-soft);font-size:13px}
+.reading{border-top:1px solid var(--rule);padding:12px 0}
+.reading h3{margin:0 0 4px;font-size:17px}
+.reading h3 .g{color:var(--indigo);font-family:"Segoe UI Symbol","Noto Sans Runic","Apple Symbols",sans-serif}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:12px;border:1px solid var(--rule);color:var(--ink-soft);margin-left:6px;vertical-align:2px}
+.tag.rev{color:var(--cinnabar);border-color:var(--cinnabar)}
+.kw{color:var(--ink-soft);font-size:14px;margin:0}
+textarea{width:100%;height:160px;border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:14px;background:#fff;color:var(--ink)}
+.rec{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding:8px 0;gap:10px}
+.rec .meta{font-size:14px}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
+h2{font-size:20px;margin:4px 0 8px}
+.aett h3{margin:16px 0 6px;font-size:16px;color:var(--indigo)}
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.gcell{border:1px solid var(--rule);border-radius:10px;padding:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.gcell .glyph{font-size:34px;color:var(--indigo);line-height:1.2;font-family:"Segoe UI Symbol","Noto Sans Runic","Apple Symbols",sans-serif}
+.gcell .rname{font-weight:600;font-size:15px}
+.gcell .meta{font-size:12px;color:var(--ink-soft)}
+#guideDetail{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 回命理工具主站</a>
+<header>
+<div class="eyebrow">Elder Futhark Runes</div>
+<h1>盧恩符文抽取</h1>
+<p class="sub">長枝盧恩 24 符文：單抽、三符文（過去／現在／未來）與十字牌陣。象徵性詮釋，娛樂參考。</p>
+</header>
+
+<div class="card">
+<div class="mode" id="spreadMode">
+<button type="button" data-spread="single" class="on">單抽</button>
+<button type="button" data-spread="three">三符文</button>
+<button type="button" data-spread="cross">十字牌陣（五符文）</button>
+</div>
+<p class="note" id="spreadDesc"></p>
+<label for="question">想問的問題（選填）</label>
+<input type="text" id="question" placeholder="例：接下來這段時間，工作上要注意什麼？" autocomplete="off">
+<button id="drawBtn" type="button">抽符文</button>
+<p class="note">同一牌陣不重複抽同一符文；字形上下顛倒者為逆位。Gebo、Hagalaz、Nauthiz、Isa、Jera、Eihwaz、Sowilo、Ingwaz、Dagaz 九個符文字形旋轉後不變（或通行上不分正逆），抽到時不分正逆位。</p>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>24 符文圖鑑</h2>
+<p class="note">依三組 Ætt 分組。點任一符文看字義與正逆位解讀。若你的裝置缺盧恩字體、字形顯示為方框，名稱與解讀仍可正常使用。</p>
+<div id="guide"></div>
+<div id="guideDetail"></div>
+</div>
+
+<div class="card">
+<h2>紀錄</h2>
+<div id="records"><p class="note">尚無紀錄。抽取後會自動存到這台瀏覽器的本機儲存。</p></div>
+</div>
+
+<footer>
+<p>誠實說明：盧恩符文歷史上是日耳曼語族的文字系統，古代是否用於占卜、以及如何占卜，沒有完整文獻記載；今天通行的符文占卜（牌陣、正逆位、關鍵詞）是 20 世紀以來依符文詩與字義重構的現代娛樂用法，不是古法傳承。本頁符文名稱、順序與 Ætt 分組依通行長枝盧恩（Elder Futhark）資料，解讀文字為本站自撰。</p>
+<p>本站內容為象徵性詮釋與文化參考，非事實或預測；重大醫療、投資與法律事項請另尋專業意見。紀錄只存在你瀏覽器的本機儲存，不會上傳。</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+var AETT=["Freyr 組（第一 Ætt）","Hagal 組（第二 Ætt）","Týr 組（第三 Ætt）"];
+// glyph, name, sound, literal, keywords, upright, reversed(null=無逆位)
+var RUNES=[
+["ᚠ","Fehu","f","牛、可移動的財富","資源、收入、流動","手邊的資源正在流動，適合把已有的一切盤點清楚、讓它產生回報；分享與運用比囤積更能讓價值長大。","資源卡住或只進不出，先檢查支出與承諾是否超出負荷，收斂不必要的消耗。"],
+["ᚢ","Uruz","u","原牛（野牛）","體力、原始力量、健康","一股直接而旺盛的生命力，適合靠體力與膽識推進的事；先把身體狀態顧好，力氣才使得出來。","力氣用錯方向或硬撐，先休息、調整節奏，蠻力解決不了的問題換方法。"],
+["ᚦ","Thurisaz","þ（th）","巨人、荊棘","阻力、防衛、警覺","前方有一道需要正視的阻力或尖銳的意見；先防衛、先看清，再決定要不要正面處理，衝動容易被刺傷。","阻力來自自己的固執或反應過度，退一步看，對方未必是敵人。"],
+["ᚨ","Ansuz","a","神、口","訊息、言語、學習","有重要的訊息、教導或對話正在靠近，適合開口談、寫下來、請教有經驗的人；聽清楚再回應。","訊息被誤解或話說得太滿，先確認彼此理解一致，少說多聽。"],
+["ᚱ","Raidho","r","騎乘、旅程","移動、節奏、方向","事情適合動起來：出發、搬動、調整步調。先定方向與節奏，路上的秩序比速度重要。","行程或計畫被打亂，重新排優先順序；不適合在慌亂中趕路。"],
+["ᚲ","Kenaz","k","火炬（古英語）／潰瘍（北歐）","洞見、技藝、照明","一盞小火照亮局部：適合鑽研技藝、看清細節、把模糊處弄明白。專注在你能照亮的範圍。","看不清或熱情熄火，先補資訊、找人點撥；也留意小毛病別拖成大問題。"],
+["ᚷ","Gebo","g","禮物","交換、夥伴、平衡", "給與受的平衡點：合作、贈與與回報互相成就。把條件說清楚，關係就能長久。",null],
+["ᚹ","Wunjo","w","喜悅","滿足、歸屬、順遂","事情往讓人安心的方向走，適合享受成果、修復關係、確認自己站在對的位置。","開心不起來或團隊氣氛不對，先處理讓人不舒服的小事，不必強顏歡笑。"],
+["ᚺ","Hagalaz","h","冰雹","突發變化、不可控、天氣","一場不在你控制內的變化像冰雹落下：先保護重要的東西、等它過去，之後地面反而被清理乾淨。",null],
+["ᚾ","Nauthiz","n","需要、匱乏","限制、耐心、必需","資源或時間被卡住的時期，適合分清「需要」與「想要」，用耐心和紀律熬過瓶頸。",null],
+["ᛁ","Isa","i","冰","靜止、等待、凝結","局面暫時凍結，推也推不動；適合停下來整理內心、保存實力，等冰自己融化。",null],
+["ᛃ","Jera","j（y）","年、豐收","週期、收穫、時機","種下的東西到了收成的季節，成果按自己的節奏來；適合結案、收尾、按部就班領取回報。",null],
+["ᛇ","Eihwaz","ï（ei）","紫杉","耐力、轉折、軸心","處在一個緩慢而關鍵的轉折上，紫杉的韌性提醒：撐住、守住軸心，轉過去就是另一片風景。",null],
+["ᛈ","Perthro","p","籤筒（義不確定）","機運、未知、揭曉","有尚未揭曉的變數，適合保留彈性、小額試探；答案會在過程中自己浮現。","別把希望全押在運氣上，未知太多時先做能控制的部分。"],
+["ᛉ","Algiz","z（r）","麋鹿／保護","防護、警覺、邊界","適合設立邊界、檢查安全網、遠離消耗你的人事；警覺一點，就能避開不必要的麻煩。","防衛過度或邊界被突破，檢查是哪一環鬆了，補上就好，不必全面戒備。"],
+["ᛊ","Sowilo","s","太陽","活力、清晰、成功","陽光照進來：方向變清楚、體力與信心回升，適合公開推進、完成拖了很久的事。",null],
+["ᛏ","Tiwaz","t","戰神提爾","原則、公正、承擔","需要站穩原則、公平裁斷的時刻；為對的事承擔一點代價，長期是划算的。","原則變成固執，或為不值得的仗消耗自己，先確認這場仗的意義。"],
+["ᛒ","Berkano","b","樺樹","生長、新生、照料","新的開始正在萌芽，適合照料、培育、慢慢養大；給它時間與穩定的環境。","成長受阻或照料方式不對，檢查環境與節奏，別催促剛發芽的東西。"],
+["ᛖ","Ehwaz","e","馬","合作、信任、進展","與夥伴配合默契、一起往前跑的狀態；信任與分工到位，進展會比單打獨鬥快。","配合出問題或步調不一致，先對齊目標與速度，再談推進。"],
+["ᛗ","Mannaz","m","人","自我、社群、互助","事情的關鍵在人：適合尋求意見、融入團隊，也回頭看看自己在群體中的位置。","人際摩擦或自我懷疑，先分清哪些是別人的課題、哪些是自己的。"],
+["ᛚ","Laguz","l","水、湖","直覺、流動、情緒","順著水流走：直覺與情緒的訊息比硬算更準，適合創作、療癒、讓事情自然流動。","情緒氾濫或方向漂移，先上岸站穩，再決定要不要下水。"],
+["ᛜ","Ingwaz","ŋ（ng）","英格神","孕育、完成、休養","一個階段圓滿收束、能量在內部孕育；適合休息、整合，為下一輪開始蓄力。",null],
+["ᛞ","Dagaz","d","日、黎明","突破、覺醒、轉機","天亮了：卡住的局面出現突破口，適合把握轉機、換個角度看整件事。",null],
+["ᛟ","Othala","o","祖產、家園","根基、傳承、歸屬","與家、根基、長期資產有關的議題浮現；適合整理傳承下來的東西，留下真正屬於你的。","被舊習慣或家庭期待綁住，分清哪些是資產、哪些只是包袱。"]
+];
+var SPREADS={
+ single:{label:"單抽",desc:"抽一個符文，看此刻最值得留意的主題。",positions:["主題"]},
+ three:{label:"三符文",desc:"三個符文依序看過去的影響、現在的狀態與未來的走向。",positions:["過去","現在","未來"]},
+ cross:{label:"十字牌陣",desc:"五個符文：現況、阻礙、助力、建議、結果，適合把一件事拆開來看。",positions:["現況","阻礙","助力","建議","結果"]}
+};
+var currentSpread="single";
+var lastDraw=null;
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function randInt(n){
+ if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
+ return Math.floor(Math.random()*n);
+}
+function drawRunes(count){
+ var pool=RUNES.map(function(_,i){return i;});
+ var picked=[];
+ for(var k=0;k<count;k++){
+  var j=randInt(pool.length);
+  var idx=pool.splice(j,1)[0];
+  var rev=RUNES[idx][6]!==null&&randInt(2)===1;
+  picked.push({idx:idx,rev:rev});
+ }
+ return picked;
+}
+function orientText(r,rev){return r[6]===null?"無逆位":(rev?"逆位":"正位");}
+function readingOf(r,rev){return rev&&r[6]!==null?r[6]:r[5];}
+
+function summaryText(spread,picked){
+ var revCount=picked.filter(function(p){return p.rev;}).length;
+ var names=picked.map(function(p){return RUNES[p.idx][1];}).join("、");
+ var s="整體來看，這組符文（"+names+"）";
+ if(spread==="single")s+="指向一個清楚的主題，先把它當作今天的提醒，觀察它在生活裡對應到哪件事。";
+ else if(spread==="three")s+="串起一條從過去到未來的線：過去的影響還在，現在的位置決定了走向，未來那一格是提醒、不是定局。";
+ else s+="把局面拆開了：現況與阻礙是事實面，助力與建議是你可以動手的地方，結果那一格隨你的行動而變。";
+ if(revCount>0)s+="其中 "+revCount+" 個逆位，象徵能量受阻或需要調整方向，先處理卡住的地方再推進。";
+ else s+="沒有逆位，整體流動相對順暢。";
+ s+="以上為象徵性詮釋，娛樂參考。";
+ return s;
+}
+
+function renderResult(){
+ var box=$("result");
+ if(!lastDraw){box.innerHTML="";return;}
+ var spread=SPREADS[lastDraw.spread];
+ var html='<div class="stones">';
+ lastDraw.picked.forEach(function(p,i){
+  var r=RUNES[p.idx];
+  html+='<div class="stone hidden" data-i="'+i+'"><div class="pos">'+esc(spread.positions[i])+'</div>'
+   +'<div class="face" role="button" tabindex="0" aria-label="翻開第 '+(i+1)+' 個符文">'
+   +'<div class="glyph'+(p.rev?" rev":"")+'">'+r[0]+'</div>'
+   +'<div class="rname">'+esc(r[1])+'</div>'
+   +'<div class="orient">'+orientText(r,p.rev)+'</div>'
+   +'</div></div>';
+ });
+ html+='</div><p class="note" style="text-align:center">點石頭逐一翻開，或<button type="button" class="small secondary" id="flipAll">全部翻開</button></p><div id="readings"></div>';
+ box.innerHTML=html;
+ var stones=box.querySelectorAll(".stone");
+ stones.forEach(function(st){
+  st.querySelector(".face").addEventListener("click",function(){flip(st);});
+ });
+ $("flipAll").addEventListener("click",function(){stones.forEach(flip);});
+}
+function flip(st){
+ if(!st.classList.contains("hidden"))return;
+ st.classList.remove("hidden");
+ var all=[].every.call(document.querySelectorAll(".stone"),function(s){return !s.classList.contains("hidden");});
+ if(all)renderReadings();
+}
+function renderReadings(){
+ var spread=SPREADS[lastDraw.spread];
+ var html="";
+ lastDraw.picked.forEach(function(p,i){
+  var r=RUNES[p.idx];
+  html+='<div class="reading"><h3>'+esc(spread.positions[i])+'：<span class="g">'+r[0]+'</span> '+esc(r[1])
+   +'<span class="tag'+(p.rev?" rev":"")+'">'+orientText(r,p.rev)+'</span></h3>'
+   +'<p class="kw">字面義：'+esc(r[3])+'｜關鍵詞：'+esc(r[4])+'</p>'
+   +'<p>'+esc(readingOf(r,p.rev))+'</p></div>';
+ });
+ html+='<div class="reading"><h3>整體摘要</h3><p>'+esc(summaryText(lastDraw.spread,lastDraw.picked))+'</p></div>';
+ html+='<button type="button" id="copyBtn">複製給 AI 解析</button><div id="copyBox"></div>';
+ $("readings").innerHTML=html;
+ $("copyBtn").addEventListener("click",copyForAI);
+}
+function copyText(){
+ var spread=SPREADS[lastDraw.spread];
+ var lines=["請依盧恩符文（長枝盧恩 Elder Futhark）解讀以下抽取結果（象徵性詮釋、娛樂參考，請勿斷言命運）："];
+ lines.push("牌陣："+spread.label+"（"+spread.positions.join("／")+"）");
+ if(lastDraw.question)lines.push("問題："+lastDraw.question);
+ lastDraw.picked.forEach(function(p,i){
+  var r=RUNES[p.idx];
+  lines.push(spread.positions[i]+"："+r[0]+" "+r[1]+"（"+orientText(r,p.rev)+"，字面義："+r[3]+"，關鍵詞："+r[4]+"）");
+ });
+ lines.push("請逐一說明每個位置的符文象徵，並給整體串連與可以自己想一想的問題。");
+ return lines.join("\n");
+}
+function copyForAI(){
+ var text=copyText();
+ function fallback(){
+  $("copyBox").innerHTML='<p class="note">自動複製失敗，請手動複製下面整段：</p><textarea readonly>'+esc(text)+'</textarea>';
+  var ta=$("copyBox").querySelector("textarea");ta.focus();ta.select();
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){
+   $("copyBox").innerHTML='<p class="note">已複製，貼給 AI 即可。</p>';
+  },fallback);
+ }else fallback();
+}
+
+var LS_KEY="rune-records";
+function loadRecords(){
+ try{return JSON.parse(localStorage.getItem(LS_KEY)||"[]");}catch(e){return[];}
+}
+function saveRecord(){
+ var recs=loadRecords();
+ recs.unshift({t:Date.now(),spread:lastDraw.spread,question:lastDraw.question,
+  picked:lastDraw.picked.map(function(p){return{idx:p.idx,rev:p.rev};})});
+ try{localStorage.setItem(LS_KEY,JSON.stringify(recs.slice(0,100)));}catch(e){}
+ renderRecords();
+}
+function renderRecords(){
+ var recs=loadRecords();
+ var box=$("records");
+ if(!recs.length){box.innerHTML='<p class="note">尚無紀錄。抽取後會自動存到這台瀏覽器的本機儲存。</p>';return;}
+ box.innerHTML=recs.map(function(rec,i){
+  var d=new Date(rec.t);
+  var names=rec.picked.map(function(p){var r=RUNES[p.idx];return r[0]+" "+r[1]+(p.rev?"（逆）":"");}).join("、");
+  return '<div class="rec"><div class="meta"><strong>'+esc(SPREADS[rec.spread].label)+'</strong> '+esc(names)
+   +'<br><span class="note">'+d.toLocaleString("zh-TW")+(rec.question?"｜"+esc(rec.question):"")+'</span></div>'
+   +'<button type="button" class="small secondary" data-del="'+i+'">刪除</button></div>';
+ }).join("");
+ box.querySelectorAll("[data-del]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   var recs2=loadRecords();recs2.splice(Number(btn.getAttribute("data-del")),1);
+   try{localStorage.setItem(LS_KEY,JSON.stringify(recs2));}catch(e){}
+   renderRecords();
+  });
+ });
+}
+
+function renderGuide(){
+ var html="";
+ for(var a=0;a<3;a++){
+  html+='<div class="aett"><h3>'+esc(AETT[a])+'</h3><div class="guide">';
+  for(var i=a*8;i<a*8+8;i++){
+   var r=RUNES[i];
+   html+='<button type="button" class="gcell" data-rune="'+i+'"><div class="glyph">'+r[0]+'</div>'
+    +'<div class="rname">'+esc(r[1])+'</div><div class="meta">音值 '+esc(r[2])+'｜'+esc(r[3])+(r[6]===null?"｜無逆位":"")+'</div></button>';
+  }
+  html+='</div></div>';
+ }
+ $("guide").innerHTML=html;
+ $("guide").querySelectorAll("[data-rune]").forEach(function(cell){
+  cell.addEventListener("click",function(){showGuide(Number(cell.getAttribute("data-rune")));});
+ });
+}
+function showGuide(i){
+ var r=RUNES[i];
+ var html='<div class="reading"><h3><span class="g">'+r[0]+'</span> '+esc(r[1])
+  +'<span class="tag">'+esc(AETT[Math.floor(i/8)])+'</span>'
+  +(r[6]===null?'<span class="tag">無逆位</span>':'')+'</h3>'
+  +'<p class="kw">音值：'+esc(r[2])+'｜字面義：'+esc(r[3])+'｜關鍵詞：'+esc(r[4])+'</p>'
+  +'<p><strong>正位：</strong>'+esc(r[5])+'</p>'
+  +(r[6]!==null?'<p><strong>逆位：</strong>'+esc(r[6])+'</p>':'<p class="note">此符文字形旋轉後不變（或通行上不分正逆），解讀不分正逆位。</p>')
+  +'</div>';
+ $("guideDetail").innerHTML=html;
+}
+
+function setSpread(key){
+ currentSpread=key;
+ document.querySelectorAll("#spreadMode button").forEach(function(b){
+  b.classList.toggle("on",b.getAttribute("data-spread")===key);
+ });
+ $("spreadDesc").textContent=SPREADS[key].desc+"位置："+SPREADS[key].positions.join("、")+"。";
+}
+document.querySelectorAll("#spreadMode button").forEach(function(b){
+ b.addEventListener("click",function(){setSpread(b.getAttribute("data-spread"));});
+});
+$("drawBtn").addEventListener("click",function(){
+ lastDraw={spread:currentSpread,question:$("question").value.trim(),
+  picked:drawRunes(SPREADS[currentSpread].positions.length)};
+ renderResult();
+ saveRecord();
+});
+setSpread("single");
+renderGuide();
+renderRecords();
+</script>
+</body>
+</html>
