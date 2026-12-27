@@ -96,7 +96,7 @@ footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--rule);color:v
 
 <section class="panel">
 <h2>排法說明</h2>
-<p class="note">飛布依洛書軌跡：中宮→乾（西北）→兌（西）→艮（東北）→離（南）→坎（北）→坤（西南）→震（東）→巽（東南），順飛數字遞增、逆飛遞減。年飛星入中星逐年遞減（2024 三碧、2025 二黑、2026 一白、2027 九紫入中）。月飛星入中依年支三合：子午卯酉年正月八白、辰戌丑未年正月五黃、寅申巳亥年正月二黑，逐月遞減。宅盤以運星入中順飛為運盤，取坐山宮運星入中排山盤、向首宮運星入中排向盤，順逆依坐山／向首自身三元龍陰陽定（陽順陰逆）；兼向替卦未做，坐向以正向（24 山正中）為準，實際量測請以羅盤真北為準。日飛星與時飛星未做。</p>
+<p class="note">飛布依洛書軌跡：中宮→乾（西北）→兌（西）→艮（東北）→離（南）→坎（北）→坤（西南）→震（東）→巽（東南），順飛數字遞增、逆飛遞減。年飛星入中星逐年遞減（2024 三碧、2025 二黑、2026 一白、2027 九紫入中）。月飛星入中依年支三合：子午卯酉年正月八白、辰戌丑未年正月五黃、寅申巳亥年正月二黑，逐月遞減。宅盤以運星入中順飛為運盤，取坐山宮運星入中排山盤、向首宮運星入中排向盤，順逆看入中星本宮裡與坐山／向首同元龍的那一山（陽順陰逆），五黃沒有本宮，改看坐山／向首自身的陰陽；兼向替卦未做，坐向以正向（24 山正中）為準，實際量測請以羅盤真北為準。日飛星與時飛星未做。</p>
 </section>
 
 <footer>本站內容為象徵性詮釋與文化參考，非事實或預測；化解／催旺為傳統說法的象徵性建議。重大醫療、投資、裝修與法律事項請另尋專業意見。</footer>
@@ -168,9 +168,11 @@ function facingMountain(mtn){
  MOUNTAINS.forEach(function(g){if(g.palace===opp)g.list.forEach(function(m){if(m[1]===info.yuan)found=m[0];});});
  return found;
 }
-// 順逆：依坐山／向首自身三元龍陰陽，陽順陰逆（下卦挨星常法）
+// 順逆（下卦通行排法）：看入中星本宮裡，與坐山／向首同元龍的那一山，陽順陰逆；五黃沒有本宮，看坐山／向首自身
 function flyDir(centerStar,mtn){
- return MTN[mtn].yy==="陽"?1:-1;
+ var yy=MTN[mtn].yy;
+ MOUNTAINS.forEach(function(g){if(PALACES[g.palace].luoshu===centerStar)g.list.forEach(function(m){if(m[1]===MTN[mtn].yuan)yy=m[2];});});
+ return yy==="陽"?1:-1;
 }
 function houseChart(period,mtn){
  var yun=fly(period,1);
