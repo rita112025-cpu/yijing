@@ -204,11 +204,11 @@ function flip(st){
  var i=Number(st.getAttribute("data-i")),p=lastDraw.picked[i],r=RUNES[p.idx];
  if(face)face.setAttribute("aria-label",SPREADS[lastDraw.spread].positions[i]+"："+r[1]+"，"+orientText(r,p.rev));
  var all=[].every.call(document.querySelectorAll(".stone"),function(s){return !s.classList.contains("hidden");});
- if(all&&lastDraw&&!lastDraw.saved){lastDraw.saved=true;saveRecord();renderReadings();}
+ if(all&&lastDraw&&!lastDraw.saved){lastDraw.saved=true;lastDraw.saveFailed=!saveRecord();renderReadings();}
 }
 function renderReadings(){
  var spread=SPREADS[lastDraw.spread];
- var html="";
+ var html=lastDraw.saveFailed?'<p class="note" role="alert" style="color:var(--cinnabar)">這次沒有存成功，這個瀏覽器目前無法儲存紀錄。需要留底的話，請用下方的「複製給 AI 解析」。</p>':"";
  lastDraw.picked.forEach(function(p,i){
   var r=RUNES[p.idx];
   html+='<div class="reading"><h3>'+esc(spread.positions[i])+'：<span class="g">'+r[0]+'</span> '+esc(r[1])
@@ -261,12 +261,14 @@ function loadRecords(){
   return ok;
  }catch(e){return[];}
 }
+/* 回傳是否存成功 */
 function saveRecord(){
- var recs=loadRecords();
+ var recs=loadRecords(),ok=true;
  recs.unshift({t:Date.now(),spread:lastDraw.spread,question:lastDraw.question,
   picked:lastDraw.picked.map(function(p){return{idx:p.idx,rev:p.rev};})});
- try{localStorage.setItem(LS_KEY,JSON.stringify(recs.slice(0,100)));}catch(e){}
+ try{localStorage.setItem(LS_KEY,JSON.stringify(recs.slice(0,100)));}catch(e){ok=false;}
  renderRecords();
+ return ok;
 }
 function renderRecords(){
  var recs=loadRecords();
