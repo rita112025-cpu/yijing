@@ -10,7 +10,12 @@
   function suitText(id) { return id + '\uFE0E'; }
 
   function load() {
-    try { var a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter(E.validRecord) : []; } catch (e) { return []; }
+    try {
+      var a = JSON.parse(localStorage.getItem(KEY)); if (!Array.isArray(a)) return [];
+      var ok = a.filter(E.validRecord);
+      if (ok.length < a.length && window.RecordGuard) RecordGuard.backup();
+      return ok;
+    } catch (e) { return []; }
   }
   function store(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
 

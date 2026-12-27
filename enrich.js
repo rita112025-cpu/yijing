@@ -37,7 +37,7 @@
   const key = 'yijing-journal-v1';
   let current = null, saved = false, records = [];
   function validRecord(r){ return r && typeof r.id === 'string' && typeof r.date === 'string' && !Number.isNaN(Date.parse(r.date)) && typeof r.question === 'string' && typeof r.note === 'string' && Array.isArray(r.values) && r.values.length === 6 && r.values.every(v => [6,7,8,9].includes(v)); }
-  try { const data = JSON.parse(localStorage.getItem(key) || '[]'); if(Array.isArray(data)) records = data.filter(validRecord).slice(0,50); }
+  try { const data = JSON.parse(localStorage.getItem(key) || '[]'); if(Array.isArray(data)) { const ok = data.filter(validRecord); if(ok.length < data.length && window.RecordGuard) RecordGuard.backup(); records = ok.slice(0,50); } }
   catch { $('journalStatus').textContent = '目前無法讀取本機紀錄；仍可正常起卦。'; }
   function persist(next){
     try { localStorage.setItem(key, JSON.stringify(next)); records = next; return true; }
