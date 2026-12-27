@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>玄空飛星九宮盤</title>
+<meta name="description" content="玄空飛星年盤、月盤與二十四山宅盤排盤，純前端小工具，紀錄只存在瀏覽器本機。">
+<style>
+:root{--paper:#E9ECE3;--paper-deep:#DDE2D6;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F3F5EE;--gold:#9A7B2D;}
+*{box-sizing:border-box;} html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;}
+.wrap{width:100%;max-width:720px;padding:28px 22px 72px;}
+a.back{color:var(--indigo);text-decoration:none;font-size:15px;}
+header{border-bottom:1px solid var(--rule);padding-bottom:14px;margin:10px 0 22px;}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.22em;color:var(--ink-soft);text-transform:uppercase;}
+h1{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif;font-size:36px;font-weight:600;letter-spacing:.12em;margin:6px 0 2px;}
+.sub{color:var(--ink-soft);margin:0;font-size:16px;}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.tabs button,.btn{background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:8px 16px;font-size:16px;color:var(--ink);cursor:pointer;font-family:inherit;}
+.tabs button.on{background:var(--indigo);color:#F3F5EE;border-color:var(--indigo);}
+.btn:hover,.tabs button:hover{border-color:var(--indigo);}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:18px;margin-bottom:18px;}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.controls label{font-size:15px;color:var(--ink-soft);}
+select,input[type=number]{font-size:16px;padding:6px 8px;border:1px solid var(--rule);border-radius:2px;background:#FBFCF7;color:var(--ink);font-family:inherit;}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:560px;margin:0 auto;}
+.cell{background:#FBFCF7;border:1px solid var(--rule);border-radius:2px;padding:10px 8px;text-align:center;cursor:pointer;min-height:104px;}
+.cell:hover,.cell.sel{border-color:var(--cinnabar);}
+.cell .dir{font-size:13px;color:var(--ink-soft);letter-spacing:.1em;}
+.cell .star{font-family:"Songti TC","Noto Serif TC",serif;font-size:24px;font-weight:600;margin:2px 0;}
+.cell .meta{font-size:13px;color:var(--ink-soft);}
+.cell.good .star{color:var(--indigo);} .cell.warn .star{color:var(--cinnabar);} .cell.mid .star{color:var(--gold);}
+.cell .triple{font-size:15px;line-height:1.5;}
+.cell .triple b{font-size:19px;}
+.axis{text-align:center;color:var(--ink-soft);font-size:13px;letter-spacing:.3em;margin:4px 0;}
+h2{font-family:"Songti TC","Noto Serif TC",serif;font-size:22px;letter-spacing:.08em;margin:0 0 8px;}
+.detail p,.summary li{margin:4px 0;}
+.summary ul{margin:6px 0;padding-left:22px;}
+.note{font-size:14px;color:var(--ink-soft);}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+textarea{width:100%;min-height:110px;font-size:14px;padding:8px;border:1px solid var(--rule);border-radius:2px;background:#FBFCF7;display:none;margin-top:10px;font-family:inherit;}
+.rec{border-top:1px solid var(--rule);padding:8px 0;font-size:15px;display:flex;justify-content:space-between;gap:10px;}
+.rec button{background:none;border:none;color:var(--cinnabar);cursor:pointer;font-size:14px;}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--rule);color:var(--ink-soft);font-size:14px;}
+@media(max-width:520px){h1{font-size:30px;}.cell{min-height:92px;padding:8px 4px;}.cell .star{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 回命理工具主站</a>
+<header>
+<div class="eyebrow">Xuan Kong Flying Stars</div>
+<h1>玄空飛星九宮盤</h1>
+<p class="sub">年盤、月盤與二十四山宅盤。九宮圖上南下北、左東右西，點任一宮看說明。</p>
+</header>
+
+<div class="tabs" role="tablist">
+<button id="tab-year" class="on">年盤</button>
+<button id="tab-month">月盤</button>
+<button id="tab-house">宅盤（坐向）</button>
+</div>
+
+<section class="panel">
+<div class="controls" id="ctrl-year">
+<label>年份 <input type="number" id="year" min="1900" max="2100" step="1"></label>
+<span class="note">以立春為年界（近似 2 月 4 日）；立春前仍看上一年。</span>
+</div>
+<div class="controls" id="ctrl-month" hidden>
+<label>年份 <input type="number" id="myear" min="1900" max="2100" step="1"></label>
+<label>節氣月 <select id="month"></select></label>
+<span class="note">以節氣換月（近似每月 5 日前後交節，實際日期逐年略有出入）。</span>
+</div>
+<div class="controls" id="ctrl-house" hidden>
+<label>元運 <select id="period"><option value="9">下元九運（2024–2043）</option><option value="8">下元八運（2004–2023）</option></select></label>
+<label>坐山 <select id="mountain"></select></label>
+<span class="note" id="facing-note"></span>
+</div>
+<div class="axis">南</div>
+<div class="grid" id="grid"></div>
+<div class="axis">北</div>
+<div class="detail" id="detail"></div>
+<div class="actions">
+<button class="btn" id="copy">複製文字給 AI 解析</button>
+<button class="btn" id="save">存入紀錄</button>
+</div>
+<textarea id="copybox" readonly></textarea>
+<p class="note" id="msg"></p>
+</section>
+
+<section class="panel summary" id="summary"></section>
+
+<section class="panel">
+<h2>我的紀錄</h2>
+<div id="records"><p class="note">尚無紀錄。紀錄只存在這台裝置的瀏覽器，不會上傳。</p></div>
+</section>
+
+<section class="panel">
+<h2>排法說明</h2>
+<p class="note">飛布依洛書軌跡：中宮→乾（西北）→兌（西）→艮（東北）→離（南）→坎（北）→坤（西南）→震（東）→巽（東南），順飛數字遞增、逆飛遞減。年飛星入中星逐年遞減（2024 三碧、2025 二黑、2026 一白、2027 九紫入中）。月飛星入中依年支三合：子午卯酉年正月八白、辰戌丑未年正月五黃、寅申巳亥年正月二黑，逐月遞減。宅盤以運星入中順飛為運盤，取坐山宮運星入中排山盤、向首宮運星入中排向盤，順逆依坐山／向首自身三元龍陰陽定（陽順陰逆）；兼向替卦未做，坐向以正向（24 山正中）為準，實際量測請以羅盤真北為準。日飛星與時飛星未做。</p>
+</section>
+
+<footer>本站內容為象徵性詮釋與文化參考，非事實或預測；化解／催旺為傳統說法的象徵性建議。重大醫療、投資、裝修與法律事項請另尋專業意見。</footer>
+</div>
+
+<script>
+"use strict";
+// 宮位：洛書數、卦名、方位
+var PALACES={
+ center:{name:"中宮",dir:"中央",luoshu:5},
+ qian:{name:"乾宮",dir:"西北",luoshu:6},
+ dui:{name:"兌宮",dir:"正西",luoshu:7},
+ gen:{name:"艮宮",dir:"東北",luoshu:8},
+ li:{name:"離宮",dir:"正南",luoshu:9},
+ kan:{name:"坎宮",dir:"正北",luoshu:1},
+ kun:{name:"坤宮",dir:"西南",luoshu:2},
+ zhen:{name:"震宮",dir:"正東",luoshu:3},
+ xun:{name:"巽宮",dir:"東南",luoshu:4}
+};
+var PATH=["center","qian","dui","gen","li","kan","kun","zhen","xun"]; // 洛書飛布軌跡
+var DISPLAY=["xun","li","kun","zhen","center","dui","gen","kan","qian"]; // 上南下北
+var STARS={
+ 1:{name:"一白貪狼",short:"一白",el:"水",tone:"good",desc:"傳統上與人緣往來、文思學習放在一起談。",tip:"保持通透整潔，適合讀書、會客與日常活動。"},
+ 2:{name:"二黑巨門",short:"二黑",el:"土",tone:"warn",desc:"傳統上提醒多留意作息與身體狀態。",tip:"宜靜不宜動，少敲打裝修；臥室在此方先把睡眠排穩定。"},
+ 3:{name:"三碧祿存",short:"三碧",el:"木",tone:"mid",desc:"傳統上提醒留意言語與文書往來。",tip:"文件收整齊，重要對話先列好要點再談。"},
+ 4:{name:"四綠文曲",short:"四綠",el:"木",tone:"good",desc:"傳統上與學業、考試、文書放在一起談，是文昌位。",tip:"書桌或閱讀角落可排在此方，桌面只留眼前要處理的一件。"},
+ 5:{name:"五黃廉貞",short:"五黃",el:"土",tone:"warn",desc:"傳統上提醒這一宮宜靜不宜動、多加留意。",tip:"不在此方敲打裝修或長時間喧鬧，保持安靜通透即可。"},
+ 6:{name:"六白武曲",short:"六白",el:"金",tone:"good",desc:"傳統上與事業節奏、外出奔走放在一起談。",tip:"保持整潔明亮，工作用品集中放好。"},
+ 7:{name:"七赤破軍",short:"七赤",el:"金",tone:"mid",desc:"傳統上提醒留意溝通摩擦與小破耗。",tip:"尖銳物品收好，簽約與借貸文件逐項核對再簽。"},
+ 8:{name:"八白左輔",short:"八白",el:"土",tone:"good",desc:"傳統上是財星所臨之宮，宜常用常動。",tip:"保持光潔明亮，日常活動與進出可多用這一帶。"},
+ 9:{name:"九紫右弼",short:"九紫",el:"火",tone:"good",desc:"傳統上與相聚氣氛、喜事往來放在一起談，下元九運當令。",tip:"收拾明亮、留出活動空間，不要堆滿雜物。"}
+};
+function wrap9(n){return ((n-1)%9+9)%9+1;}
+function fly(centerStar,dir){ // dir: 1 順飛, -1 逆飛
+ var out={};
+ PATH.forEach(function(p,i){out[p]=wrap9(centerStar+dir*i);});
+ return out;
+}
+// 年飛星入中：2026 一白入中，逐年遞減（2024 三碧、2025 二黑、2027 九紫）
+function yearCenter(year){return wrap9(1-(year-2026));}
+var BRANCHES=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+function yearBranch(year){return BRANCHES[((year-4)%12+12)%12];} // 2024 甲辰
+// 月飛星：正月入中依年支三合，逐月遞減。month 1=正月（寅月，立春起）
+function monthCenter(year,month){
+ var b=yearBranch(year),start;
+ if("子午卯酉".indexOf(b)>=0)start=8;
+ else if("辰戌丑未".indexOf(b)>=0)start=5;
+ else start=2; // 寅申巳亥
+ return wrap9(start-(month-1));
+}
+// 二十四山：每宮三山（地元、天元、人元）與陰陽（陽順陰逆）
+var MOUNTAINS=[
+ {palace:"kan",list:[["壬","地","陽"],["子","天","陰"],["癸","人","陰"]]},
+ {palace:"gen",list:[["丑","地","陰"],["艮","天","陽"],["寅","人","陽"]]},
+ {palace:"zhen",list:[["甲","地","陽"],["卯","天","陰"],["乙","人","陰"]]},
+ {palace:"xun",list:[["辰","地","陰"],["巽","天","陽"],["巳","人","陽"]]},
+ {palace:"li",list:[["丙","地","陽"],["午","天","陰"],["丁","人","陰"]]},
+ {palace:"kun",list:[["未","地","陰"],["坤","天","陽"],["申","人","陽"]]},
+ {palace:"dui",list:[["庚","地","陽"],["酉","天","陰"],["辛","人","陰"]]},
+ {palace:"qian",list:[["戌","地","陰"],["乾","天","陽"],["亥","人","陽"]]}
+];
+var MTN={}; // 山名 -> {palace,yuan,yinYang}
+MOUNTAINS.forEach(function(g){g.list.forEach(function(m){MTN[m[0]]={palace:g.palace,yuan:m[1],yy:m[2]};});});
+var OPPOSITE={kan:"li",li:"kan",gen:"kun",kun:"gen",zhen:"dui",dui:"zhen",xun:"qian",qian:"xun"};
+// 對宮同元龍之山（坐山對面即向首）
+function facingMountain(mtn){
+ var info=MTN[mtn],opp=OPPOSITE[info.palace],found=null;
+ MOUNTAINS.forEach(function(g){if(g.palace===opp)g.list.forEach(function(m){if(m[1]===info.yuan)found=m[0];});});
+ return found;
+}
+// 順逆：依坐山／向首自身三元龍陰陽，陽順陰逆（下卦挨星常法）
+function flyDir(centerStar,mtn){
+ return MTN[mtn].yy==="陽"?1:-1;
+}
+function houseChart(period,mtn){
+ var yun=fly(period,1);
+ var face=facingMountain(mtn);
+ var shanCenter=yun[MTN[mtn].palace], xiangCenter=yun[MTN[face].palace];
+ var shan=fly(shanCenter,flyDir(shanCenter,mtn));
+ var xiang=fly(xiangCenter,flyDir(xiangCenter,face));
+ return {period:period,mountain:mtn,facing:face,yun:yun,shan:shan,xiang:xiang,
+  shanCenter:shanCenter,xiangCenter:xiangCenter,
+  shanDir:flyDir(shanCenter,mtn),xiangDir:flyDir(xiangCenter,face)};
+}
+
+var mode="year",selected="center",current=null;
+var $=function(id){return document.getElementById(id);};
+var MONTH_NAMES=["正月（寅月・立春起）","二月（卯月・驚蟄起）","三月（辰月・清明起）","四月（巳月・立夏起）","五月（午月・芒種起）","六月（未月・小暑起）","七月（申月・立秋起）","八月（酉月・白露起）","九月（戌月・寒露起）","十月（亥月・立冬起）","十一月（子月・大雪起）","十二月（丑月・小寒起）"];
+MONTH_NAMES.forEach(function(n,i){var o=document.createElement("option");o.value=i+1;o.textContent=n;$("month").appendChild(o);});
+MOUNTAINS.forEach(function(g){g.list.forEach(function(m){
+ var o=document.createElement("option");o.value=m[0];
+ o.textContent=m[0]+"山（"+PALACES[g.palace].dir+"・"+m[1]+"元龍）";$("mountain").appendChild(o);});});
+var now=new Date(),defYear=now.getFullYear();
+if(now.getMonth()===0||(now.getMonth()===1&&now.getDate()<4))defYear-=1; // 立春前看上一年
+$("year").value=defYear;$("myear").value=defYear;
+$("month").value=((now.getMonth()+10)%12)+1; // 近似節氣月：2月=正月
+$("mountain").value="子";
+
+function starCell(p,chart){
+ var s=STARS[chart[p]];
+ return '<div class="dir">'+PALACES[p].name+"・"+PALACES[p].dir+'</div>'+
+  '<div class="star">'+s.short+'</div>'+
+  '<div class="meta">'+s.name.slice(2)+"・屬"+s.el+'</div>';
+}
+function render(){
+ var title,chart=null,house=null;
+ if(mode==="year"){
+  var y=parseInt($("year").value,10)||defYear;
+  chart=fly(yearCenter(y),1);
+  title=y+" 年（"+yearBranch(y)+"年）年飛星，"+STARS[yearCenter(y)].name+"入中";
+ }else if(mode==="month"){
+  var y2=parseInt($("myear").value,10)||defYear,m=parseInt($("month").value,10);
+  chart=fly(monthCenter(y2,m),1);
+  title=y2+" 年（"+yearBranch(y2)+"年）"+MONTH_NAMES[m-1]+"月飛星，"+STARS[monthCenter(y2,m)].name+"入中";
+ }else{
+  house=houseChart(parseInt($("period").value,10),$("mountain").value);
+  title=(house.period===9?"下元九運":"下元八運")+" "+house.mountain+"山"+house.facing+"向宅盤";
+  $("facing-note").textContent="向首："+house.facing+"向（"+PALACES[MTN[house.facing].palace].dir+"）。每宮左山星、中運星、右向星。";
+ }
+ current={mode:mode,title:title,chart:chart,house:house};
+ var grid=$("grid");grid.innerHTML="";
+ DISPLAY.forEach(function(p){
+  var d=document.createElement("div");
+  d.className="cell"+(p===selected?" sel":"");
+  d.setAttribute("data-palace",p);
+  if(house){
+   d.innerHTML='<div class="dir">'+PALACES[p].name+"・"+PALACES[p].dir+'</div>'+
+    '<div class="triple">山 <b>'+house.shan[p]+'</b>　運 <b>'+house.yun[p]+'</b>　向 <b>'+house.xiang[p]+'</b></div>'+
+    '<div class="meta">'+STARS[house.shan[p]].short+"／"+STARS[house.yun[p]].short+"／"+STARS[house.xiang[p]].short+'</div>';
+  }else{
+   d.classList.add(STARS[chart[p]].tone);
+   d.innerHTML=starCell(p,chart);
+  }
+  d.addEventListener("click",function(){selected=p;render();});
+  grid.appendChild(d);
+ });
+ renderDetail();renderSummary();
+ $("msg").textContent="";$("copybox").style.display="none";
+}
+function palaceOf(chart,star){
+ var found=null;Object.keys(chart).forEach(function(p){if(chart[p]===star)found=p;});return found;
+}
+function dirName(p){return PALACES[p].name+"（"+PALACES[p].dir+"）";}
+function renderDetail(){
+ var p=selected,html="<h2>"+current.title+"</h2>";
+ if(current.house){
+  var h=current.house;
+  html+="<p><b>"+dirName(p)+"</b>：山星 "+STARS[h.shan[p]].name+"（屬"+STARS[h.shan[p]].el+"）、運星 "+STARS[h.yun[p]].name+"、向星 "+STARS[h.xiang[p]].name+"（屬"+STARS[h.xiang[p]].el+"）。</p>"+
+   "<p>山星主（傳統說法）人丁身位："+STARS[h.shan[p]].desc+"</p>"+
+   "<p>向星主（傳統說法）財祿納氣："+STARS[h.xiang[p]].desc+"</p>"+
+   "<p class='note'>象徵性建議："+STARS[h.xiang[p]].tip+"</p>";
+ }else{
+  var s=STARS[current.chart[p]];
+  html+="<p><b>"+dirName(p)+"</b>："+s.name+"，屬"+s.el+"。"+s.desc+"</p>"+
+   "<p class='note'>象徵性建議："+s.tip+"</p>";
+ }
+ $("detail").innerHTML=html;
+}
+function renderSummary(){
+ var html="<h2>重點摘要</h2><ul>";
+ if(current.house){
+  var h=current.house,period=h.period;
+  var shanAt=h.shan[MTN[h.mountain].palace],xiangAt=h.xiang[MTN[h.facing].palace];
+  var pattern=(shanAt===period&&xiangAt===period)?"旺山旺向（到山到向）：當運星一落坐山、一落向首，傳統上稱丁財兩旺之格。":
+   (h.shan[MTN[h.facing].palace]===period&&h.xiang[MTN[h.mountain].palace]===period)?"上山下水：當運山星落向首、向星落坐山，傳統上提醒山水配合要再看外局。":
+   "山星坐山宮為 "+shanAt+"、向星向首宮為 "+xiangAt+"，非到山到向亦非上山下水，吉凶要合外局與流年再看。";
+  html+="<li>格局："+pattern+"</li>"+
+   "<li>山盤 "+STARS[h.shanCenter].name+"入中"+(h.shanDir>0?"順飛":"逆飛")+"；向盤 "+STARS[h.xiangCenter].name+"入中"+(h.xiangDir>0?"順飛":"逆飛")+"。</li>"+
+   "<li>五黃山星在"+dirName(palaceOf(h.shan,5))+"、五黃向星在"+dirName(palaceOf(h.xiang,5))+"，傳統上宜靜不宜動。</li>"+
+   "<li>實際吉凶還看外局：坐後有靠、向首開闊納氣，格局才落得了地。</li>";
+ }else{
+  var c=current.chart;
+  html+="<li>財位（八白）在"+dirName(palaceOf(c,8))+"，九紫在"+dirName(palaceOf(c,9))+"，宜明亮常用。</li>"+
+   "<li>文昌（四綠）在"+dirName(palaceOf(c,4))+"，一白在"+dirName(palaceOf(c,1))+"，適合讀書辦公。</li>"+
+   "<li>五黃在"+dirName(palaceOf(c,5))+"、二黑在"+dirName(palaceOf(c,2))+"，傳統上宜靜不宜動、多留意作息。</li>"+
+   "<li>三碧在"+dirName(palaceOf(c,3))+"，留意言語文書；七赤在"+dirName(palaceOf(c,7))+"，留意小破耗。</li>";
+ }
+ html+="</ul>";
+ $("summary").innerHTML=html;
+}
+function copyText(){
+ var lines=["玄空飛星解析請求（象徵性詮釋，非事實或預測）",current.title,"九宮星位（上南下北）："];
+ DISPLAY.forEach(function(p,i){
+  var cell;
+  if(current.house){var h=current.house;cell="山"+h.shan[p]+" 運"+h.yun[p]+" 向"+h.xiang[p];}
+  else cell=STARS[current.chart[p]].name;
+  lines.push(PALACES[p].name+"（"+PALACES[p].dir+"）："+cell);
+ });
+ lines.push("請依玄空飛星傳統說法給我象徵性詮釋與現實層面的整理建議，去宿命化，不要恐嚇詞。");
+ return lines.join("\n");
+}
+$("copy").addEventListener("click",function(){
+ var text=copyText();
+ function fallback(){var b=$("copybox");b.value=text;b.style.display="block";b.select();
+  $("msg").textContent="已顯示文字，請手動複製。";}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){$("msg").textContent="已複製。";},fallback);
+ }else fallback();
+});
+var KEY="feixing-records";
+function loadRecords(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return[];}}
+function renderRecords(){
+ var recs=loadRecords(),box=$("records");
+ if(!recs.length){box.innerHTML='<p class="note">尚無紀錄。紀錄只存在這台裝置的瀏覽器，不會上傳。</p>';return;}
+ box.innerHTML="";
+ recs.forEach(function(r,i){
+  var d=document.createElement("div");d.className="rec";
+  d.innerHTML="<span>"+r.date+"　"+r.title+"</span>";
+  var b=document.createElement("button");b.textContent="刪除";
+  b.addEventListener("click",function(){var a=loadRecords();a.splice(i,1);
+   localStorage.setItem(KEY,JSON.stringify(a));renderRecords();});
+  d.appendChild(b);box.appendChild(d);
+ });
+}
+$("save").addEventListener("click",function(){
+ var recs=loadRecords();
+ recs.unshift({date:new Date().toISOString().slice(0,10),title:current.title});
+ localStorage.setItem(KEY,JSON.stringify(recs.slice(0,50)));
+ renderRecords();$("msg").textContent="已存入紀錄。";
+});
+["year","month","house"].forEach(function(m){
+ $("tab-"+m).addEventListener("click",function(){
+  mode=m;
+  ["year","month","house"].forEach(function(x){
+   $("tab-"+x).classList.toggle("on",x===m);
+   $("ctrl-"+x).hidden=x!==m;
+  });
+  render();
+ });
+});
+["year","myear","month","period","mountain"].forEach(function(id){
+ $(id).addEventListener("change",render);
+});
+render();renderRecords();
+</script>
+</body>
+</html>
