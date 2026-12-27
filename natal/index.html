@@ -133,13 +133,13 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padd
     <section class="card">
       <h2>星盤圖</h2>
       <div id="chart"></div>
-      <p class="note">慣例方向：上升（ASC）在左方 9 點鐘、天頂（MC）在上方。外圈為十二星座，紅線為四軸（ASC／IC／DSC／MC），內圈數字為宮位；相位線：紅＝四分與對分、靛藍＝三分、靛藍虛線＝六分、土黃＝合相。行星符號旁數字為星座內度數，℞ 為逆行。</p>
+      <p class="note" id="chart-note">慣例方向：上升（ASC）在左方 9 點鐘、天頂（MC）在上方。外圈為十二星座，紅線為四軸（ASC／IC／DSC／MC），內圈數字為宮位；相位線：紅＝四分與對分、靛藍＝三分、靛藍虛線＝六分、土黃＝合相。行星符號旁數字為星座內度數，℞ 為逆行。</p>
     </section>
     <section class="card">
       <h2>行星表</h2>
       <div class="tablewrap"><table id="planet-table"></table></div>
     </section>
-    <section class="card">
+    <section class="card" id="house-card">
       <h2>十二宮（Placidus）</h2>
       <div class="tablewrap"><table id="house-table"></table></div>
       <p class="note">分宮制為 Placidus（出生緯度接近極圈時自動改等宮制並在上方警告）。</p>
@@ -360,7 +360,7 @@ function readInput(){
 function polar(cx,cy,r,lon,asc){
  var a=(180+(lon-asc))*Math.PI/180;
  return[cx+r*Math.cos(a),cy-r*Math.sin(a)]}
-function chartSVG(r){
+function chartSVG(r,unknownTime){
  var cx=320,cy=320,R=300,parts=[],i;
  parts.push('<svg viewBox="0 0 640 640" role="img" aria-label="西洋占星本命盤圓盤圖">');
  parts.push('<circle cx="320" cy="320" r="300" fill="#FBFCF8" stroke="#1B2320" stroke-width="2"/>');
@@ -375,16 +375,17 @@ function chartSVG(r){
   var d;
   for(d=0;d<30;d+=5){var t1=polar(cx,cy,252,i*30+d,r.asc),t2=polar(cx,cy,244,i*30+d,r.asc);
    parts.push('<line x1="'+t1[0].toFixed(1)+'" y1="'+t1[1].toFixed(1)+'" x2="'+t2[0].toFixed(1)+'" y2="'+t2[1].toFixed(1)+'" stroke="#C3CABB"/>')}}
- for(i=0;i<12;i++){
+ for(i=0;i<12&&!unknownTime;i++){
   var a=polar(cx,cy,252,r.cusps[i],r.asc),b=polar(cx,cy,150,r.cusps[i],r.asc);
   var major=(i===0||i===3||i===6||i===9);
   parts.push('<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+(major?'#B23A2E':'#5A665E')+'" stroke-width="'+(major?2:1)+'"/>');
   var mid=r.cusps[i]+NatalCore.norm360(r.cusps[(i+1)%12]-r.cusps[i])/2;
   var hp=polar(cx,cy,168,mid,r.asc);
   parts.push('<text x="'+hp[0].toFixed(1)+'" y="'+hp[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="15" fill="#5A665E">'+(i+1)+'</text>')}
- var ascP=polar(cx,cy,252,r.asc,r.asc),mcP=polar(cx,cy,252,r.mc,r.asc);
- parts.push('<text x="'+(ascP[0]-4)+'" y="'+(ascP[1]-12)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#B23A2E">ASC</text>');
- parts.push('<text x="'+mcP[0]+'" y="'+(mcP[1]-10)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#B23A2E">MC</text>');
+ if(!unknownTime){
+  var ascP=polar(cx,cy,252,r.asc,r.asc),mcP=polar(cx,cy,252,r.mc,r.asc);
+  parts.push('<text x="'+(ascP[0]-4)+'" y="'+(ascP[1]-12)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#B23A2E">ASC</text>');
+  parts.push('<text x="'+mcP[0]+'" y="'+(mcP[1]-10)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#B23A2E">MC</text>')}
  var byName={};r.planets.forEach(function(p){byName[p.name]=p});
  r.aspects.forEach(function(a){
   var pa=polar(cx,cy,150,byName[a.a].lon,r.asc),pb=polar(cx,cy,150,byName[a.b].lon,r.asc);
@@ -412,15 +413,23 @@ function readingHTML(r,v){
  var sun=byName['太陽'],moon=byName['月亮'];
  var ascSign=Math.floor(NatalCore.norm360(r.asc)/30);
  var h='';
- h+='<p><b>三大主軸</b>：太陽在'+NatalCore.SIGNS[sun.sign]+'（'+SIGN_STYLE[sun.sign]+'），是核心自我運作的方式；月亮在'+NatalCore.SIGNS[moon.sign]+'（'+SIGN_STYLE[moon.sign]+'），是情緒與安全感的來源；上升'+NatalCore.SIGNS[ascSign]+'（'+SIGN_STYLE[ascSign]+'），是別人第一眼接收到的氣質與你面對世界的方式。三者若風格不同，不代表矛盾，而是內在需求、外在表現與核心意志各有分工。</p>';
- var elMax=Object.keys(r.elements).sort(function(a,b){return r.elements[b]-r.elements[a]})[0];
- var elText={'火':'行動與熱情','土':'務實與累積','風':'思考與交流','水':'感受與同理'}[elMax];
- var modeMax=Object.keys(r.modes).sort(function(a,b){return r.modes[b]-r.modes[a]})[0];
- var modeText={'開創':'主動開啟新局','固定':'守成與堅持','變動':'調整與適應'}[modeMax];
- h+='<p><b>元素與模式</b>：十大行星中'+elMax+'象最多（'+r.elements[elMax]+' 顆），整體傾向偏'+elText+'；模式以'+modeMax+'最多（'+r.modes[modeMax]+' 顆），做事節奏偏'+modeText+'。數量少或沒有的元素，往往是需要刻意練習、而不是天生順手的面向。</p>';
+ if(v.unknownTime){
+  h+='<p><b>主軸</b>：太陽在'+NatalCore.SIGNS[sun.sign]+'（'+SIGN_STYLE[sun.sign]+'），是核心自我運作的方式；月亮在'+NatalCore.SIGNS[moon.sign]+'（'+SIGN_STYLE[moon.sign]+'），是情緒與安全感的來源（月亮以正午估算，接近星座交界時可能差一個星座）。出生時間不詳，上升與宮位不列，判讀只看行星星座與相位。</p>';
+ }else{
+  h+='<p><b>三大主軸</b>：太陽在'+NatalCore.SIGNS[sun.sign]+'（'+SIGN_STYLE[sun.sign]+'），是核心自我運作的方式；月亮在'+NatalCore.SIGNS[moon.sign]+'（'+SIGN_STYLE[moon.sign]+'），是情緒與安全感的來源；上升'+NatalCore.SIGNS[ascSign]+'（'+SIGN_STYLE[ascSign]+'），是別人第一眼接收到的氣質與你面對世界的方式。三者若風格不同，不代表矛盾，而是內在需求、外在表現與核心意志各有分工。</p>'}
+ function topKeys(obj){var m=Math.max.apply(null,Object.keys(obj).map(function(k){return obj[k]}));
+  return{keys:Object.keys(obj).filter(function(k){return obj[k]===m}),count:m}}
+ var elTop=topKeys(r.elements),modeTop=topKeys(r.modes);
+ var elNames={'火':'行動與熱情','土':'務實與累積','風':'思考與交流','水':'感受與同理'};
+ var modeNames={'開創':'主動開啟新局','固定':'守成與堅持','變動':'調整與適應'};
+ var elLabel=elTop.keys.map(function(k){return k+'象'}).join('與');
+ var elText=elTop.keys.map(function(k){return elNames[k]}).join('、');
+ var modeLabel=modeTop.keys.join('與');
+ var modeText=modeTop.keys.map(function(k){return modeNames[k]}).join('、');
+ h+='<p><b>元素與模式</b>：十大行星中'+elLabel+(elTop.keys.length>1?'並列最多':'最多')+'（各 '+elTop.count+' 顆），整體傾向偏'+elText+'；模式以'+modeLabel+(modeTop.keys.length>1?'並列最多':'最多')+'（各 '+modeTop.count+' 顆），做事節奏偏'+modeText+'。數量少或沒有的元素，往往是需要刻意練習、而不是天生順手的面向。</p>';
  h+='<p><b>行星落點簡述</b>（象徵性詮釋）：</p><ul>';
  r.planets.forEach(function(p){
-  h+='<li><b>'+p.glyph+' '+p.name+'</b>在'+NatalCore.SIGNS[p.sign]+'第 '+p.house+' 宮：'+PLANET_THEME[p.name]+'，以「'+SIGN_STYLE[p.sign]+'」的方式運作，主要落在'+HOUSE_AREA[p.house-1]+'的領域。'+(p.retro?'逆行在傳統解讀中表示這股能量較內向、先自我消化再向外表現。':'')+'</li>'});
+  h+='<li><b>'+p.glyph+' '+p.name+'</b>在'+NatalCore.SIGNS[p.sign]+(v.unknownTime?'':'第 '+p.house+' 宮')+'：'+PLANET_THEME[p.name]+'，以「'+SIGN_STYLE[p.sign]+'」的方式運作'+(v.unknownTime?'':'，主要落在'+HOUSE_AREA[p.house-1]+'的領域')+'。'+(p.retro?'逆行在傳統解讀中表示這股能量較內向、先自我消化再向外表現。':'')+'</li>'});
  h+='</ul>';
  if(r.aspects.length){
   var tight=r.aspects.slice(0,3).map(function(a){return a.a+a.name+a.b+'（容許度差 '+a.orb.toFixed(1)+'°）'}).join('、');
@@ -429,11 +438,12 @@ function readingHTML(r,v){
 function copyText(r,v){
  var lines=[];
  lines.push('請依西洋占星本命盤解讀（回歸黃道、'+r.system+'分宮，象徵性詮釋、娛樂參考，請勿斷言命運）：');
- lines.push('出生：'+v.year+'/'+v.month+'/'+v.day+' '+(v.unknownTime?'時間不詳（正午計算，上升與宮位不可靠）':(v.hour+':'+(v.minute<10?'0':'')+v.minute))+'，'+v.placeName+'（'+v.lat+', '+v.lon+'），UTC'+(v.tz>=0?'+':'')+v.tz);
- lines.push('上升 ASC：'+signDeg(r.asc)+'；天頂 MC：'+signDeg(r.mc));
+ lines.push('出生：'+v.year+'/'+v.month+'/'+v.day+' '+(v.unknownTime?'時間不詳':(v.hour+':'+(v.minute<10?'0':'')+v.minute))+'，'+v.placeName+'（'+v.lat+', '+v.lon+'），UTC'+(v.tz>=0?'+':'')+v.tz);
+ if(v.unknownTime){lines.push('出生時間不詳，上升與宮位不列；月亮以正午估算。')}
+ else{lines.push('上升 ASC：'+signDeg(r.asc)+'；天頂 MC：'+signDeg(r.mc))}
  lines.push('行星：');
- r.planets.forEach(function(p){lines.push(p.name+' '+signDeg(p.lon)+'，第 '+p.house+' 宮'+(p.retro?'，逆行':''))});
- lines.push('宮頭：'+r.cusps.map(function(c,i){return (i+1)+'宮 '+signDeg(c)}).join('；'));
+ r.planets.forEach(function(p){lines.push(p.name+' '+signDeg(p.lon)+(v.unknownTime?'':'，第 '+p.house+' 宮')+(p.retro?'，逆行':''))});
+ if(!v.unknownTime)lines.push('宮頭：'+r.cusps.map(function(c,i){return (i+1)+'宮 '+signDeg(c)}).join('；'));
  lines.push('主要相位：'+(r.aspects.length?r.aspects.map(function(a){return a.a+a.name+a.b+'（差 '+a.orb.toFixed(1)+'°）'}).join('、'):'無'));
  lines.push('四元素（十大行星）：火'+r.elements['火']+' 土'+r.elements['土']+' 風'+r.elements['風']+' 水'+r.elements['水']+
   '；三模式：開創'+r.modes['開創']+' 固定'+r.modes['固定']+' 變動'+r.modes['變動']);
@@ -476,17 +486,21 @@ function calculate(save){
  $('result').classList.remove('hidden');
  var byName={};r.planets.forEach(function(p){byName[p.name]=p});
  var warns='';
- if(v.unknownTime)warns+='<div class="warn">出生時間不詳：以正午 12:00 計算。上升、天頂與宮位不可靠，月亮位置也可能差到約 6°；請只參考行星星座與相位的大方向。</div>';
+ if(v.unknownTime)warns+='<div class="warn">出生時間不詳：以正午 12:00 估算行星位置，上升、天頂與宮位不列；月亮位置可能差到約 6°。請只參考行星星座與相位的大方向。</div>';
  if(r.system==='等宮制')warns+='<div class="warn">出生緯度接近極圈，Placidus 分宮不適用，改用等宮制（每宮 30°，自上升起算）。</div>';
  $('result-warnings').innerHTML=warns;
  $('summary').innerHTML=
   '<div class="box"><div class="k">太陽</div><div class="v">'+signDeg(byName['太陽'].lon)+'</div></div>'+
   '<div class="box"><div class="k">月亮</div><div class="v">'+signDeg(byName['月亮'].lon)+'</div></div>'+
-  '<div class="box"><div class="k">上升 ASC</div><div class="v">'+signDeg(r.asc)+'</div></div>'+
-  '<div class="box"><div class="k">天頂 MC</div><div class="v">'+signDeg(r.mc)+'</div></div>';
- $('chart').innerHTML=chartSVG(r);
+  '<div class="box"><div class="k">上升 ASC</div><div class="v">'+(v.unknownTime?'時間不詳，不列':signDeg(r.asc))+'</div></div>'+
+  '<div class="box"><div class="k">天頂 MC</div><div class="v">'+(v.unknownTime?'時間不詳，不列':signDeg(r.mc))+'</div></div>';
+ $('chart').innerHTML=chartSVG(r,v.unknownTime);
+ $('chart-note').textContent=v.unknownTime
+  ?'出生時間不詳：星盤圖只顯示行星星座位置，不畫宮位線與四軸；月亮以正午估算。相位線：紅＝四分與對分、靛藍＝三分、靛藍虛線＝六分、土黃＝合相。行星符號旁數字為星座內度數，℞ 為逆行。'
+  :'慣例方向：上升（ASC）在左方 9 點鐘、天頂（MC）在上方。外圈為十二星座，紅線為四軸（ASC／IC／DSC／MC），內圈數字為宮位；相位線：紅＝四分與對分、靛藍＝三分、靛藍虛線＝六分、土黃＝合相。行星符號旁數字為星座內度數，℞ 為逆行。';
+ $('house-card').classList.toggle('hidden',!!v.unknownTime);
  $('planet-table').innerHTML='<tr><th>行星</th><th>星座度數</th><th>宮位</th><th>狀態</th></tr>'+
-  r.planets.map(function(p){return '<tr><td>'+p.glyph+' '+p.name+'</td><td>'+signDeg(p.lon)+'</td><td>第 '+p.house+' 宮</td><td>'+(p.retro?'<span class="tag">逆行 ℞</span>':'順行')+'</td></tr>'}).join('');
+  r.planets.map(function(p){return '<tr><td>'+p.glyph+' '+p.name+'</td><td>'+signDeg(p.lon)+'</td><td>'+(v.unknownTime?'—':'第 '+p.house+' 宮')+'</td><td>'+(p.retro?'<span class="tag">逆行 ℞</span>':'順行')+'</td></tr>'}).join('');
  $('house-table').innerHTML='<tr><th>宮位</th><th>宮頭</th><th>領域</th><th>宮內行星</th></tr>'+
   r.cusps.map(function(c,i){
    var inside=r.planets.filter(function(p){return p.house===i+1}).map(function(p){return p.glyph+p.name}).join('、')||'—';
@@ -506,7 +520,7 @@ function calculate(save){
   var key=JSON.stringify(v);
   if(!list.some(function(rec){return JSON.stringify(rec.input)===key})){
    list.unshift({name:v.year+'/'+v.month+'/'+v.day+' '+v.placeName,input:v,
-    summary:'太陽'+NatalCore.SIGNS[byName['太陽'].sign]+'・月亮'+NatalCore.SIGNS[byName['月亮'].sign]+'・上升'+NatalCore.SIGNS[Math.floor(NatalCore.norm360(r.asc)/30)]+'（'+r.system+'）'});
+    summary:'太陽'+NatalCore.SIGNS[byName['太陽'].sign]+'・月亮'+NatalCore.SIGNS[byName['月亮'].sign]+(v.unknownTime?'・出生時間不詳，上升與宮位不列':'・上升'+NatalCore.SIGNS[Math.floor(NatalCore.norm360(r.asc)/30)]+'（'+r.system+'）')});
    saveRecords(list.slice(0,50))}}
  renderRecords();
  $('result').scrollIntoView({behavior:'smooth',block:'start'})}

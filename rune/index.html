@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>盧恩符文抽取</title>
-<meta name="description" content="長枝盧恩（Elder Futhark）24 符文抽取：單抽、三符文與十字牌陣，附 24 符文圖鑑。象徵性詮釋娛樂參考。">
+<meta name="description" content="古弗薩克文（Elder Futhark）24 符文抽取：單抽、三符文與十字牌陣，附 24 符文圖鑑。象徵性詮釋娛樂參考。">
 <style>
 :root{--paper:#E9ECE3;--paper-deep:#DDE2D6;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
@@ -35,6 +35,8 @@ button.small{padding:4px 10px;font-size:13px;margin:0}
 .stone .orient{font-size:12px;color:var(--ink-soft)}
 .stone.hidden .glyph,.stone.hidden .rname,.stone.hidden .orient{visibility:hidden}
 .stone.hidden .face::after{content:"點選翻開";color:var(--ink-soft);font-size:13px}
+.stone .face:focus{outline:3px solid var(--cinnabar);outline-offset:3px}
+.stone .face:focus-visible{outline:3px solid var(--cinnabar);outline-offset:3px}
 .reading{border-top:1px solid var(--rule);padding:12px 0}
 .reading h3{margin:0 0 4px;font-size:17px}
 .reading h3 .g{color:var(--indigo);font-family:"Segoe UI Symbol","Noto Sans Runic","Apple Symbols",sans-serif}
@@ -61,7 +63,7 @@ h2{font-size:20px;margin:4px 0 8px}
 <header>
 <div class="eyebrow">Elder Futhark Runes</div>
 <h1>盧恩符文抽取</h1>
-<p class="sub">長枝盧恩 24 符文：單抽、三符文（過去／現在／未來）與十字牌陣。象徵性詮釋，娛樂參考。</p>
+<p class="sub">古弗薩克文 24 符文：單抽、三符文（過去／現在／未來）與十字牌陣。象徵性詮釋，娛樂參考。</p>
 </header>
 
 <div class="card">
@@ -91,7 +93,7 @@ h2{font-size:20px;margin:4px 0 8px}
 </div>
 
 <footer>
-<p>誠實說明：盧恩符文歷史上是日耳曼語族的文字系統，古代是否用於占卜、以及如何占卜，沒有完整文獻記載；今天通行的符文占卜（牌陣、正逆位、關鍵詞）是 20 世紀以來依符文詩與字義重構的現代娛樂用法，不是古法傳承。本頁符文名稱、順序與 Ætt 分組依通行長枝盧恩（Elder Futhark）資料，解讀文字為本站自撰。</p>
+<p>誠實說明：盧恩符文歷史上是日耳曼語族的文字系統，古代是否用於占卜、以及如何占卜，沒有完整文獻記載；今天通行的符文占卜（牌陣、正逆位、關鍵詞）是 20 世紀以來依符文詩與字義重構的現代娛樂用法，不是古法傳承。本頁符文名稱、順序與 Ætt 分組依通行古弗薩克文（Elder Futhark）資料，解讀文字為本站自撰。</p>
 <p>本站內容為象徵性詮釋與文化參考，非事實或預測；重大醫療、投資與法律事項請另尋專業意見。紀錄只存在你瀏覽器的本機儲存，不會上傳。</p>
 </footer>
 </div>
@@ -185,15 +187,21 @@ function renderResult(){
  box.innerHTML=html;
  var stones=box.querySelectorAll(".stone");
  stones.forEach(function(st){
-  st.querySelector(".face").addEventListener("click",function(){flip(st);});
+  var face=st.querySelector(".face");
+  face.addEventListener("click",function(){flip(st);});
+  face.addEventListener("keydown",function(ev){
+   if(ev.key==="Enter"||ev.key===" "||ev.key==="Spacebar"){ev.preventDefault();flip(st);}
+  });
  });
  $("flipAll").addEventListener("click",function(){stones.forEach(flip);});
 }
 function flip(st){
  if(!st.classList.contains("hidden"))return;
  st.classList.remove("hidden");
+ var face=st.querySelector(".face");
+ if(face)face.setAttribute("aria-label","已翻開");
  var all=[].every.call(document.querySelectorAll(".stone"),function(s){return !s.classList.contains("hidden");});
- if(all)renderReadings();
+ if(all&&lastDraw&&!lastDraw.saved){lastDraw.saved=true;saveRecord();renderReadings();}
 }
 function renderReadings(){
  var spread=SPREADS[lastDraw.spread];
@@ -212,7 +220,7 @@ function renderReadings(){
 }
 function copyText(){
  var spread=SPREADS[lastDraw.spread];
- var lines=["請依盧恩符文（長枝盧恩 Elder Futhark）解讀以下抽取結果（象徵性詮釋、娛樂參考，請勿斷言命運）："];
+ var lines=["請依盧恩符文（古弗薩克文 Elder Futhark）解讀以下抽取結果（象徵性詮釋、娛樂參考，請勿斷言命運）："];
  lines.push("牌陣："+spread.label+"（"+spread.positions.join("／")+"）");
  if(lastDraw.question)lines.push("問題："+lastDraw.question);
  lastDraw.picked.forEach(function(p,i){
@@ -236,8 +244,24 @@ function copyForAI(){
 }
 
 var LS_KEY="rune-records";
+var LS_BACKUP_KEY="rune-records-corrupt-backup";
+var recordsCorrupt=false;
+function validRecord(rec){
+ return rec&&typeof rec==="object"&&typeof rec.t==="number"&&SPREADS[rec.spread]&&Array.isArray(rec.picked)
+  &&rec.picked.every(function(p){return p&&RUNES[p.idx]&&typeof p.rev==="boolean";});
+}
 function loadRecords(){
- try{return JSON.parse(localStorage.getItem(LS_KEY)||"[]");}catch(e){return[];}
+ var raw=null;
+ try{raw=localStorage.getItem(LS_KEY);}catch(e){return[];}
+ if(raw===null||raw==="")return[];
+ var parsed=null;
+ try{parsed=JSON.parse(raw);}catch(e){parsed=null;}
+ if(!Array.isArray(parsed)||!parsed.every(validRecord)){
+  recordsCorrupt=true;
+  try{if(localStorage.getItem(LS_BACKUP_KEY)===null)localStorage.setItem(LS_BACKUP_KEY,raw);}catch(e){}
+  return[];
+ }
+ return parsed;
 }
 function saveRecord(){
  var recs=loadRecords();
@@ -249,8 +273,9 @@ function saveRecord(){
 function renderRecords(){
  var recs=loadRecords();
  var box=$("records");
- if(!recs.length){box.innerHTML='<p class="note">尚無紀錄。抽取後會自動存到這台瀏覽器的本機儲存。</p>';return;}
- box.innerHTML=recs.map(function(rec,i){
+ var warn=recordsCorrupt?'<p class="note" style="color:var(--cinnabar)">紀錄資料異常，已保留原始資料（備份於本機儲存 '+LS_BACKUP_KEY+'），新紀錄不會覆蓋它。</p>':"";
+ if(!recs.length){box.innerHTML=warn+'<p class="note">尚無紀錄。抽取並全部翻開後會自動存到這台瀏覽器的本機儲存。</p>';return;}
+ box.innerHTML=warn+recs.map(function(rec,i){
   var d=new Date(rec.t);
   var names=rec.picked.map(function(p){var r=RUNES[p.idx];return r[0]+" "+r[1]+(p.rev?"（逆）":"");}).join("、");
   return '<div class="rec"><div class="meta"><strong>'+esc(SPREADS[rec.spread].label)+'</strong> '+esc(names)
@@ -308,7 +333,7 @@ $("drawBtn").addEventListener("click",function(){
  lastDraw={spread:currentSpread,question:$("question").value.trim(),
   picked:drawRunes(SPREADS[currentSpread].positions.length)};
  renderResult();
- saveRecord();
+ /* 紀錄等全部翻開後才寫入，避免未翻開就先在紀錄區爆雷 */
 });
 setSpread("single");
 renderGuide();
