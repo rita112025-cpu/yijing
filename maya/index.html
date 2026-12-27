@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瑪雅卓爾金曆</title>
+<meta name="description" content="瑪雅卓爾金曆（Tzolk'in）260 天週期換算：輸入西曆日期查 KIN、調性與日名、所屬波符與 13×20 矩陣位置。古典連續計日、GMT 相關常數 584283。象徵性詮釋娛樂參考。">
+<style>
+:root{--paper:#E9ECE3;--paper-deep:#DDE2D6;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;max-width:680px;padding:36px 28px 72px}
+a.back{color:var(--indigo);text-decoration:none;font-size:14px}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin:10px 0 24px}
+.eyebrow{letter-spacing:.25em;font-size:12px;color:var(--cinnabar);text-transform:uppercase}
+h1{margin:6px 0;font-size:30px}
+.sub{color:var(--ink-soft);margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label{display:block;font-size:14px;color:var(--ink-soft);margin:10px 0 4px}
+input[type=date]{width:100%;padding:10px 12px;font-size:17px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+button{background:var(--indigo);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;cursor:pointer;margin:14px 8px 0 0}
+button.secondary{background:transparent;color:var(--indigo);border:1px solid var(--indigo)}
+button.small{padding:4px 10px;font-size:13px;margin:0}
+.note{font-size:14px;color:var(--ink-soft)}
+.big{font-size:34px;font-weight:700;color:var(--indigo);margin:8px 0 0}
+.big .kin{color:var(--cinnabar)}
+.meta{color:var(--ink-soft);font-size:15px;margin:2px 0 0}
+.reading{border-top:1px solid var(--rule);padding:12px 0}
+.reading h3{margin:0 0 4px;font-size:17px}
+.kw{color:var(--ink-soft);font-size:14px;margin:0}
+textarea{width:100%;height:160px;border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:14px;background:#fff;color:var(--ink)}
+.rec{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding:8px 0;gap:10px}
+.rec .meta{font-size:14px}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
+h2{font-size:20px;margin:4px 0 8px}
+.matrix{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.mcell{aspect-ratio:1;border:1px solid var(--rule);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-soft);padding:0;margin:0;cursor:pointer;font-family:inherit}
+.mcell.today{border-color:var(--indigo);color:var(--indigo);font-weight:700}
+.mcell.on{background:var(--cinnabar);border-color:var(--cinnabar);color:#fff;font-weight:700}
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.gcell{border:1px solid var(--rule);border-radius:10px;padding:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;margin:0}
+.gcell .rname{font-weight:600;font-size:15px;color:var(--indigo)}
+.gcell .meta{font-size:12px;color:var(--ink-soft)}
+#guideDetail{margin-top:12px}
+.err{color:var(--cinnabar);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 回命理工具主站</a>
+<header>
+<div class="eyebrow">Maya Tzolk'in Calendar</div>
+<h1>瑪雅卓爾金曆</h1>
+<p class="sub">260 天週期換算：13 個調性 × 20 個日名，查任意日期（或生日）的 KIN、波符與矩陣位置。象徵性詮釋，娛樂參考。</p>
+</header>
+
+<div class="card">
+<label for="dateInput">西曆日期</label>
+<input type="date" id="dateInput">
+<div>
+<button id="queryBtn" type="button">查詢</button>
+<button id="todayBtn" type="button" class="secondary">今日 KIN</button>
+<button id="prevBtn" type="button" class="secondary">← 前一天</button>
+<button id="nextBtn" type="button" class="secondary">後一天 →</button>
+</div>
+<p class="err" id="err"></p>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>260 天矩陣</h2>
+<p class="note">13 欄（調性 1–13）× 20 列（日名 Imix 到 Ajaw），每格是一個 KIN；紅格是目前查詢的日期，點任一格可看該 KIN。卓爾金曆的傳統呈現就是這種矩陣：同一欄調性相同、同一列日名相同，斜向讀就是連續的日子。</p>
+<div class="matrix" id="matrix"></div>
+<p class="note" id="matrixInfo"></p>
+</div>
+
+<div class="card">
+<h2>20 日名圖鑑</h2>
+<p class="note">日名採通行學術拼寫（尤卡坦瑪雅語）；舊書常見異體如 Chicchan（Chikchan）、Cimi（Kimi）、Oc（Ok）、Chuen（Chuwen）、Cib（K'ib）、Caban（Kaban）、Cauac（Kawak）、Ahau（Ajaw）。點選看象徵解讀。</p>
+<div class="guide" id="guide"></div>
+<div id="guideDetail"></div>
+</div>
+
+<div class="card">
+<h2>查詢紀錄</h2>
+<p class="note">紀錄只存在你瀏覽器的本機儲存，不會上傳。</p>
+<div id="records"></div>
+</div>
+
+<footer>
+<p><strong>換算基準（重要）</strong>：本站採古典卓爾金曆的連續計日，與西曆的對應使用 GMT 相關常數（Goodman–Martínez–Thompson correlation）<strong>584283</strong>：長紀曆天數 ＝ 儒略日數（JDN）− 584283；調性 ＝ (天數＋3) mod 13 ＋ 1；日名序 ＝ (天數＋19) mod 20；KIN ＝ (天數＋159) mod 260 ＋ 1。錨點：2012-12-21（長紀曆 13.0.0.0.0）＝ 4 Ajaw、KIN 160。</p>
+<p>調性名稱（Magnetic、Lunar、Electric…）與關鍵詞、波符（Wavespell）概念來自現代夢語者曆法（Dreamspell，1980 年代 José Argüelles 創立）的詮釋系統，不是古典瑪雅文獻原有；本站借用其名稱方便對照，解讀文字為本站自撰。Dreamspell 另有「2/29 不計日」的規則且基準不同，所以用 Dreamspell 網站查到的 KIN 可能與本站差幾天；本站採古典連續計日（閏日照常計入），與瓜地馬拉高地至今仍在使用的傳統計日一致。</p>
+<p>本頁內容為象徵性詮釋與文化參考，非事實或預測，請勿斷言命運；重大醫療、投資與法律事項請另尋專業意見。</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+// 20 日名：名稱、字面義、關鍵詞、自撰解讀
+var DAYS=[
+["Imix","原水、睡蓮","源頭、滋養、開始","一切的起點像一池還沒被攪動的水：可能性都在裡面，但還沒成形。這一天的象徵適合回到源頭想清楚「我到底要什麼」，而不是急著往前衝。"],
+["Ik'","風、氣息","溝通、流動、訊息","風看不見但推動一切。這一天適合把話說清楚、把訊息送出去；也提醒留意自己散發出去的語氣，風向對了，事情自己會動。"],
+["Ak'bal","夜、黎明前的暗","沉潛、夢、內在","黑暗不是結束，是光還沒進來的房間。這一天適合休息、做夢、整理內在；有些答案要在安靜裡才浮出來。"],
+["K'an","玉米種子、成熟","種子、豐盛、耐心","種子裡已經有整株植物的藍圖，缺的只是時間。這一天的象徵是相信累積：今天埋下的東西，不必今天就看到收成。"],
+["Chikchan","天蛇、生命力","本能、活力、蛻變","蛇靠貼近地面感知震動。這一天適合聽身體與直覺的訊號，餓了就吃、累了就停；蛻皮的時候不舒服，但那是長大的證據。"],
+["Kimi","死亡、祖先","放下、傳承、告別","Kimi 在傳統裡也與祖先連結，象徵的是「結束讓出位置」。這一天適合告別一件拖著的事，或向過去的經驗借智慧，而不是被它綁住。"],
+["Manik'","鹿、獵人的手","掌握、技藝、療癒","鹿在林中警覺而優雅，獵人的手講究分寸。這一天適合動手做需要技巧的事，也適合照顧身體，力道剛好最重要。"],
+["Lamat","星、金星、兔子","和諧、美感、節奏","星星的象徵是規律與光。這一天適合把生活調回節奏：睡好吃好、把環境整理順眼，心情會跟著對齊。"],
+["Muluk","水、玉、供品","情緒、淨化、給予","水能載舟也能洗淨。這一天情緒比較容易浮上來，適合讓它流過而不是堵住；一句真心的感謝或道歉，效果比平常大。"],
+["Ok","狗、忠誠","陪伴、信任、守護","狗的象徵是無條件的陪伴。這一天適合對重要的人表達支持，也適合檢視：誰是真正陪你走的人，你又陪了誰。"],
+["Chuwen","猴子、工匠","玩心、創造、幽默","猴子是天生的工匠與玩家。這一天適合用玩的心態解題，卡住的工程問題常常在放鬆時自己鬆開。"],
+["Eb","路、草","道路、旅程、方向","路的象徵是「走下去」本身。這一天不必想通全程，先踏出下一步，方向會在移動中變清楚。"],
+["Ben","蘆葦、玉米莖、柱子","支柱、成長、權威","蘆葦中空而直，玉米莖向上生長。這一天適合立規矩、定框架，或成為別人可以靠一下的那根柱子；記得柱子也要定期檢查自己有沒有歪。"],
+["Ix","美洲豹、巫師","直覺、夜行、力量","美洲豹在夜裡行動，安靜而有力。這一天適合相信第一直覺，低調處理重要的事，不必聲張。"],
+["Men","鷹、遠見","視野、格局、洞察","鷹看的是整片地形。這一天適合退後一步看全局：現在糾結的細節，放到三個月尺度還重要嗎？"],
+["K'ib","蠟、貓頭鷹、寬恕","智慧、寬恕、沉澱","貓頭鷹在暗處看得最清楚。這一天適合放下一個舊結，寬恕別人也寬恕自己；經驗沉澱下來就是智慧。"],
+["Kaban","大地、地震、思想","思考、根基、變動","大地平時穩固，動起來卻改變地貌。這一天適合深思與重新扎根；若有變動，它多半是把地基打得更實。"],
+["Etz'nab","燧石、刀刃、鏡子","真相、切割、明辨","燧石能生火也能當鏡子。這一天適合看清真相、切斷消耗你的連結；話說得準，比說得多重要。"],
+["Kawak","雨、暴風雨","淨化、釋放、滋潤","雨來時狼狽，雨後空氣最乾淨。這一天適合讓積壓的情緒下完這場雨，哭過、說過之後，土壤反而適合播種。"],
+["Ajaw","太陽、領主、光","圓滿、光亮、完成","太陽是週期的完成與照耀。這一天適合收尾、慶祝小成果、把事情攤在光下看清楚；完成本身就是一種力量。"]
+];
+// 13 調性：Dreamspell 名稱、關鍵詞、自撰解讀
+var TONES=[
+["Magnetic","磁性","目的、吸引","波符的第一天，象徵定方向：先決定要去哪裡，資源才會被吸過來。"],
+["Lunar","月亮","挑戰、對比","第二天浮現阻力與對照面，象徵看清「什麼在擋路」，挑戰本身就是資訊。"],
+["Electric","電力","啟動、連結","第三天能量接通，象徵開始行動並把人事物連起來。"],
+["Self-Existing","自我存在","形式、定義","第四天給想法一個形狀：寫下來、排出來、定規格，抽象變具體。"],
+["Overtone","超頻","力量、主導","第五天是波符的施力點，象徵拿回主導權，清楚表達要什麼。"],
+["Rhythmic","韻律","平衡、組織","第六天調整節奏與分工，象徵把步調調到能長期維持的速度。"],
+["Resonant","共振","調頻、聆聽","第七天是波符中心，象徵先聽再動，與環境和自己對頻。"],
+["Galactic","銀河","整合、完整","第八天把學到的東西整合進日常，象徵言行一致。"],
+["Solar","太陽","意圖、推進","第九天意圖最強，象徵集中火力把事情往前推一大步。"],
+["Planetary","行星","顯化、成果","第十天看見具體成果，象徵把計畫落實成看得見的東西。"],
+["Spectral","光譜","釋放、溶解","第十一天放下不再需要的部分，象徵鬆手讓結構更新。"],
+["Crystal","水晶","合作、分享","第十二天與人合作、分享成果，象徵一個人走得快、一群人走得遠。"],
+["Cosmic","宇宙","超越、完成","第十三天波符收尾，象徵完成並放眼下一個循環，帶著經驗重新開始。"]
+];
+var GMT=584283;
+function jdn(y,m,d){var a=Math.floor((14-m)/12),y2=y+4800-a,m2=m+12*a-3;
+  return d+Math.floor((153*m2+2)/5)+365*y2+Math.floor(y2/4)-Math.floor(y2/100)+Math.floor(y2/400)-32045;}
+function mod(n,k){return ((n%k)+k)%k;}
+function kinOf(y,m,d){
+  var days=jdn(y,m,d)-GMT;
+  var kin=mod(days+159,260)+1;
+  var tone=mod(days+3,13)+1;
+  var dayIdx=mod(days+19,20);
+  // 波符：往回數到調性1那天，其日名命名；波符序號 1-20
+  var back=tone-1;
+  var waveStartKin=mod(kin-1-back,260)+1;
+  var waveIdx=mod(dayIdx-back,20);
+  var waveNo=Math.floor((waveStartKin-1)/13)+1;
+  return {kin:kin,tone:tone,dayIdx:dayIdx,waveIdx:waveIdx,waveNo:waveNo,waveStartKin:waveStartKin,days:days};
+}
+function fmtDate(y,m,d){return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
+var current=null; // {y,m,d,res}
+var $=function(id){return document.getElementById(id);};
+
+function render(y,m,d,save){
+  var r=kinOf(y,m,d);
+  current={y:y,m:m,d:d,res:r};
+  var day=DAYS[r.dayIdx],tone=TONES[r.tone-1],wave=DAYS[r.waveIdx];
+  var html='<p class="big"><span class="kin">KIN '+r.kin+'</span>　'+r.tone+' '+day[0]+'</p>'
+    +'<p class="meta">'+fmtDate(y,m,d)+'｜調性 '+r.tone+'（'+tone[0]+' '+tone[1]+'）× 日名 '+day[0]+'（'+day[1]+'）</p>'
+    +'<p class="meta">所屬波符：第 '+r.waveNo+' 波符「'+wave[0]+' 波符」（KIN '+r.waveStartKin+' 起的 13 天，本日是第 '+r.tone+' 天）</p>'
+    +'<div class="reading"><h3>日名 '+day[0]+'（'+day[1]+'）</h3><p class="kw">關鍵詞：'+day[2]+'</p><p>'+day[3]+'</p></div>'
+    +'<div class="reading"><h3>調性 '+r.tone+' '+tone[0]+'（'+tone[1]+'）</h3><p class="kw">關鍵詞：'+tone[2]+'（調性名稱與關鍵詞為 Dreamspell 系統詮釋）</p><p>'+tone[3]+'</p></div>'
+    +'<div class="reading"><h3>組合判讀</h3><p>KIN '+r.kin+' 是「'+tone[1]+'的'+day[0]+'」：以'+day[2].split("、")[0]+'為主題，節奏上'+tone[2]+'。放在'+wave[0]+'波符的第 '+r.tone+' 天看，這一天在 13 天小循環裡的位置是「'+tone[1]+'」，適合順著這個節奏安排事情，而不是跟它對著幹。象徵性詮釋，娛樂參考。</p></div>'
+    +'<button id="copyBtn" type="button" class="secondary">複製給 AI 解析</button>'
+    +'<div id="copyBox"></div>';
+  $("result").innerHTML=html;
+  $("dateInput").value=fmtDate(y,m,d);
+  $("err").textContent="";
+  markMatrix(r.kin);
+  $("copyBtn").addEventListener("click",copyResult);
+  if(save)saveRecord(y,m,d,r);
+}
+function markMatrix(kin){
+  var cells=$("matrix").children;
+  for(var i=0;i<cells.length;i++){
+    cells[i].classList.toggle("on",+cells[i].dataset.kin===kin);
+  }
+  var r=current?current.res:null;
+  if(r)$("matrixInfo").textContent="目前：KIN "+r.kin+"（"+r.tone+" "+DAYS[r.dayIdx][0]+"），在矩陣第 "+(r.dayIdx+1)+" 列（"+DAYS[r.dayIdx][0]+"）、第 "+r.tone+" 欄（調性 "+r.tone+"）。";
+}
+function buildMatrix(){
+  var box=$("matrix");box.innerHTML="";
+  // 列=日名(20)，欄=調性(13)：格 KIN 滿足 tone=((kin-1)%13)+1, day=(kin-1)%20
+  for(var day=0;day<20;day++){
+    for(var tone=1;tone<=13;tone++){
+      var kin=null;
+      for(var k=1;k<=260;k++){if(((k-1)%13)+1===tone&&(k-1)%20===day){kin=k;break;}}
+      var b=document.createElement("button");
+      b.type="button";b.className="mcell";b.dataset.kin=kin;b.textContent=kin;
+      b.title="KIN "+kin+"："+tone+" "+DAYS[day][0];
+      (function(kk){b.addEventListener("click",function(){showKin(kk);});})(kin);
+      box.appendChild(b);
+    }
+  }
+}
+function showKin(kin){
+  // 以目前查詢日為基準，跳到最近的該 KIN 日期（往後找）
+  if(!current){var t=new Date();render(t.getFullYear(),t.getMonth()+1,t.getDate(),false);}
+  var diff=mod(kin-current.res.kin,260);
+  var dt=new Date(current.y,current.m-1,current.d+diff);
+  render(dt.getFullYear(),dt.getMonth()+1,dt.getDate(),false);
+}
+function parseInput(){
+  var v=$("dateInput").value;
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");
+  if(!m)return null;
+  var y=+m[1],mo=+m[2],d=+m[3];
+  var dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return {y:y,m:mo,d:d};
+}
+function copyResult(){
+  if(!current)return;
+  var r=current.res,day=DAYS[r.dayIdx],tone=TONES[r.tone-1],wave=DAYS[r.waveIdx];
+  var text="請依瑪雅卓爾金曆（Tzolk'in，古典連續計日、GMT 相關常數 584283）解讀以下結果（象徵性詮釋、娛樂參考，請勿斷言命運）：\n"
+    +"日期："+fmtDate(current.y,current.m,current.d)+"\n"
+    +"KIN "+r.kin+"：調性 "+r.tone+" "+tone[0]+"（"+tone[1]+"，關鍵詞："+tone[2]+"）× 日名 "+day[0]+"（"+day[1]+"，關鍵詞："+day[2]+"）\n"
+    +"所屬波符：第 "+r.waveNo+" 波符「"+wave[0]+" 波符」，本日為波符第 "+r.tone+" 天\n"
+    +"請說明調性與日名的象徵、組合判讀，並給可以自己想一想的問題。";
+  var box=$("copyBox");
+  function fallback(){
+    box.innerHTML='<p class="note">自動複製失敗，請手動複製以下文字：</p><textarea readonly></textarea>';
+    var ta=box.querySelector("textarea");ta.value=text;ta.select();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      box.innerHTML='<p class="note">已複製，貼給 AI 即可。</p>';
+    },fallback);
+  }else fallback();
+}
+// 紀錄
+var KEY="maya-records";
+function loadRecords(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}}
+function saveRecord(y,m,d,r){
+  var recs=loadRecords();
+  var key=fmtDate(y,m,d);
+  recs=recs.filter(function(x){return x.date!==key;});
+  recs.unshift({date:key,kin:r.kin,tone:r.tone,day:DAYS[r.dayIdx][0]});
+  if(recs.length>100)recs=recs.slice(0,100);
+  try{localStorage.setItem(KEY,JSON.stringify(recs));}catch(e){}
+  renderRecords();
+}
+function renderRecords(){
+  var recs=loadRecords(),box=$("records");
+  if(!recs.length){box.innerHTML='<p class="note">尚無紀錄。查詢一個日期後會自動保存。</p>';return;}
+  box.innerHTML="";
+  recs.forEach(function(x,i){
+    var div=document.createElement("div");div.className="rec";
+    div.innerHTML='<span class="meta">'+x.date+'｜KIN '+x.kin+'（'+x.tone+' '+x.day+'）</span>';
+    var del=document.createElement("button");
+    del.type="button";del.className="small secondary";del.textContent="刪除";
+    del.addEventListener("click",function(){
+      var r2=loadRecords();r2.splice(i,1);
+      try{localStorage.setItem(KEY,JSON.stringify(r2));}catch(e){}
+      renderRecords();
+    });
+    div.appendChild(del);box.appendChild(div);
+  });
+}
+// 圖鑑
+function buildGuide(){
+  var box=$("guide");box.innerHTML="";
+  DAYS.forEach(function(day,i){
+    var b=document.createElement("button");
+    b.type="button";b.className="gcell";
+    b.innerHTML='<div class="rname">'+(i+1)+'. '+day[0]+'</div><div class="meta">'+day[1]+'｜'+day[2]+'</div>';
+    b.addEventListener("click",function(){
+      $("guideDetail").innerHTML='<div class="reading"><h3>'+day[0]+'（'+day[1]+'）</h3><p class="kw">關鍵詞：'+day[2]+'</p><p>'+day[3]+'</p></div>';
+    });
+    box.appendChild(b);
+  });
+}
+$("queryBtn").addEventListener("click",function(){
+  var p=parseInput();
+  if(!p){$("err").textContent="日期格式不正確，請選擇有效日期。";return;}
+  render(p.y,p.m,p.d,true);
+});
+$("todayBtn").addEventListener("click",function(){
+  var t=new Date();render(t.getFullYear(),t.getMonth()+1,t.getDate(),true);
+});
+function shift(days){
+  if(!current){var t=new Date();render(t.getFullYear(),t.getMonth()+1,t.getDate(),false);}
+  var dt=new Date(current.y,current.m-1,current.d+days);
+  render(dt.getFullYear(),dt.getMonth()+1,dt.getDate(),false);
+}
+$("prevBtn").addEventListener("click",function(){shift(-1);});
+$("nextBtn").addEventListener("click",function(){shift(1);});
+buildMatrix();buildGuide();renderRecords();
+(function(){var t=new Date();render(t.getFullYear(),t.getMonth()+1,t.getDate(),false);})();
+</script>
+</body>
+</html>
