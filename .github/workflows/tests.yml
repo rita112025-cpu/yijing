@@ -1,0 +1,45 @@
+# 每次開 PR、更新 PR，或 main 有新提交時，執行所有 <工具>/tests/run-tests.js。
+# 新工具只要照同樣的位置放測試，就會自動納入，不用改這個檔案。
+name: 測試
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: 全部測試
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: 執行測試
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(*/tests/run-tests.js)
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::找不到任何測試檔"; exit 1; fi
+          echo "Node $(node --version)，共 ${#files[@]} 組測試"
+          failed=()
+          for f in "${files[@]}"; do
+            # 一組失敗仍繼續跑完其他組，最後再一起回報
+            if out=$(node "$f" 2>&1); then
+              echo "通過  $f  $(tail -n 1 <<< "$out")"
+            else
+              failed+=("$f")
+              echo "::group::失敗  $f"; echo "$out"; echo "::endgroup::"
+              echo "::error file=$f::測試失敗：$f"
+            fi
+          done
+          if [ ${#failed[@]} -gt 0 ]; then echo "${#failed[@]} 組失敗：${failed[*]}"; exit 1; fi
+          echo "全部通過"
