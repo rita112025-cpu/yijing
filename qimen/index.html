@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奇門遁甲排盤</title>
+<meta name="description" content="奇門遁甲時家轉盤排盤：拆補法定局，輸入日期時間自動算四柱、節氣、陰陽遁局數，九宮盤含八神、九星、天盤地盤干、八門，標值符值使空亡馬星。象徵性詮釋娛樂參考。">
+<style>
+:root{--paper:#E9ECE3;--paper-deep:#DDE2D6;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;min-width:0;max-width:680px;padding:36px 28px 72px}
+a.back{color:var(--indigo);text-decoration:none;font-size:14px}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin:10px 0 24px}
+.eyebrow{letter-spacing:.25em;font-size:12px;color:var(--cinnabar);text-transform:uppercase}
+h1{margin:6px 0;font-size:30px}
+.sub{color:var(--ink-soft);margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label{display:block;font-size:14px;color:var(--ink-soft);margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;font-size:17px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:var(--indigo);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;cursor:pointer;margin:14px 8px 0 0}
+button.secondary{background:transparent;color:var(--indigo);border:1px solid var(--indigo)}
+button.small{padding:4px 10px;font-size:13px;margin:0}
+.note{font-size:14px;color:var(--ink-soft)}
+.err{color:var(--cinnabar);font-size:14px}
+.big{font-size:26px;font-weight:700;color:var(--indigo);margin:8px 0 0}
+.big .ju{color:var(--cinnabar)}
+.meta{color:var(--ink-soft);font-size:15px;margin:2px 0 0}
+.warn{border:1px solid var(--cinnabar);background:#FFF8F0;border-radius:8px;padding:10px 12px;font-size:14px;margin:12px 0}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.palace{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:10px 8px;text-align:center;cursor:pointer;font:inherit;color:inherit;width:100%;margin:0;line-height:1.55}
+.palace:focus-visible{outline:3px solid var(--cinnabar);outline-offset:2px}
+.palace.on{border-color:var(--cinnabar);box-shadow:inset 0 0 0 1px var(--cinnabar)}
+.palace .god{font-size:13px;color:var(--ink-soft)}
+.palace .star{font-size:17px;font-weight:700;color:var(--indigo)}
+.palace .door{font-size:16px;font-weight:600}
+.palace .gans{font-size:15px}
+.palace .pname{font-size:12px;color:var(--ink-soft);border-top:1px solid var(--rule);margin-top:6px;padding-top:4px}
+.palace .tag{display:inline-block;font-size:11px;color:#fff;background:var(--cinnabar);border-radius:4px;padding:0 5px;margin:2px 1px 0}
+.palace .tag.soft{background:var(--indigo)}
+.reading{border-top:1px solid var(--rule);padding:12px 0}
+.reading h3{margin:0 0 4px;font-size:17px}
+textarea{width:100%;height:180px;border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:14px;background:#fff;color:var(--ink)}
+.rec{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding:8px 0;gap:10px}
+.rec .meta{font-size:14px}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
+h2{font-size:20px;margin:4px 0 8px}
+@media (max-width:520px){.row{grid-template-columns:1fr}.palace .star{font-size:15px}.palace .door{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 回命理工具主站</a>
+<header>
+<div class="eyebrow">Qimen Dunjia</div>
+<h1>奇門遁甲排盤</h1>
+<p class="sub">時家奇門、轉盤法、拆補法定局：輸入日期時間，自動算四柱、節氣與陰陽遁局數，排九宮盤。象徵性詮釋，娛樂參考。</p>
+</header>
+
+<div class="card">
+<label for="dtInput">日期時間</label>
+<input type="datetime-local" id="dtInput">
+<div class="row">
+<div><label for="tzInput">時區偏移（小時）</label><input type="number" id="tzInput" value="8" step="0.5" min="-12" max="14"></div>
+<div><label for="catInput">問題類別（選填，用神提示）</label>
+<select id="catInput">
+<option value="">不指定</option><option value="work">工作事業</option><option value="money">財運生意</option>
+<option value="health">健康</option><option value="love">感情婚姻</option><option value="exam">考試文書</option>
+<option value="travel">出行移動</option><option value="lawsuit">官司糾紛</option>
+</select></div>
+</div>
+<label for="qInput">問題（選填）</label>
+<input type="text" id="qInput" maxlength="120" placeholder="例如：這個案子接下來怎麼推進？">
+<div>
+<button id="castBtn" type="button">排盤</button>
+<button id="nowBtn" type="button" class="secondary">用現在時間</button>
+</div>
+<p class="err" id="err"></p>
+<p class="err" id="saveMsg" role="alert"></p>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>排盤紀錄</h2>
+<p class="note">紀錄只存在你瀏覽器的本機儲存，不會上傳。點「載入」可回到該次排盤。</p>
+<div id="records"></div>
+</div>
+
+<footer>
+<p><strong>排盤基準（重要）</strong>：本站採<strong>時家奇門、轉盤法、拆補法定局</strong>：節氣以交節時刻為準決定陰陽遁與節氣，符頭（當天或前四天內的甲日／己日）地支定上中下元（子午卯酉上元、寅申巳亥中元、辰戌丑未下元），再查二十四節氣局數表。另一種常見的置閏法以符頭為準，約三成時辰局數不同，兩法結果不可混用。</p>
+<p>流派取捨：中宮<strong>寄坤二宮</strong>、天禽星隨天芮星轉動；八神採通行版（值符、螣蛇、太陰、六合、白虎、玄武、九地、九天，陽遁順布、陰遁逆布），古籍另有白虎作勾陳、玄武作朱雀的異名寫法，本站不採用。值使門按九宮數字順逆數宮（含中五），落中五寄坤二。日柱採 23:00 換日。</p>
+<p>節氣時刻以太陽黃經天文近似公式計算，誤差約數分鐘；交節前後 12 小時內排盤會顯示警告，局數可能因近似誤差而不同，重要判斷請以精確曆書為準。四柱年柱以立春、月柱以節氣交節為界。</p>
+<p>宮位白話說明為本站自撰，屬象徵性詮釋與文化參考，非事實或預測，請勿斷言命運；重大醫療、投資與法律事項請另尋專業意見。</p>
+</footer>
+</div>
+
+<script src="../data/record-guard.js" data-key="qimen-records" data-type="array"></script>
+<script>
+"use strict";
+var GAN="甲乙丙丁戊己庚辛壬癸", ZHI="子丑寅卯辰巳午未申酉戌亥";
+// 節氣：名稱、太陽黃經、遁、上中下元局數
+var TERMS=[
+["冬至",270,"陽",[1,7,4]],["小寒",285,"陽",[2,8,5]],["大寒",300,"陽",[3,9,6]],
+["立春",315,"陽",[8,5,2]],["雨水",330,"陽",[9,6,3]],["驚蟄",345,"陽",[1,7,4]],
+["春分",0,"陽",[3,9,6]],["清明",15,"陽",[4,1,7]],["穀雨",30,"陽",[5,2,8]],
+["立夏",45,"陽",[4,1,7]],["小滿",60,"陽",[5,2,8]],["芒種",75,"陽",[6,3,9]],
+["夏至",90,"陰",[9,3,6]],["小暑",105,"陰",[8,2,5]],["大暑",120,"陰",[7,1,4]],
+["立秋",135,"陰",[2,5,8]],["處暑",150,"陰",[1,4,7]],["白露",165,"陰",[9,3,6]],
+["秋分",180,"陰",[7,1,4]],["寒露",195,"陰",[6,9,3]],["霜降",210,"陰",[5,8,2]],
+["立冬",225,"陰",[6,9,3]],["小雪",240,"陰",[5,8,2]],["大雪",255,"陰",[4,7,1]]];
+var PAL={1:["坎一","北","水"],2:["坤二","西南","土"],3:["震三","東","木"],4:["巽四","東南","木"],
+5:["中五","中","土"],6:["乾六","西北","金"],7:["兌七","西","金"],8:["艮八","東北","土"],9:["離九","南","火"]};
+var RING=[1,8,3,4,9,2,7,6]; // 八外宮環序
+var STAR={1:"天蓬",2:"天芮",3:"天沖",4:"天輔",6:"天心",7:"天柱",8:"天任",9:"天英"};
+var DOOR={1:"休門",2:"死門",3:"傷門",4:"杜門",6:"開門",7:"驚門",8:"生門",9:"景門"};
+var GODS=["值符","螣蛇","太陰","六合","白虎","玄武","九地","九天"];
+var YI=["戊","己","庚","辛","壬","癸","丁","丙","乙"]; // 三奇六儀布序
+var XUN_YI={0:"戊",10:"己",8:"庚",6:"辛",4:"壬",2:"癸"}; // 旬首地支序->遁儀
+var STAR_TXT={"天蓬":"象徵流動與暗處的機會，適合先觀察水勢再行動，忌衝動下水。",
+"天芮":"象徵需要照顧與修復的部位，適合處理健康、瑕疵與收尾，忌硬撐。",
+"天沖":"象徵衝勁與突破，適合主動推進，留意速度太快傷到人或事。",
+"天輔":"象徵學習、文書與貴人助力，適合請教、寫計畫、走正式管道。",
+"天禽":"象徵中正與承載，隨天芮同宮，適合穩住局面、居中協調。",
+"天心":"象徵謀略與醫療、決策，適合冷靜判斷與找專業意見。",
+"天柱":"象徵口舌與破壞後重建，適合談判拆解問題，留意言詞傷人。",
+"天任":"象徵承擔與踏實，適合一步一腳印累積，忌好高騖遠。",
+"天英":"象徵曝光與名聲，適合發表展示，留意火氣與虛名。"};
+var DOOR_TXT={"休門":"象徵休息與貴人，適合休整、求助、等時機。",
+"生門":"象徵生機與財源，適合求財、開展、養生。",
+"傷門":"象徵競爭與損耗，適合討債競爭，留意受傷與衝突。",
+"杜門":"象徵封閉與技術，適合保密、鑽研、躲避是非。",
+"景門":"象徵文書與曝光，適合考試、簡報、宣傳。",
+"死門":"象徵停滯與結束，適合收尾、了結，忌新開局。",
+"驚門":"象徵驚恐與口舌，適合訴訟辯論，留意驚嚇與爭吵。",
+"開門":"象徵開展與事業，適合開業、求職、見長官。"};
+var GOD_TXT={"值符":"貴人與主導權所在，事情的樞紐宮位。",
+"螣蛇":"虛驚與纏繞，消息真假難辨，先查證再反應。",
+"太陰":"暗中助力與謀劃，適合低調布局。",
+"六合":"合作與媒合，適合談合作、感情與交易。",
+"白虎":"壓力與權威，適合果斷處理，留意衝突與傷損。",
+"玄武":"暗昧與流失，留意遺失、欺瞞與水邊之事。",
+"九地":"沉穩與守成，適合守、藏、打地基。",
+"九天":"高遠與主動，適合出擊、出行、爭取曝光。"};
+var YONG={
+work:["開門","值符","工作看開門（事業開展）與值符（主導權、長官）所在宮"],
+money:["生門","戊","財運看生門（財源）與戊（資本）所在宮"],
+health:["天芮","乙","健康看天芮星（病符）與乙奇（醫藥）所在宮"],
+love:["六合","乙","感情看六合（媒合）與乙奇所在宮，庚為對方參照"],
+exam:["天輔","景門","考試文書看天輔星與景門所在宮"],
+travel:["開門","馬星","出行看開門與馬星所在宮"],
+lawsuit:["驚門","開門","官司看驚門（口舌訴訟）與開門（官方）所在宮"]};
+
+function mod(n,m){return ((n%m)+m)%m;}
+function gz(idx){return GAN[mod(idx,10)]+ZHI[mod(idx,12)];}
+function jdn(y,m,d){var a=Math.floor((14-m)/12),y2=y+4800-a,m2=m+12*a-3;
+ return d+Math.floor((153*m2+2)/5)+365*y2+Math.floor(y2/4)-Math.floor(y2/100)+Math.floor(y2/400)-32045;}
+// 太陽黃經（Meeus 低精度近似，誤差約 0.01 度）
+function sunLon(utcMs){
+ var jd=utcMs/86400000+2440587.5, T=(jd-2451545)/36525;
+ var L0=mod(280.46646+T*(36000.76983+0.0003032*T),360);
+ var M=357.52911+T*(35999.05029-0.0001537*T), Mr=M*Math.PI/180;
+ var C=(1.914602-T*(0.004817+0.000014*T))*Math.sin(Mr)
+      +(0.019993-0.000101*T)*Math.sin(2*Mr)+0.000289*Math.sin(3*Mr);
+ var omega=125.04-1934.136*T;
+ return mod(L0+C-0.00569-0.00478*Math.sin(omega*Math.PI/180),360);
+}
+function termAt(lon){
+ var best=null,bestDiff=1e9;
+ TERMS.forEach(function(t){var diff=mod(lon-t[1],360);if(diff<bestDiff){bestDiff=diff;best=t;}});
+ return {term:best,sinceDeg:bestDiff,toNextDeg:15-bestDiff};
+}
+// 純排盤：dun 陽/陰、ju 1-9、hourIdx 時柱六十甲子序
+function chartFromJu(dun,ju,hourIdx){
+ var dir=dun==="陽"?1:-1, earth={}, i, p;
+ for(i=0;i<9;i++){p=mod(ju-1+dir*i,9)+1;earth[p]=YI[i];}
+ var xunStart=hourIdx-mod(hourIdx,10), n=mod(hourIdx,10);
+ var xunZhi=mod(xunStart,12), yi=XUN_YI[xunZhi];
+ var yiPal=null; for(p=1;p<=9;p++) if(earth[p]===yi) yiPal=p;
+ var zhifuStar=yiPal===5?"天芮（天禽）":STAR[yiPal];
+ var zhishiDoor=yiPal===5?"死門":DOOR[yiPal];
+ var hourGan=GAN[mod(hourIdx,10)], targetPal;
+ if(hourGan==="甲") targetPal=yiPal;
+ else {for(p=1;p<=9;p++) if(earth[p]===hourGan) targetPal=p;}
+ if(targetPal===5) targetPal=2;
+ var starFrom=yiPal===5?2:yiPal;
+ var starShift=mod(RING.indexOf(targetPal)-RING.indexOf(starFrom),8);
+ var q=mod(yiPal-1+dir*n,9)+1; if(q===5)q=2;
+ var doorFrom=yiPal===5?2:yiPal;
+ var doorShift=mod(RING.indexOf(q)-RING.indexOf(doorFrom),8);
+ var cells={};
+ RING.forEach(function(pal){
+   var srcStar=RING[mod(RING.indexOf(pal)-starShift,8)];
+   var srcDoor=RING[mod(RING.indexOf(pal)-doorShift,8)];
+   var godIdx=mod(dir*(RING.indexOf(pal)-RING.indexOf(targetPal)),8);
+   cells[pal]={pal:pal,god:GODS[godIdx],star:STAR[srcStar]+(srcStar===2?"·天禽":""),
+     starName:STAR[srcStar],door:DOOR[srcDoor],
+     tian:earth[srcStar]+(srcStar===2?earth[5]:""),di:earth[pal]};
+ });
+ var kongZhi=[mod(xunZhi+10,12),mod(xunZhi+11,12)];
+ var kongPal=kongZhi.map(function(z){return [1,8,8,3,4,4,9,2,2,7,6,6][z];});
+ var hourZhi=mod(hourIdx,12);
+ // 驛馬：申子辰->寅，寅午戌->申，巳酉丑->亥，亥卯未->巳
+ var maMap={8:2,0:2,4:2,2:8,6:8,10:8,5:11,9:11,1:11,11:5,3:5,7:5};
+ var maZhi=maMap[hourZhi];
+ var maPal=[1,8,8,3,4,4,9,2,2,7,6,6][maZhi];
+ return {dun:dun,ju:ju,earth:earth,cells:cells,xun:gz(xunStart),yi:yi,yiPal:yiPal,
+   zhifuStar:zhifuStar,zhishiDoor:zhishiDoor,zhifuPal:targetPal,zhishiPal:q,
+   kong:kongZhi.map(function(z){return ZHI[z];}),kongPal:kongPal,
+   ma:ZHI[maZhi],maPal:maPal,hourGan:hourGan};
+}
+function compute(y,mo,d,h,mi,tz){
+ var utcMs=Date.UTC(y,mo-1,d,h,mi)-tz*3600000;
+ var lon=sunLon(utcMs), ta=termAt(lon), term=ta.term;
+ var warn=Math.min(ta.sinceDeg,ta.toNextDeg)/0.9856*24<12;
+ // 日柱（23:00 換日）
+ var dy=y,dmo=mo,dd=d;
+ if(h>=23){var nd=new Date(Date.UTC(y,mo-1,d+1));dy=nd.getUTCFullYear();dmo=nd.getUTCMonth()+1;dd=nd.getUTCDate();}
+ var dayIdx=mod(jdn(dy,dmo,dd)+49,60);
+ var dayGan=mod(dayIdx,10), dayZhi=mod(dayIdx,12);
+ var back=mod(dayGan,5), futouZhi=mod(dayZhi-back,12);
+ var yuan=[0,1,2][[0,3,6,9].indexOf(futouZhi)>=0?0:([2,5,8,11].indexOf(futouZhi)>=0?1:2)];
+ var ju=term[3][yuan], dun=term[2];
+ // 年柱（立春為界）
+ var sy=(mo===1||(mo===2&&lon<315&&lon>270))?y-1:y;
+ var yearIdx=mod(sy-4,60);
+ // 月柱（節為界，黃經每 30 度一節，立春 315 起寅月）
+ var monthOff=mod(Math.floor(mod(lon-315,360)/30),12);
+ var monthZhi=mod(2+monthOff,12);
+ var yinGan=[2,4,6,8,0][mod(mod(yearIdx,10),5)];
+ var monthStr=GAN[mod(yinGan+monthOff,10)]+ZHI[monthZhi];
+ // 時柱（五鼠遁）
+ var hourZhi=mod(Math.floor((h+1)/2),12);
+ var ziGan=[0,2,4,6,8][mod(dayGan,5)];
+ var hourGanIdx=mod(ziGan+hourZhi,10);
+ var hourIdx=hourGanIdx; while(mod(hourIdx,12)!==hourZhi) hourIdx+=10;
+ var chart=chartFromJu(dun,ju,hourIdx);
+ return {term:term[0],dun:dun,ju:ju,yuan:["上元","中元","下元"][yuan],warn:warn,
+   pillars:[gz(yearIdx),monthStr,gz(dayIdx),gz(hourIdx)],
+   futou:gz(mod(dayIdx-back,60)),chart:chart,lon:lon};
+}
+
+var $=function(id){return document.getElementById(id);};
+var KEY="qimen-records", current=null, currentInput=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pad(n){return (n<10?"0":"")+n;}
+function setNow(){var t=new Date();
+ $("dtInput").value=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+"T"+pad(t.getHours())+":"+pad(t.getMinutes());}
+function findPal(chart,what){
+ var found=[];
+ RING.forEach(function(p){var c=chart.cells[p];
+  if(c.door===what||c.starName===what||c.god===what||c.tian.indexOf(what)>=0||c.di===what)found.push(p);});
+ if(what==="馬星")found=[chart.maPal];
+ return found;
+}
+function palaceText(r,p){
+ var c=r.chart.cells[p];
+ return PAL[p][0]+"（"+PAL[p][1]+"・"+PAL[p][2]+"）八神"+c.god+"、"+c.star+"、"+c.door+"，天盤"+c.tian+"／地盤"+c.di;
+}
+function copyText(r,inp){
+ var lines=["【奇門遁甲排盤】時家轉盤・拆補法定局（中宮寄坤二、天禽隨天芮）"];
+ if(inp.q)lines.push("問題："+inp.q);
+ lines.push("時間："+inp.dt.replace("T"," ")+"（時區偏移 "+inp.tz+" 小時）");
+ lines.push("四柱："+r.pillars.join(" ")+"　節氣："+r.term+"　"+r.dun+"遁"+r.ju+"局（"+r.yuan+"，符頭"+r.futou+"）");
+ lines.push("旬首："+r.chart.xun+"遁"+r.chart.yi+"　值符："+r.chart.zhifuStar+"（落"+PAL[r.chart.zhifuPal][0]+"）　值使："+r.chart.zhishiDoor+"（落"+PAL[r.chart.zhishiPal][0]+"）");
+ lines.push("空亡："+r.chart.kong.join("")+"（"+r.chart.kongPal.map(function(p){return PAL[p][0];}).join("、")+"）　馬星："+r.chart.ma+"（"+PAL[r.chart.maPal][0]+"）");
+ if(inp.cat&&YONG[inp.cat])lines.push("用神提示："+YONG[inp.cat][2]);
+ lines.push("九宮盤（南上北下）：");
+ [4,9,2,3,5,7,8,1,6].forEach(function(p){
+   if(p===5){lines.push("中五（中・土）地盤"+r.chart.earth[5]+"，天禽寄坤二隨天芮轉");return;}
+   lines.push(palaceText(r,p));});
+ lines.push("請依奇門遁甲象徵系統解讀：先看值符值使與用神所在宮，再看星門神干組合與空亡馬星，給整體連結與反思問題。象徵性詮釋，非事實或預測。");
+ return lines.join("\n");
+}
+function render(r,inp){
+ current=r;currentInput=inp;
+ var ch=r.chart, html="";
+ html+='<p class="big">'+r.dun+'遁<span class="ju">'+r.ju+'局</span>・'+r.yuan+'</p>';
+ html+='<p class="meta">四柱 '+r.pillars.join(" ")+'　節氣 '+r.term+'　符頭 '+r.futou+'</p>';
+ html+='<p class="meta">旬首 '+ch.xun+'遁'+ch.yi+'　值符 '+ch.zhifuStar+' 落'+PAL[ch.zhifuPal][0]+
+       '　值使 '+ch.zhishiDoor+' 落'+PAL[ch.zhishiPal][0]+'</p>';
+ html+='<p class="meta">空亡 '+ch.kong.join("")+'（'+ch.kongPal.map(function(p){return PAL[p][0];}).join("、")+
+       '）　馬星 '+ch.ma+'（'+PAL[ch.maPal][0]+'）</p>';
+ if(r.warn)html+='<div class="warn">提醒：排盤時間接近節氣交界（12 小時內），節氣時刻為天文近似，局數可能與精確曆書不同，請留意。</div>';
+ if(inp.cat&&YONG[inp.cat]){
+   var y=YONG[inp.cat];
+   html+='<p class="meta">用神提示：'+esc(y[2])+'。'+
+     [y[0],y[1]].map(function(w){var ps=findPal(ch,w);
+       return esc(w)+"在"+(ps.length?ps.map(function(p){return PAL[p][0];}).join("、"):"中五");}).join("，")+'。（常見取法，僅供參考）</p>';
+ }
+ html+='<div class="board" role="group" aria-label="九宮盤，南上北下">';
+ [4,9,2,3,5,7,8,1,6].forEach(function(p){
+   if(p===5){html+='<div class="palace" aria-label="中五宮，地盤'+ch.earth[5]+'，天禽寄坤二">'+
+     '<div class="god">天禽寄坤二</div><div class="star">中五</div><div class="door">無門</div>'+
+     '<div class="gans">地盤 '+ch.earth[5]+'</div><div class="pname">中五・中・土</div></div>';return;}
+   var c=ch.cells[p], tags="";
+   if(p===ch.zhifuPal)tags+='<span class="tag">值符</span>';
+   if(p===ch.zhishiPal)tags+='<span class="tag">值使</span>';
+   if(ch.kongPal.indexOf(p)>=0)tags+='<span class="tag soft">空亡</span>';
+   if(p===ch.maPal)tags+='<span class="tag soft">馬星</span>';
+   html+='<button type="button" class="palace" data-pal="'+p+'" aria-label="'+esc(palaceText(r,p))+'，點選看說明">'+
+     '<div class="god">'+c.god+'</div><div class="star">'+c.star+'</div><div class="door">'+c.door+'</div>'+
+     '<div class="gans">天 '+c.tian+'／地 '+c.di+'</div>'+tags+
+     '<div class="pname">'+PAL[p][0]+'・'+PAL[p][1]+'・'+PAL[p][2]+'</div></button>';
+ });
+ html+='</div><div id="palDetail"></div>';
+ html+='<button id="copyBtn" type="button" class="secondary">複製給 AI 解析</button><div id="copyBox"></div>';
+ $("result").innerHTML=html;
+ Array.prototype.forEach.call(document.querySelectorAll(".palace[data-pal]"),function(el){
+   el.addEventListener("click",function(){showPalace(r,+el.dataset.pal);});
+ });
+ $("copyBtn").addEventListener("click",function(){doCopy(copyText(r,inp));});
+ showPalace(r,ch.zhifuPal);
+}
+function showPalace(r,p){
+ Array.prototype.forEach.call(document.querySelectorAll(".palace[data-pal]"),function(el){
+   el.classList.toggle("on",+el.dataset.pal===p);});
+ var c=r.chart.cells[p];
+ $("palDetail").innerHTML='<div class="reading"><h3>'+PAL[p][0]+'（'+PAL[p][1]+'・'+PAL[p][2]+'）'+
+   c.god+'・'+c.star+'・'+c.door+'・天'+c.tian+'／地'+c.di+'</h3>'+
+   '<p>'+esc(GOD_TXT[c.god]||"")+'</p><p>'+esc(STAR_TXT[c.starName]||"")+
+   (c.star.indexOf("天禽")>=0?esc(STAR_TXT["天禽"]):"")+'</p><p>'+esc(DOOR_TXT[c.door]||"")+'</p>'+
+   '<p class="note">以上為本站自撰的象徵說明，星、門、神、干要合看，不宜單取一項斷事。</p></div>';
+}
+function doCopy(text){
+ var box=$("copyBox");
+ function manual(){box.innerHTML='<p class="note">無法自動複製，請手動複製下方文字：</p><textarea readonly aria-label="複製給 AI 解析的文字"></textarea>';
+   var ta=box.querySelector("textarea");ta.value=text;ta.focus();ta.select();}
+ try{
+   if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(text).then(function(){
+       box.innerHTML='<p class="note">已複製，可貼給 AI 解析。</p>';},manual);
+   }else manual();
+ }catch(e){manual();}
+}
+function loadRecs(){
+ try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return x&&typeof x==="object";}):[];}
+ catch(e){return[];}
+}
+function saveRec(inp,r){
+ var recs=loadRecs();
+ recs.unshift({dt:inp.dt,tz:inp.tz,q:inp.q,cat:inp.cat,
+   summary:r.dun+"遁"+r.ju+"局・"+r.pillars.join(" "),at:Date.now()});
+ recs=recs.slice(0,100);
+ try{localStorage.setItem(KEY,JSON.stringify(recs));$("saveMsg").textContent="";}
+ catch(e){$("saveMsg").textContent="紀錄儲存失敗（本機空間可能不足或舊紀錄損壞已另存），本次排盤未存入紀錄。";}
+ renderRecs();
+}
+function renderRecs(){
+ var recs=loadRecs(), box=$("records");
+ if(!recs.length){box.innerHTML='<p class="note">尚無紀錄。</p>';return;}
+ box.innerHTML="";
+ recs.forEach(function(rec,i){
+   var div=document.createElement("div");div.className="rec";
+   var span=document.createElement("span");span.className="meta";
+   span.textContent=String(rec.dt||"").replace("T"," ")+"　"+(rec.summary||"")+(rec.q?"　「"+rec.q+"」":"");
+   var btns=document.createElement("span");
+   var load=document.createElement("button");load.type="button";load.className="small secondary";load.textContent="載入";
+   load.addEventListener("click",function(){
+     $("dtInput").value=rec.dt;$("tzInput").value=rec.tz;$("qInput").value=rec.q||"";$("catInput").value=rec.cat||"";
+     cast(false);window.scrollTo(0,0);});
+   var del=document.createElement("button");del.type="button";del.className="small secondary";del.textContent="刪除";
+   del.addEventListener("click",function(){
+     var r2=loadRecs();r2.splice(i,1);
+     try{localStorage.setItem(KEY,JSON.stringify(r2));}catch(e){}
+     renderRecs();});
+   btns.appendChild(load);btns.appendChild(document.createTextNode(" "));btns.appendChild(del);
+   div.appendChild(span);div.appendChild(btns);box.appendChild(div);
+ });
+}
+function cast(save){
+ $("err").textContent="";
+ var v=$("dtInput").value, m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v||"");
+ if(!m){$("err").textContent="請先選日期時間。";return;}
+ var tz=parseFloat($("tzInput").value); if(isNaN(tz))tz=8;
+ var inp={dt:v,tz:tz,q:$("qInput").value.trim(),cat:$("catInput").value};
+ var r=compute(+m[1],+m[2],+m[3],+m[4],+m[5],tz);
+ render(r,inp);
+ if(save!==false)saveRec(inp,r);
+}
+$("castBtn").addEventListener("click",function(){cast(true);});
+$("nowBtn").addEventListener("click",function(){setNow();cast(true);});
+setNow();renderRecs();cast(false);
+window.Qimen={compute:compute,chartFromJu:chartFromJu,sunLon:sunLon,TERMS:TERMS};
+</script>
+</body>
+</html>
