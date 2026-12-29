@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生命靈數</title>
+<meta name="description" content="用西曆出生日期計算生命靈數、生日數與流年數，附計算過程。象徵性詮釋，娛樂參考。">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{--paper:#E9ECE3;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;max-width:680px;padding:36px 28px 72px}
+a.back{color:var(--indigo);text-decoration:none;font-size:14px}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin:10px 0 24px}
+.eyebrow{letter-spacing:.25em;font-size:12px;color:var(--cinnabar);text-transform:uppercase}
+h1{margin:6px 0;font-size:30px}
+h2{font-size:20px;margin:4px 0 8px}
+.sub{color:var(--ink-soft);margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label{display:block;font-size:14px;color:var(--ink-soft);margin:10px 0 4px}
+input,select{width:100%;min-width:0;min-height:44px;padding:8px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+button{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:8px;min-height:44px;padding:8px 18px;font:inherit;font-size:16px;cursor:pointer;margin:14px 8px 0 0}
+button.secondary{background:transparent;color:var(--indigo)}
+button.small{padding:4px 12px;font-size:14px;margin:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cinnabar);outline-offset:2px}
+.note{font-size:14px;color:var(--ink-soft)}
+.err{color:var(--cinnabar);font-size:15px;margin:10px 0 0}
+.err:empty{display:none}
+.big{font-size:34px;font-weight:700;margin:14px 0 0;color:var(--cinnabar);letter-spacing:.1em}
+.kw{color:var(--ink-soft);margin:0 0 8px}
+ol.steps{padding-left:1.4em;margin:8px 0}
+textarea{width:100%;height:160px;border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:14px;background:#fff;color:var(--ink)}
+dl.guide{margin:0}
+dl.guide dt{font-weight:600;border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}
+dl.guide dd{margin:0}
+.rec{border-bottom:1px solid var(--rule);padding:10px 0}
+.rec p{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}
+.rec button{margin-right:8px}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
+
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.nums div{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:10px 6px;text-align:center}
+.nums b{display:block;font-size:32px;color:var(--cinnabar);line-height:1.3}
+.nums span{font-size:13px;color:var(--ink-soft)}
+h3{font-size:17px;margin:18px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 回命理工具主站</a>
+<header>
+<div class="eyebrow">Numerology</div>
+<h1>生命靈數</h1>
+<p class="sub">用西曆出生日期算生命靈數、生日數與流年數，附計算過程。象徵性詮釋，娛樂參考。</p>
+</header>
+
+<div class="card">
+<label for="date">西曆出生日期</label>
+<input type="date" id="date" min="1900-01-01">
+<label for="method">生命靈數算法</label>
+<select id="method"><option value="all">所有數字一起相加</option><option value="parts">年、月、日分別化簡再相加</option></select>
+<label for="label">稱呼（選填，方便認紀錄）</label>
+<input type="text" id="label" maxlength="30" autocomplete="off">
+<button id="calcBtn" type="button">計算</button>
+<p class="err" id="err" role="alert"></p>
+<div id="result" tabindex="-1"></div>
+</div>
+
+<div class="card">
+<h2>數字圖鑑</h2>
+<dl class="guide" id="guide"></dl>
+</div>
+
+<div class="card">
+<h2>紀錄</h2>
+<p class="note">紀錄含出生日期，只存在這台裝置的瀏覽器。共用電腦上用完可以刪除。</p>
+<p class="err" id="recErr" role="alert"></p>
+<div id="records"></div>
+</div>
+
+<footer>
+<p>算法各家不同：兩種相加方式可能得到不同結果，所以上方可以切換。相加過程中遇到 11、22、33（常稱卓越數）就停下不再化簡。生日數是「日」化簡後的數字；流年數是出生月、日與今年的數字相加，化簡到 1 至 9，以西曆 1 月 1 日換年。解讀文字為本站自撰。</p>
+<p>本站內容為象徵性詮釋與文化參考，非事實或預測；重大醫療、投資與法律事項請另尋專業意見。紀錄只存在你瀏覽器的本機儲存，不會上傳。</p>
+</footer>
+</div>
+
+<script src="../data/record-guard.js" data-key="numerology-records" data-type="array"></script>
+<script>
+"use strict";
+// 數字 → [關鍵詞, 解讀, 流年主題]
+var NUMS={
+1:["開創、主動","傾向自己起頭、自己決定。適合練習表明想法，也記得聽聽別人怎麼看。","開始新的事，訂下方向。"],
+2:["合作、感受","重視關係與氣氛，擅長協調。適合練習把自己的需要也說出口。","培養合作，耐心等事情成熟。"],
+3:["表達、創意","喜歡用說話、寫作或創作交流。適合把點子挑一兩個做完。","多表達、多交流，讓作品被看見。"],
+4:["踏實、秩序","重視步驟與穩定，做事紮實。適合在計畫裡留一點彈性。","打基礎、整理制度，一步一步做。"],
+5:["變化、自由","喜歡新鮮與移動，適應快。適合先想好哪些承諾要守住。","變動較多，保留調整空間。"],
+6:["照顧、責任","在意身邊的人，願意承擔。適合分清楚哪些是自己的責任。","關注家庭與關係，處理該負責的事。"],
+7:["探究、沉澱","喜歡弄懂原理，需要獨處的時間。適合把想到的分享出去。","放慢腳步，學習與回顧。"],
+8:["成果、資源","重視實際成效與掌控。適合同時照顧休息與關係。","聚焦成果與財務，務實經營。"],
+9:["包容、收尾","看事情的範圍大，願意幫忙。適合學著放下已經結束的事。","整理與收尾，為下一輪騰出空間。"],
+11:["直覺、啟發","卓越數之一，可對照 2 一起看：感受敏銳，容易想得很多。適合把靈感落實成具體的小步驟。"],
+22:["建構、落實","卓越數之一，可對照 4 一起看：想做大一點的事。適合分階段推進。"],
+33:["關懷、引導","卓越數之一，可對照 6 一起看：樂於支持他人。適合先照顧好自己。"]
+};
+var KEY="numerology-records",MAX=100;
+var $=function(id){return document.getElementById(id);};
+function digits(n){return String(n).split("").reduce(function(s,c){return s+(+c);},0);}
+/* 加到個位數；keep＝遇到 11、22、33 就停 */
+function chain(n,keep){
+  var a=[n];
+  while(n>9&&!(keep&&(n===11||n===22||n===33))){n=digits(n);a.push(n);}
+  return a;
+}
+function last(a){return a[a.length-1];}
+function today(){
+  var d=new Date(),p=function(n){return String(n).padStart(2,"0");};
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+/* 出生日期（YYYY-MM-DD）與算法 → 結果，或 {err} */
+function calc(date,method){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if(!m)return{err:"請選擇出生日期。"};
+  var y=+m[1],mo=+m[2],d=+m[3],t=new Date(Date.UTC(y,mo-1,d));
+  if(y<1900||t.getUTCMonth()!==mo-1||t.getUTCDate()!==d)return{err:"請填 1900 年以後、實際存在的日期。"};
+  if(date>today())return{err:"出生日期不能晚於今天。"};
+  var steps=[],total;
+  if(method==="parts"){
+    var parts=[["年",y],["月",mo],["日",d]].map(function(x){
+      var c=chain(x[1]>9&&x[0]==="年"?digits(x[1]):x[1],true);
+      if(x[0]==="年")c.unshift(x[1]);
+      steps.push(x[0]+"："+(x[0]==="年"?String(y).split("").join("＋")+"＝":"")+c.slice(x[0]==="年"?1:0).join(" → "));
+      return last(c);
+    });
+    total=parts[0]+parts[1]+parts[2];
+    steps.push("相加："+parts.join("＋")+"＝"+chain(total,true).join(" → "));
+  }else{
+    var s=(m[1]+m[2]+m[3]).split("");
+    total=s.reduce(function(a,c){return a+(+c);},0);
+    steps.push("所有數字相加："+s.join("＋")+"＝"+chain(total,true).join(" → "));
+  }
+  var life=last(chain(total,true)),birth=last(chain(d,true)),year=+today().slice(0,4);
+  var py=digits(mo)+digits(d)+digits(year),personal=last(chain(py,false));
+  steps.push("生日數："+chain(d,true).join(" → "));
+  steps.push(year+" 流年數："+String(""+mo+d+year).split("").join("＋")+"＝"+chain(py,false).join(" → "));
+  return{date:date,method:method==="parts"?"parts":"all",life:life,birth:birth,personal:personal,year:year,steps:steps};
+}
+var current=null;
+function add(box,tag,text,cls){
+  var e=document.createElement(tag);
+  if(text)e.textContent=text;
+  if(cls)e.className=cls;
+  box.appendChild(e);return e;
+}
+function show(r,label){
+  current={r:r,label:label};
+  var box=$("result");box.innerHTML="";
+  if(label)add(box,"p",label,"kw").style.overflowWrap="anywhere";
+  var grid=add(box,"div","","nums");
+  [["生命靈數",r.life],["生日數",r.birth],[r.year+" 流年數",r.personal]].forEach(function(x){
+    var c=add(grid,"div");add(c,"b",String(x[1]));add(c,"span",x[0]);
+  });
+  add(box,"h3","生命靈數 "+r.life+"："+NUMS[r.life][0]);add(box,"p",NUMS[r.life][1]);
+  add(box,"h3","生日數 "+r.birth+"："+NUMS[r.birth][0]);add(box,"p",NUMS[r.birth][1]);
+  add(box,"h3",r.year+" 流年數 "+r.personal);add(box,"p",NUMS[r.personal][2]);
+  add(box,"h3","計算過程");
+  var ol=add(box,"ol","","steps");r.steps.forEach(function(s){add(ol,"li",s);});
+  add(box,"button","複製給 AI 解析","secondary").addEventListener("click",copyResult);
+  add(box,"div").id="copyBox";
+}
+/* 複製內容只放算出的數字，不放出生日期與稱呼 */
+function copyText(){
+  var r=current.r;
+  return ["生命靈數解析請求（象徵性詮釋，非事實或預測）",
+    "生命靈數："+r.life+"（"+NUMS[r.life][0]+"）","生日數："+r.birth+"（"+NUMS[r.birth][0]+"）",r.year+" 流年數："+r.personal,
+    "算法："+(r.method==="parts"?"年、月、日分別化簡再相加":"所有數字一起相加"),
+    "請依這些數字的象徵意義給我現實層面的建議；不要宿命化，也不要用恐嚇的說法。"].join("\n");
+}
+function copyResult(){
+  var text=copyText(),box=$("copyBox");
+  function ok(){box.innerHTML="";add(box,"p","已複製（不含出生日期與稱呼）。","note");}
+  function manual(){
+    box.innerHTML="";add(box,"p","自動複製不可用，請手動複製下方文字。","note");
+    var ta=add(box,"textarea");ta.readOnly=true;ta.setAttribute("aria-label","解析文字");ta.value=text;ta.focus();ta.select();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,manual);
+  else manual();
+}
+
+/* 紀錄：只存輸入，顯示時重新計算 */
+function read(x){return x&&typeof x.date==="string"?calc(x.date,x.method):{err:"x"};}
+function loadRecords(){
+  try{
+    var a=JSON.parse(localStorage.getItem(KEY)||"[]");
+    if(!Array.isArray(a))return[];
+    var ok=a.filter(function(x){return !read(x).err;});
+    if(ok.length<a.length&&window.RecordGuard)RecordGuard.backup();
+    return ok;
+  }catch(e){return[];}
+}
+function store(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){return false;}}
+function renderRecords(){
+  var a=loadRecords(),box=$("records");
+  box.innerHTML="";
+  if(!a.length){add(box,"p","尚無紀錄。","note");return;}
+  a.forEach(function(x,i){
+    var r=read(x),name=typeof x.label==="string"?x.label:"",row=add(box,"div","","rec"),title=(name?name+"｜":"")+x.date+"｜生命靈數 "+r.life;
+    add(row,"p",title);
+    var view=add(row,"button","查看","small secondary"),del=add(row,"button","刪除","small secondary");
+    view.setAttribute("aria-label","查看 "+title);del.setAttribute("aria-label","刪除 "+title);
+    view.addEventListener("click",function(){$("err").textContent="";show(r,name);reveal();});
+    del.addEventListener("click",function(){
+      var b=loadRecords();b.splice(i,1);
+      $("recErr").textContent=store(b)?"":"這次沒有刪除成功，這個瀏覽器目前無法更新紀錄。";
+      renderRecords();
+    });
+  });
+}
+/* 有提示時捲到提示，免得結果太長把它擠出畫面 */
+function reveal(){
+  $("result").focus({preventScroll:true});
+  if($("err").textContent)$("err").scrollIntoView({block:"start"});
+  else $("result").scrollIntoView({block:"nearest"});
+}
+function run(){
+  var r=calc($("date").value,$("method").value),label=$("label").value.trim();
+  $("err").textContent="";
+  if(r.err){$("err").textContent=r.err;$("result").innerHTML="";current=null;return;}
+  show(r,label);
+  var item={date:r.date,method:r.method,label:label};
+  var a=loadRecords().filter(function(x){return !(x.date===item.date&&x.method===item.method&&x.label===item.label);});
+  a.unshift(item);
+  if(!store(a.slice(0,MAX)))$("err").textContent="這次沒有存成功，這個瀏覽器目前無法儲存紀錄。需要留底的話，請用下方的「複製給 AI 解析」。";
+  renderRecords();reveal();
+}
+$("calcBtn").addEventListener("click",run);
+Object.keys(NUMS).forEach(function(n){add($("guide"),"dt",n+"："+NUMS[n][0]);add($("guide"),"dd",NUMS[n][1]);});
+$("date").setAttribute("max",today());
+renderRecords();
+</script>
+</body>
+</html>
