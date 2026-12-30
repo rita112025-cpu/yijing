@@ -16,7 +16,7 @@
 
 ## 紀錄
 
-存在瀏覽器本機的 `jiaobei-records`（最多 100 筆），設定存在 `jiaobei-settings`，不會上傳。可以選擇不存問題文字。需要主站的 `data/record-guard.js`。
+存在瀏覽器本機的 `jiaobei-records`（最多 100 筆），設定存在 `jiaobei-settings`，不會上傳。可以選擇不存問題文字；這時紀錄改存問法記號（是否帶「不」、二選一、開放式，以及是否屬醫療、投資、法律），讓重看時的解讀與當下一致。需要主站的 `data/record-guard.js`。
 
 ## 測試
 
