@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>擲杯問事</title>
+<meta name="description" content="擲杯問事（擲筊、跋杯）：寫下一句是非題，擲出聖筊、笑筊或陰筊，附問法檢查、依所問的事解讀與機率說明。象徵性詮釋，文化參考。">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{--paper:#E9ECE3;--ink:#1B2320;--ink-soft:#55615B;--indigo:#3B4E66;--cinnabar:#A93428;--rule:#C3CABB;--card:#F4F6EF;--serif:"Songti TC","Noto Serif TC","PMingLiU",serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);color-scheme:light;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;max-width:680px;padding:32px 24px 72px}
+@media(max-width:480px){.wrap{padding:24px 16px 64px}}
+a{color:var(--indigo)}a.back{text-decoration:none;font-size:15px}
+header{border-bottom:1px solid var(--rule);padding-bottom:14px;margin:8px 0 18px}
+h1{font-family:var(--serif);font-size:38px;line-height:1.25;letter-spacing:.12em;margin:4px 0}
+h2{font-family:var(--serif);font-size:22px;letter-spacing:.06em;margin:0 0 8px}
+h3{font-size:17px;margin:20px 0 4px}
+p{margin:0 0 8px;overflow-wrap:anywhere}
+.sub,.note{color:var(--ink-soft)}.sub{margin:0}.note{font-size:14px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label,legend{display:block;font-size:15px;color:var(--ink-soft);margin:10px 0 4px;padding:0}
+input[type=text],select,textarea{width:100%;min-height:44px;padding:9px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+input:disabled,select:disabled{background:#ECEFE6;color:var(--ink);opacity:1}
+fieldset{border:0;margin:14px 0 0;padding:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label,.keep{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;color:var(--ink)}
+.seg label{border:1px solid var(--rule);border-radius:8px;background:#fff;padding:6px 12px;cursor:pointer}
+.keep{font-size:15px}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--indigo)}
+button{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:8px;min-height:44px;padding:8px 18px;font:inherit;font-size:16px;cursor:pointer;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:var(--indigo)}
+button.chip{display:block;width:100%;text-align:left;background:#fff;color:var(--indigo);border-color:var(--rule);margin:6px 0 0;padding:8px 12px}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--indigo);color:#fff}
+:focus-visible{outline:3px solid var(--cinnabar);outline-offset:2px}
+[hidden]{display:none!important}
+.hint{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:10px 0 0;background:#FBFCF7}
+.hint p{margin:0}
+.err{color:var(--cinnabar);font-size:15px;margin:0}.err:empty{display:none}
+.warn{border:1px solid var(--cinnabar);border-radius:8px;padding:10px 12px;margin:12px 0;background:#FFF8F0}
+/* 擲筊的石地 */
+.stage{position:relative;margin:16px 0;border-radius:12px;overflow:hidden;background:#34423D}
+.stage svg{display:block;width:100%;height:auto}
+.stage text{font:600 23px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;fill:#F4F6EF;text-anchor:middle}
+.bar{background:#26312D;color:#F4F6EF;padding:14px 18px 18px;text-align:center}
+.bar p{margin:0 0 4px}
+#say{font-family:var(--serif);font-size:28px;line-height:1.35;letter-spacing:.08em}
+#say2{color:#D3DAD0}
+#throwBtn{background:var(--cinnabar);border-color:#E9A79C;font-size:19px;min-height:54px;min-width:190px;margin:10px 0 0;letter-spacing:.08em}
+#throwBtn:focus-visible{outline-color:#fff}
+#nextBtn{border-color:#D3DAD0;color:#fff;margin:10px 0 0 8px}
+.dots{display:flex;justify-content:center;gap:8px;list-style:none;margin:8px 0 0;padding:0}
+.dots li{border:1px solid #7E8C85;border-radius:20px;padding:2px 12px;font-size:15px;color:#D3DAD0}
+.dots li.s{background:#F4F6EF;color:var(--ink);border-color:#F4F6EF}
+.dots li.x,.dots li.y{border-color:#fff;color:#fff}
+#rName{font-family:var(--serif);font-size:32px;line-height:1.3;letter-spacing:.08em;color:var(--cinnabar);margin:0}
+.lead{font-size:18px}
+ol,ul.plain{padding-left:1.4em;margin:4px 0 8px}li{margin:2px 0;overflow-wrap:anywhere}
+.feel{display:flex;flex-wrap:wrap}
+textarea{height:170px;font-size:15px}
+dl{margin:0}dt{font-weight:600;border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}dt:first-child{border:0;margin:0;padding:0}dd{margin:0}
+.odds{display:grid;grid-template-columns:5.5em 1fr 4.2em;gap:6px 10px;align-items:center;margin:10px 0}
+.odds i{display:block;height:14px;border-radius:7px;background:var(--indigo);min-width:2px}
+.odds .t{background:#DDE2D6;border-radius:7px}
+.odds b{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--indigo)}
+.rec{border-top:1px solid var(--rule);padding:12px 0}.rec:first-child{border:0}
+.rec p{margin:0 0 4px}
+.rec button{min-height:40px;padding:4px 14px;font-size:15px;margin-top:6px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:var(--serif);font-size:20px;letter-spacing:.04em}
+summary::before{content:"＋";font-family:inherit;margin-right:8px;color:var(--cinnabar)}
+details[open] summary::before{content:"－"}
+details.card{padding:8px 18px}details.card>div{padding-bottom:12px}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:28px;padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" id="back" href="../">← 回命理工具主站</a>
+<header>
+<h1>擲杯問事</h1>
+<p class="sub">寫下一句能回答「是」或「不是」的話，在心裡默念一遍，再擲筊。</p>
+</header>
+
+<main>
+<form class="card" id="form">
+<label for="q">想問的事</label>
+<input type="text" id="q" maxlength="120" autocomplete="off" placeholder="例：我這個月主動找主管談，可以嗎？">
+<div id="qHint" aria-live="polite"></div>
+<fieldset id="modeBox"><legend>怎麼算數</legend>
+<div class="seg">
+<label><input type="radio" name="mode" id="m1" checked>一次為定</label>
+<label><input type="radio" name="mode" id="m3">連三聖筊</label>
+</div></fieldset>
+<p class="note" id="modeNote" style="margin:6px 0 0"></p>
+</form>
+
+<div class="stage">
+<svg id="floor" viewBox="0 0 480 300" role="img" aria-label="兩片筊杯">
+<defs>
+<pattern id="tile" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="translate(0 30)"><rect width="120" height="120" fill="#3F4F49"/><rect x="60" width="60" height="60" fill="#43544D"/><rect y="60" width="60" height="60" fill="#3B4A44"/><path d="M0 0H120M0 60H120M0 0V60M60 60V120" stroke="#2C3834" stroke-width="3"/><path d="M0 2.5H120M0 62.5H120" stroke="#53655D" stroke-width="1"/></pattern>
+<radialGradient id="lamp" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".2"/><stop offset=".5" stop-color="#FFF3D6" stop-opacity="0"/><stop offset=".5" stop-color="#0E1513" stop-opacity="0"/><stop offset="1" stop-color="#0E1513" stop-opacity=".5"/></radialGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0CB92"/><stop offset="1" stop-color="#D29B5B"/></linearGradient>
+<linearGradient id="lacq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2604C"/><stop offset=".45" stop-color="#BC3526"/><stop offset="1" stop-color="#751A12"/></linearGradient>
+<clipPath id="moon"><path d="M-84 25C-77 -21 -42 -47 0 -47C42 -47 77 -21 84 25C60 9 32 3 0 3C-32 3 -60 9 -84 25Z"/></clipPath>
+</defs>
+<rect width="480" height="300" fill="url(#tile)"/><rect width="480" height="300" fill="url(#lamp)"/>
+<ellipse id="sh0" rx="82" ry="30" fill="#0E1513" opacity=".45"/><ellipse id="sh1" rx="82" ry="30" fill="#0E1513" opacity=".45"/>
+<g id="cup0"><g id="flat0"><path d="M-84 31C-77 -15 -42 -41 0 -41C42 -41 77 -15 84 31C60 15 32 9 0 9C-32 9 -60 15 -84 31Z" fill="#6E1710"/><path d="M-84 25C-77 -21 -42 -47 0 -47C42 -47 77 -21 84 25C60 9 32 3 0 3C-32 3 -60 9 -84 25Z" fill="url(#wood)" stroke="#A62D20" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#moon)" fill="none" stroke="#B57F45" stroke-width="1.5" opacity=".75"><path d="M-90 8C-50 -28 50 -28 90 8M-90 18C-50 -18 50 -18 90 18M-70 -22C-30 -42 30 -42 70 -22M-90 28C-50 -8 50 -8 90 28"/></g></g>
+<g id="dome0"><path d="M-84 31C-77 -15 -42 -41 0 -41C42 -41 77 -15 84 31C60 15 32 9 0 9C-32 9 -60 15 -84 31Z" fill="#4F0F0A"/><path d="M-84 25C-77 -21 -42 -47 0 -47C42 -47 77 -21 84 25C60 9 32 3 0 3C-32 3 -60 9 -84 25Z" fill="url(#lacq)"/><path d="M-80 21C-52 -12 -30 -24 0 -24C30 -24 52 -12 80 21" fill="none" stroke="#8E2217" stroke-width="3" opacity=".7"/><path d="M-60 -9C-42 -30 -20 -37 8 -37" fill="none" stroke="#FFD9CC" stroke-width="7" stroke-linecap="round" opacity=".75"/><circle cx="25" cy="-34" r="3.5" fill="#FFD9CC" opacity=".7"/></g></g>
+<g id="cup1"><g id="flat1"><path d="M-84 31C-77 -15 -42 -41 0 -41C42 -41 77 -15 84 31C60 15 32 9 0 9C-32 9 -60 15 -84 31Z" fill="#6E1710"/><path d="M-84 25C-77 -21 -42 -47 0 -47C42 -47 77 -21 84 25C60 9 32 3 0 3C-32 3 -60 9 -84 25Z" fill="url(#wood)" stroke="#A62D20" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#moon)" fill="none" stroke="#B57F45" stroke-width="1.5" opacity=".75"><path d="M-90 8C-50 -28 50 -28 90 8M-90 18C-50 -18 50 -18 90 18M-70 -22C-30 -42 30 -42 70 -22M-90 28C-50 -8 50 -8 90 28"/></g></g>
+<g id="dome1"><path d="M-84 31C-77 -15 -42 -41 0 -41C42 -41 77 -15 84 31C60 15 32 9 0 9C-32 9 -60 15 -84 31Z" fill="#4F0F0A"/><path d="M-84 25C-77 -21 -42 -47 0 -47C42 -47 77 -21 84 25C60 9 32 3 0 3C-32 3 -60 9 -84 25Z" fill="url(#lacq)"/><path d="M-80 21C-52 -12 -30 -24 0 -24C30 -24 52 -12 80 21" fill="none" stroke="#8E2217" stroke-width="3" opacity=".7"/><path d="M-60 -9C-42 -30 -20 -37 8 -37" fill="none" stroke="#FFD9CC" stroke-width="7" stroke-linecap="round" opacity=".75"/><circle cx="25" cy="-34" r="3.5" fill="#FFD9CC" opacity=".7"/></g></g>
+<text id="lab0" fill="#F4F6EF" text-anchor="middle" x="122" y="282"></text><text id="lab1" fill="#F4F6EF" text-anchor="middle" x="358" y="282"></text>
+</svg>
+<div class="bar">
+<div role="status"><p id="say">平面朝上，捧在手心</p><p id="say2">默念完要問的那句話，再擲</p></div>
+<ul class="dots" id="dots" hidden></ul>
+<button type="button" id="throwBtn">擲筊</button><button type="button" id="nextBtn" class="ghost" hidden>問下一件事</button>
+</div>
+</div>
+<div id="stop" class="warn" role="alert" hidden></div>
+
+<section class="card" id="result" tabindex="-1" aria-label="這次的解析" hidden>
+<p id="rName"></p>
+<p class="lead" id="rMean"></p>
+<p id="rMode"></p>
+<div class="warn" id="rWarn" hidden></div>
+<h3>放回你問的這句話</h3><p id="rLit"></p>
+<h3 id="rDir"></h3><p id="rCat"></p>
+<div class="two">
+<div><label for="cat">類別</label><select id="cat"></select></div>
+<div><label for="intent">這一問是</label><select id="intent"></select></div>
+</div>
+<p class="note" style="margin:6px 0 0">這兩項是依你寫的字自動判斷的，不對就改，解讀會跟著變。</p>
+<div id="rFix"></div>
+<h3>接下來可以做的事</h3><ol id="rSteps"></ol>
+<h3>看到結果的那一刻，你的感覺是</h3>
+<div class="feel" id="feel"></div><p id="feelText" aria-live="polite" style="margin-top:8px"></p>
+<button type="button" class="ghost" id="copyBtn">複製給 AI 解析</button>
+<div id="copyBox" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>紀錄</h2>
+<label class="keep"><input type="checkbox" id="keep" checked>連同問題文字一起存</label>
+<p class="err" id="recErr" role="alert"></p>
+<div id="records"></div>
+</section>
+
+<section class="card">
+<h2>三種筊象</h2>
+<dl>
+<dt>聖筊：一平一凸</dt><dd>應允，意思是對、好、可以。</dd>
+<dt>笑筊：兩片都是平面</dt><dd>還沒有答案。話沒說清楚，或機緣還不夠，整理好再問。</dd>
+<dt>陰筊：兩片都是凸面</dt><dd>不贊成，意思是不對、不好、不可以。名字聽起來重，本頁不把它當成責罰。</dd>
+</dl>
+</section>
+
+<details class="card"><summary>到廟裡怎麼擲</summary><div>
+<ol><li>雙手捧筊，先說姓名、年齡、住址和要問的事，一次只問一件。</li><li>說完稍等一下，再把筊平面朝上捧到眉心，然後擲出。</li><li>看兩片落地的正反。聖筊是應允，陰筊是不贊成，笑筊就把話整理清楚再請示。</li></ol>
+<p class="note">依行天宮的說明整理。龍山寺還要報生日，其他宮廟請以現場公告為準。</p>
+</div></details>
+
+<details class="card"><summary>各地說法不同，本頁怎麼選</summary><div><dl id="choices"></dl></div></details>
+
+<details class="card"><summary>擲出聖筊的機率</summary><div>
+<p>本頁每片杯用亂數決定正反，兩面各一半、兩片互不影響。實際的杯兩面形狀不同，可以拉拉看會差多少。</p>
+<label for="p">一片杯平面朝上的機率：<b id="pOut"></b></label>
+<input type="range" id="p" min="30" max="70" step="1" value="50">
+<div class="odds" id="odds"></div>
+<p class="note">算法：平面機率是 p 時，聖筊＝2×p×(1－p)，笑筊＝p×p，陰筊＝(1－p)×(1－p)，連三聖筊＝聖筊機率的三次方。</p>
+<h3>學生實際擲過的數字</h3>
+<ul class="plain">
+<li>嘉義市科展用三種大小的筊杯擲 300 次：聖筊 51.3%、笑筊 26.3%、陰筊 22.3%，單片平面朝上 52%。</li>
+<li>彰化縣科展用六種高度和擲法，聖筊落在 39.9% 到 50.4%，離地越低越容易出現。35 公分那組的原表三項相加是 950 次，不是 1000 次，數字要保留一點。</li>
+<li>全國科展〈搏筊〉的結論是聖筊最多，笑筊又比陰筊多一些；兩片會互相碰撞，很難有固定的機率。</li>
+</ul>
+<div id="mine"></div>
+</div></details>
+
+<details class="card"><summary>資料來源</summary><div><ul class="plain" id="sources"></ul>
+<p class="note">查閱日期 2026-12-30。筊象的基本意思依上列說明整理，其餘白話解讀由本站自撰，不代表任何宮廟的說法。</p></div></details>
+</main>
+
+<footer>
+<p>這是象徵性的解讀與文化參考，不是事實或預測，也無法用科學方法驗證。重大醫療、投資與法律決定，請另外請教專業人員。</p>
+<p>紀錄只存在這個瀏覽器，不會上傳。</p>
+</footer>
+</div>
+<script src="../data/record-guard.js" data-key="jiaobei-records" data-type="array"></script>
+<script src="text.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
