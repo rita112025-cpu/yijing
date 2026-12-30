@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生肖解析</title>
+<meta name="description" content="依出生日期查生肖，看性格特質、流年犯太歲與合沖關係，也可比對兩個生肖。象徵性詮釋，娛樂參考。">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{--paper:#E9ECE3;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;max-width:680px;padding:36px 28px 72px}
+a.back{color:var(--indigo);text-decoration:none;font-size:14px}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin:10px 0 24px}
+.eyebrow{letter-spacing:.25em;font-size:12px;color:var(--cinnabar);text-transform:uppercase}
+h1{margin:6px 0;font-size:30px}
+h2{font-size:20px;margin:4px 0 8px}
+.sub{color:var(--ink-soft);margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label{display:block;font-size:14px;color:var(--ink-soft);margin:10px 0 4px}
+input,select{width:100%;min-width:0;min-height:44px;padding:8px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+button{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:8px;min-height:44px;padding:8px 18px;font:inherit;font-size:16px;cursor:pointer;margin:14px 8px 0 0}
+button.secondary{background:transparent;color:var(--indigo)}
+button.small{padding:4px 12px;font-size:14px;margin:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cinnabar);outline-offset:2px}
+.note{font-size:14px;color:var(--ink-soft)}
+.err{color:var(--cinnabar);font-size:15px;margin:10px 0 0}
+.err:empty{display:none}
+.big{font-size:34px;font-weight:700;margin:14px 0 0;color:var(--cinnabar);letter-spacing:.1em}
+.kw{color:var(--ink-soft);margin:0 0 8px}
+ol.steps{padding-left:1.4em;margin:8px 0}
+textarea{width:100%;height:160px;border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:14px;background:#fff;color:var(--ink)}
+dl.guide{margin:0}
+dl.guide dt{font-weight:600;border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}
+dl.guide dd{margin:0}
+.rec{border-bottom:1px solid var(--rule);padding:10px 0}
+.rec p{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}
+.rec button{margin-right:8px}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
+
+h3{font-size:17px;margin:18px 0 4px}
+
+.rel{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:10px 12px;margin:8px 0}
+.rel b{color:var(--cinnabar)}
+.animals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.animals div{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:8px 10px;font-size:14px}
+.animals b{display:block;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 回命理工具主站</a>
+<header>
+<div class="eyebrow">Chinese Zodiac</div>
+<h1>生肖解析</h1>
+<p class="sub">查生肖、看指定年份的太歲與合沖關係，也可以和另一個生肖比對。象徵性詮釋，娛樂參考。</p>
+</header>
+
+<div class="card">
+<label for="date">西曆出生日期</label>
+<input type="date" id="date" min="1901-01-01">
+<label for="rule">生肖年從哪一天換</label>
+<select id="rule"><option value="lunar">農曆正月初一</option><option value="lichun">立春（命理常用）</option></select>
+<label for="time">出生時間（選填，只有生日剛好在立春當天才會影響）</label>
+<input type="time" id="time">
+<label for="year">看哪一年的流年</label>
+<select id="year"></select>
+<label for="other">和哪個生肖比對（選填）</label>
+<select id="other"><option value="">不比對</option></select>
+<label for="label">稱呼（選填，方便認紀錄）</label>
+<input type="text" id="label" maxlength="30" autocomplete="off">
+<button id="calcBtn" type="button">解析</button>
+<p class="err" id="err" role="alert"></p>
+<div id="result" tabindex="-1"></div>
+</div>
+
+<div class="card">
+<h2>十二生肖</h2>
+<div class="animals" id="guide"></div>
+</div>
+
+<div class="card">
+<h2>紀錄</h2>
+<p class="note">紀錄含出生日期，只存在這台裝置的瀏覽器。共用電腦上用完可以刪除。</p>
+<p class="err" id="recErr" role="alert"></p>
+<div id="records"></div>
+</div>
+
+<footer>
+<p>生肖年的分界各家不同：民俗多用農曆正月初一，命理多用立春，上方可以切換。日期與立春時刻以台灣時間（UTC+8）判斷，海外出生請自行留意換日。</p>
+<p>太歲關係：同生肖為值太歲，另有沖、刑、害、破；六合、三合視為相合。各派對哪些算「犯太歲」說法不完全一致。性格與建議文字為本站自撰。</p>
+<p>本站內容為象徵性詮釋與文化參考，非事實或預測；重大醫療、投資與法律事項請另尋專業意見。紀錄只存在你瀏覽器的本機儲存，不會上傳。</p>
+</footer>
+</div>
+
+<script src="../data/record-guard.js" data-key="shengxiao-records" data-type="array"></script>
+<script src="../bazi/data.js"></script>
+<script src="../bazi/engine.js"></script>
+<script>
+"use strict";
+var ANIMALS="鼠牛虎兔龍蛇馬羊猴雞狗豬",ZHI="子丑寅卯辰巳午未申酉戌亥",GAN="甲乙丙丁戊己庚辛壬癸";
+// 關鍵詞、特質、可以留意
+var INFO=[
+["機敏、善觀察","反應快，懂得找資源。","別讓細節的顧慮拖住決定。"],
+["踏實、有耐力","步調穩，答應的事會做完。","適度聽取不同做法。"],
+["果敢、有行動力","敢開始，也願意帶頭。","出手前多停一下。"],
+["溫和、細膩","重視氣氛與分寸。","該表達的立場要說清楚。"],
+["有企圖、有氣勢","目標看得大，推得動事情。","也顧一下執行的細節。"],
+["沉著、善思考","想得深，不輕易表態。","把考量分享出來，減少誤會。"],
+["熱情、好動","喜歡往前走，不愛被綁住。","大事先想好能持續多久。"],
+["體貼、有審美","在意身邊人的感受。","自己的需要也要排進去。"],
+["靈活、點子多","學得快，擅長變通。","挑重點做完，別分散太開。"],
+["細心、講條理","看得出問題，做事有規劃。","指出問題時留點餘地。"],
+["忠實、重原則","對人對事有始有終。","不必每件事都扛在身上。"],
+["寬厚、樂觀","好相處，懂得享受生活。","金錢與承諾多留意界線。"]
+];
+var REL={
+"值":["值太歲","本命年，變動感較明顯，適合穩住步調、重新整理方向。"],
+"沖":["沖太歲","容易有變動或拉扯，重大決定多留緩衝。"],
+"刑":["刑太歲","容易覺得卡或自我較勁，文件與約定多確認。"],
+"害":["害太歲","容易有暗中的誤會，溝通講清楚。"],
+"破":["破太歲","小事容易生變，預留備案。"],
+"六合":["六合","相處容易投契，適合合作。"],
+"三合":["三合","方向相近，容易互相支援。"],
+"同":["同生肖","節奏相近，看得懂彼此，也可能同時卡在同一處。"],
+"平":["一般","沒有特別的合沖關係，照實際相處與自身安排即可。"]
+};
+var KEY="shengxiao-records",MAX=100;
+var $=function(id){return document.getElementById(id);};
+function mod(a){return((a%12)+12)%12;}
+function pad(n){return String(n).padStart(2,"0");}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function hasPair(list,a,b){return list.split(" ").some(function(p){return p===ZHI[a]+ZHI[b]||p===ZHI[b]+ZHI[a];});}
+/* 兩個地支之間的關係（a、b：0＝子） */
+function relations(a,b){
+  var r=[];
+  if(a!==b&&["申子辰","寅午戌","巳酉丑","亥卯未"].some(function(s){return s.indexOf(ZHI[a])>=0&&s.indexOf(ZHI[b])>=0;}))r.push("三合");
+  if(hasPair("子丑 寅亥 卯戌 辰酉 巳申 午未",a,b))r.push("六合");
+  if(mod(a-b)===6)r.push("沖");
+  if(hasPair("寅巳 寅申 巳申 丑戌 丑未 戌未 子卯",a,b)||(a===b&&"辰午酉亥".indexOf(ZHI[a])>=0))r.push("刑");
+  if(hasPair("子未 丑午 寅巳 卯辰 申亥 酉戌",a,b))r.push("害");
+  if(hasPair("子酉 卯午 丑辰 戌未 寅亥 巳申",a,b))r.push("破");
+  return r;
+}
+/* 出生日期 → {year 生肖年, zhi, note}，或 {err}。time 只用於立春當天 */
+function zodiac(date,rule,time){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if(!m)return{err:"請選擇出生日期。"};
+  var y=+m[1],mo=+m[2],d=+m[3];
+  if(Bazi.checkSolar(y,mo,d))return{err:"請填 1901 年以後、實際存在的日期。"};
+  if(date>today())return{err:"出生日期不能晚於今天。"};
+  var year,note="";
+  if(rule==="lichun"){
+    var t=/^(\d{2}):(\d{2})/.exec(time||""),at=Bazi.parts(Bazi.jieAt(y,1)+8*36e5);
+    var born=Bazi.wallOf(y,mo,d,t?+t[1]:12,t?+t[2]:0)-8*36e5;
+    year=born>=Bazi.jieAt(y,1)?y:y-1;
+    if(at.y===y&&at.m===mo&&at.d===d)note="生日是立春當天，立春時刻 "+pad(at.h)+":"+pad(at.mi)+"（台灣時間）。"+(t?"":"沒有填時間，暫以中午 12:00 判斷。");
+  }else{
+    var L=Bazi.toLunar(y,mo,d);
+    if(!L)return{err:"這個日期超出農曆資料的範圍。"};
+    year=L.y;
+  }
+  return{year:year,zhi:mod(year-4),note:note};
+}
+function ganzhi(year){return GAN[((year-4)%10+10)%10]+ZHI[mod(year-4)];}
+var current=null;
+function add(box,tag,text,cls){
+  var e=document.createElement(tag);
+  if(text)e.textContent=text;
+  if(cls)e.className=cls;
+  box.appendChild(e);return e;
+}
+function relBox(box,title,types){
+  types.forEach(function(k){var d=add(box,"div","","rel");add(d,"b",title(k));add(d,"div",REL[k][1]);});
+}
+/* 輸入整理成一筆：{date,rule,time,year,other,label} */
+function analyse(x){
+  var z=zodiac(x.date,x.rule,x.time);
+  if(z.err)return z;
+  var flowYear=+x.year;
+  if(!(flowYear>=1901&&flowYear<=2100))return{err:"請選擇流年。"};
+  var b=mod(flowYear-4),flow=relations(z.zhi,b);
+  if(z.zhi===b)flow.unshift("值");
+  if(!flow.length)flow=["平"];
+  var other=x.other===""||x.other==null?null:+x.other,pair=null;
+  if(other!==null){
+    if(!(other>=0&&other<12&&other===Math.floor(other)))return{err:"請選擇比對的生肖。"};
+    pair=relations(z.zhi,other);
+    if(z.zhi===other)pair.unshift("同");
+    if(!pair.length)pair=["平"];
+  }
+  return{z:z,flowYear:flowYear,flow:flow,other:other,pair:pair};
+}
+function show(r,label){
+  current={r:r};
+  var box=$("result"),i=r.z.zhi,info=INFO[i];box.innerHTML="";
+  if(label)add(box,"p",label,"kw").style.overflowWrap="anywhere";
+  add(box,"p","屬"+ANIMALS[i],"big");
+  add(box,"p",ganzhi(r.z.year)+"年｜"+info[0],"kw");
+  if(r.z.note)add(box,"p",r.z.note,"note");
+  add(box,"p",info[1]+"可以留意："+info[2]);
+  add(box,"h3",r.flowYear+"（"+ganzhi(r.flowYear)+"）流年");
+  relBox(box,function(k){return k==="六合"||k==="三合"?"與太歲"+k:REL[k][0];},r.flow);
+  if(r.pair){
+    add(box,"h3","屬"+ANIMALS[i]+" 與 屬"+ANIMALS[r.other]);
+    relBox(box,function(k){return REL[k][0].replace("太歲","");},r.pair);
+  }
+  add(box,"button","複製給 AI 解析","secondary").addEventListener("click",copyResult);
+  add(box,"div").id="copyBox";
+}
+/* 複製內容不放出生日期與稱呼 */
+function copyText(){
+  var r=current.r,i=r.z.zhi;
+  var name=function(k){return k==="平"?"沒有特別的合沖關係":k;};
+  var lines=["生肖解析請求（象徵性詮釋，非事實或預測）","生肖：屬"+ANIMALS[i],
+    "流年："+r.flowYear+" "+ganzhi(r.flowYear)+"年，關係："+r.flow.map(name).join("、")];
+  if(r.pair)lines.push("比對：屬"+ANIMALS[r.other]+"，關係："+r.pair.map(name).join("、"));
+  lines.push("請依生肖的象徵意義給我現實層面的建議；不要宿命化，也不要用恐嚇的說法。");
+  return lines.join("\n");
+}
+function copyResult(){
+  var text=copyText(),box=$("copyBox");
+  function ok(){box.innerHTML="";add(box,"p","已複製（不含出生日期與稱呼）。","note");}
+  function manual(){
+    box.innerHTML="";add(box,"p","自動複製不可用，請手動複製下方文字。","note");
+    var ta=add(box,"textarea");ta.readOnly=true;ta.setAttribute("aria-label","解析文字");ta.value=text;ta.focus();ta.select();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,manual);
+  else manual();
+}
+
+/* 紀錄：只存輸入，顯示時重新判斷 */
+function read(x){return x&&typeof x.date==="string"?analyse(x):{err:"x"};}
+function loadRecords(){
+  try{
+    var a=JSON.parse(localStorage.getItem(KEY)||"[]");
+    if(!Array.isArray(a))return[];
+    var ok=a.filter(function(x){return !read(x).err;});
+    if(ok.length<a.length&&window.RecordGuard)RecordGuard.backup();
+    return ok;
+  }catch(e){return[];}
+}
+function store(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){return false;}}
+function renderRecords(){
+  var a=loadRecords(),box=$("records");
+  box.innerHTML="";
+  if(!a.length){add(box,"p","尚無紀錄。","note");return;}
+  a.forEach(function(x,i){
+    var r=read(x),name=typeof x.label==="string"?x.label:"",row=add(box,"div","","rec"),title=(name?name+"｜":"")+x.date+"｜屬"+ANIMALS[r.z.zhi]+"｜看 "+r.flowYear;
+    add(row,"p",title);
+    var view=add(row,"button","查看","small secondary"),del=add(row,"button","刪除","small secondary");
+    view.setAttribute("aria-label","查看 "+title);del.setAttribute("aria-label","刪除 "+title);
+    view.addEventListener("click",function(){$("err").textContent="";show(r,name);reveal();});
+    del.addEventListener("click",function(){
+      var b=loadRecords();b.splice(i,1);
+      $("recErr").textContent=store(b)?"":"這次沒有刪除成功，這個瀏覽器目前無法更新紀錄。";
+      renderRecords();
+    });
+  });
+}
+/* 有提示時捲到提示，免得結果太長把它擠出畫面 */
+function reveal(){
+  $("result").focus({preventScroll:true});
+  if($("err").textContent)$("err").scrollIntoView({block:"start"});
+  else $("result").scrollIntoView({block:"nearest"});
+}
+function run(){
+  var item={date:$("date").value,rule:$("rule").value,time:$("time").value,year:$("year").value,other:$("other").value,label:$("label").value.trim()};
+  var r=analyse(item);
+  $("err").textContent="";
+  if(r.err){$("err").textContent=r.err;$("result").innerHTML="";current=null;return;}
+  show(r,item.label);
+  var same=JSON.stringify(item);
+  var a=loadRecords().filter(function(x){return JSON.stringify(x)!==same;});
+  a.unshift(item);
+  if(!store(a.slice(0,MAX)))$("err").textContent="這次沒有存成功，這個瀏覽器目前無法儲存紀錄。需要留底的話，請用下方的「複製給 AI 解析」。";
+  renderRecords();reveal();
+}
+(function(){
+  var now=+today().slice(0,4),y=$("year");
+  for(var k=now-1;k<=now+2;k++){var o=add(y,"option",k+"（"+ganzhi(k)+" "+ANIMALS[mod(k-4)]+"年）");o.value=String(k);}
+  y.value=String(now);
+  for(var i=0;i<12;i++){
+    var p=add($("other"),"option","屬"+ANIMALS[i]);p.value=String(i);
+    var d=add($("guide"),"div");add(d,"b",ANIMALS[i]+"（"+ZHI[i]+"）");add(d,"span",INFO[i][0]);
+  }
+})();
+$("calcBtn").addEventListener("click",run);
+$("date").setAttribute("max",today());
+renderRecords();
+</script>
+</body>
+</html>
