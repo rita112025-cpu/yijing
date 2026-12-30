@@ -170,7 +170,7 @@ dialog textarea{min-height:200px;margin-bottom:16px;font-size:16px}
   .spread.line5{grid-template-columns:minmax(0,1fr)}
   .spread.line5 .cell{min-height:0;display:grid;grid-template-columns:52px minmax(0,2fr) minmax(0,3fr)}
   .spread.line5 .pos{flex-direction:column;justify-content:flex-start;gap:0;padding:8px 0 8px 10px}
-  .spread.line5 .nt,.spread.line5 .r-nt{min-height:100%;border-top:0;border-left:1px solid var(--line)}
+  .spread.line5 .nt,.spread.line5 .r-nt{border-top:0;border-left:1px solid var(--line)}
 }
 </style>
 </head>
@@ -315,7 +315,8 @@ const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const norm = s => s.normalize("NFKC").toLowerCase();
 const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
-const grow = t => { t.style.flex = "none"; t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; t.style.flex = ""; };
+// 量文字高度時先不讓格子撐開輸入框，否則每量一次就會越變越高
+const grow = t => { const s = t.style; s.minHeight = "0"; s.flex = "none"; s.alignSelf = "start"; const h = t.scrollHeight; s.flex = s.alignSelf = ""; s.minHeight = Math.max(44, h) + "px"; };
 
 let toastTimer;
 function say(text, bad) {
