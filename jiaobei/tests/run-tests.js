@@ -109,4 +109,32 @@ const go = p => { p.$('#throwBtn').click(); return p; };
   const u = open(); eq('紀錄鍵名與程式相同', [u.scripts[0].getAttribute('data-key'), u.ctx.KEY], [KEY, KEY]);
   eq('資料來源都是 https 連結', u.$$('#sources a').map(a => /^https:\/\//.test(a.getAttribute('href'))), Array(8).fill(true));
 }
+
+/* 不存問題文字時，重看紀錄的解讀要和當下一樣 */
+{
+  const view = p => ['#rDir', '#rLit', '#rWarn', '#rCat'].map(s => p.text(s));
+  const again = p => { const q = open({ store: { [KEY]: p.get(KEY) } }); q.$$('#records button')[0].click(); return q; };
+  const bad = [];
+  for (const q of ['我不要換工作，好嗎？', '這個月不會被罵吧', '我要留下還是離開公司？', '我什麼時候會加薪', '我這個月動手術好嗎？', '我這個月該買股票嗎？', '要提告嗎', '這個月搬家可以嗎']) for (const t of [S, X, Y]) {
+    const p = open({ random: t }); p.$('#keep').checked = false; go(ask(p, q));
+    const r = again(p), a = view(p), b = view(r);
+    if (a[0] !== b[0] || a[2] !== b[2] || a[3] !== b[3] || (a[1].includes('有「不」') !== b[1].includes('有「不」')) || (a[1].includes('兩個選項') !== b[1].includes('兩個選項'))) bad.push([q, t.join(''), a[0], b[0]]);
+    if (p.get(KEY).includes(q.slice(2, 6)) || r.text('#rNote')) bad.push([q, '文字或舊紀錄提示']);
+  }
+  eq('不存問題文字：重看的方向、提醒與當下一致，且不含問題文字', bad, []);
+  const old = { t: 1, q: '', cat: 'work', it: 'act', mode: 1, th: [S], note: '' };
+  const o = open({ store: { [KEY]: JSON.stringify([old]) } }); o.$$('#records button')[0].click();
+  eq('以前沒存問法資訊的紀錄：提醒方向可能相反', [o.$('#rNote').hidden, o.text('#rNote').includes('可能相反'), recs(o).length], [false, true, 1]);
+  const e = go(open({ random: S })); eq('沒寫問題的新紀錄不出現提醒', [e.$('#rNote').hidden, again(e).$('#rNote').hidden], [true, true]);
+  const k = again(go(ask(open({ random: S }), '我不要換工作，好嗎？'))); eq('有存文字的紀錄不出現提醒', k.$('#rNote').hidden, true);
+}
+
+/* 含「不想活」但意思是活動的問句 */
+{
+  const { JB } = open().ctx, sr = q => JB.serious(q, '');
+  eq('不想活動、不想活躍不算危機字詞', ['我這週末不想活動，待在家好嗎？', '我最近不想活躍在群組，可以嗎？'].map(sr), ['', '']);
+  eq('真正的危機字詞仍然攔下', ['我不想活了', '不想活著', '我不想活，動不動就哭', '最近累得想死，請假好嗎？', '活不下去了'].map(sr), Array(5).fill('crisis'));
+  const p = go(ask(open({ random: S }), '我這週末不想活動，待在家好嗎？'));
+  eq('活動的問句可以擲', [p.$('#stop').hidden === false, p.text('#say')], [false, '聖筊']);
+}
 done();

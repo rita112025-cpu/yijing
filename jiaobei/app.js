@@ -133,7 +133,9 @@ function throwOnce(){
 }
 function save(){
   var a=load(),t=Date.now();while(a.some(function(r){return r.t===t;}))t++;
-  now.id=t;a.unshift({t:t,q:$("keep").checked?now.q:"",cat:$("cat").value,it:$("intent").value,mode:now.mode,th:now.th,note:""});
+  var r={t:t,q:$("keep").checked?now.q:"",cat:$("cat").value,it:$("intent").value,mode:now.mode,th:now.th,note:""};
+  if(!r.q){r.f=JB.marks(now.q);r.sr=JB.serious(now.q,"");}
+  now.id=t;a.unshift(r);
   $("recErr").textContent=store(a.slice(0,MAX))?"":"這次沒有存成功，這個瀏覽器目前無法儲存紀錄。要留底的話，請用「複製給 AI 解析」。";
   renderRecords();
 }
@@ -146,12 +148,12 @@ function reset(q){
 
 /* ---------- 解析 ---------- */
 function reading(){
-  var k=JB.kind(now.th[now.th.length-1]),cat=$("cat").value,it=$("intent").value,sr=JB.serious(now.q,cat),n=now.th.length,m="";
+  var k=JB.kind(now.th[now.th.length-1]),cat=$("cat").value,it=$("intent").value,sr=now.q?JB.serious(now.q,cat):now.sr||JB.serious("",cat),n=now.th.length,m="";
   if(sr==="med")cat="health";else if(sr==="inv"&&cat==="other")cat="money";
-  var d=JB.direction(now.q,it,k);
+  var d=JB.direction(now.q,it,k,now.f);
   if(now.mode===3)m=n===3&&k==="s"?"連續三次都是聖筊，照連三聖筊的規矩算成立。單純照機率算，八輪大約會遇到一輪。":
     "第 "+n+" 次是"+JIAO[k].name+"，照連三聖筊的規矩，這次沒有成立。"+(n>1?"前面的聖筊不用湊數，看停下來的這一筊就好。":"");
-  return{k:k,d:d,cat:cat,mode:m,lit:JB.literal(now.q,it,k),text:CATS[cat][d],
+  return{k:k,d:d,cat:cat,mode:m,lit:JB.literal(now.q,it,k,now.f),text:CATS[cat][d],
     warn:{med:"治療、用藥、停藥和檢查，請聽醫師的，不要用這個結果決定。",inv:"投資、借貸和保險，請看數字和合約，也可以問合格的財務人員，不要用這個結果決定。",law:"簽約和訴訟的事，請先問律師或法律扶助，不要用這個結果決定。"}[sr]||""};
 }
 function show(){
@@ -161,6 +163,8 @@ function show(){
   $("rMean").textContent=JIAO[r.k].face+"，意思是"+JIAO[r.k].sub+"。";
   $("rMode").textContent=r.mode;$("rMode").hidden=!r.mode;
   $("rWarn").textContent=r.warn;$("rWarn").hidden=!r.warn;
+  $("rNote").hidden=!now.old;
+  $("rNote").textContent=now.old?"這筆紀錄沒有存問題文字，也沒有問法資訊。如果當時的問法帶「不」，下面的方向可能相反。":"";
   $("rLit").textContent=r.lit;
   $("rDir").textContent=CATS[r.cat].n+"："+DIR[r.d];$("rCat").textContent=r.text;
   fx.innerHTML="";
@@ -192,7 +196,7 @@ function copyResult(){
 
 /* ---------- 紀錄清單與機率 ---------- */
 function openRecord(r){
-  now={q:r.q,th:r.th,mode:r.mode,done:true,id:r.t,busy:false};touched={cat:true,intent:true};
+  now={q:r.q,th:r.th,mode:r.mode,done:true,id:r.t,busy:false,f:Array.isArray(r.f)?r.f:[],sr:typeof r.sr==="string"?r.sr:"",old:!r.q&&!Array.isArray(r.f)};touched={cat:true,intent:true};
   $("q").value=r.q;$("cat").value=r.cat;$("intent").value=r.it;$("m1").checked=r.mode===1;$("m3").checked=r.mode===3;modeNote();
   $("qHint").innerHTML="";$("stop").hidden=true;lock(true);lockKinds(false);
   var t=r.th[r.th.length-1],k=JB.kind(t);still=REST;rest(t,REST);labels(t);

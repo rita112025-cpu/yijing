@@ -54,7 +54,7 @@ var JB=(function(){
   }
 
   var MED=/手術|開刀|吃藥|停藥|用藥|藥|病|症|看醫生|就醫|治療|化療|懷孕|疫苗|檢查報告|癌/,INV=/股票|股市|投資|基金|比特幣|加密|期貨|貸款|借錢|保險|買股|賣股|定存/,LAW=/官司|訴訟|提告|告他|告她|律師|判決|和解|遺產|簽約|合約/;
-  var CRISIS=/自殺|輕生|不想活|想死|自殘|自傷|活不下去/;
+  var CRISIS=/自殺|輕生|不想活(?![動躍潑])|想死|自殘|自傷|活不下去/;
   function serious(q,cat){return CRISIS.test(q)?"crisis":MED.test(q)||cat==="health"?"med":INV.test(q)?"inv":LAW.test(q)?"law":"";}
 
   function guessCat(q){
@@ -71,9 +71,12 @@ var JB=(function(){
     return "act";
   }
 
+  /* 不存問題文字時，紀錄改存這些問法記號，重看才不會把方向讀反 */
+  function marks(q){return check(q).map(function(x){return x.t;}).filter(function(t){return t==="neg"||t==="or"||t==="open";});}
+  function looks(q,f){return q?check(q):(f||[]).map(function(t){return{t:t};});}
   /* 問的事＋筊象 → 解讀方向 */
-  function direction(q,it,k){
-    var c=check(q),neg=has(c,"neg");
+  function direction(q,it,k,f){
+    var c=looks(q,f),neg=has(c,"neg");
     if(k==="x"||has(c,"or")||has(c,"open"))return "unclear";
     if(it==="fact")return "check";
     if(it==="fear")return (k==="s")!==neg?"care":"ease";
@@ -81,8 +84,8 @@ var JB=(function(){
     return k==="s"?"go":"hold";
   }
   /* 把筊象放回問的那句話 */
-  function literal(q,it,k){
-    var c=check(q),me=q?"「"+q+"」":"你心裡問的那件事",w=yesWord(q),t;
+  function literal(q,it,k,f){
+    var c=looks(q,f),me=q?"「"+q+"」":"你心裡問的那件事",w=yesWord(q),t;
     if(has(c,"or"))return "你問的是"+me+"。這句話有兩個選項，筊象對不上是哪一個，所以不管擲出什麼，都先不要當成答案。拆成兩句，一次問一個。";
     if(has(c,"open"))return "你問的是"+me+"。這不是能用「是」或「不是」回答的問題，筊象對不上答案。先改成是非題再擲。";
     if(k==="x")return "你問的是"+me+"。笑筊是還沒有裁示，先不要當成好，也不要當成不好。";
@@ -99,5 +102,5 @@ var JB=(function(){
     return t;
   }
   function same(a,b){var f=function(s){return s.replace(/[\s，,。？?！!、「」]/g,"");};return !!f(a)&&f(a)===f(b);}
-  return{kind:kind,over:over,prob:prob,check:check,has:has,yesWord:yesWord,serious:serious,guessCat:guessCat,guessIntent:guessIntent,direction:direction,literal:literal,same:same};
+  return{kind:kind,over:over,prob:prob,check:check,has:has,yesWord:yesWord,serious:serious,guessCat:guessCat,guessIntent:guessIntent,marks:marks,direction:direction,literal:literal,same:same};
 })();
