@@ -135,6 +135,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--dim)}
 .bak section{display:grid;gap:12px;justify-items:start}
 .bak details{width:100%}
 .bak summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--dim)}
+.bak summary::before{content:"＋";margin-right:8px}
+.bak details[open] summary::before{content:"－"}
 .bak details>div{display:grid;gap:12px;padding-top:8px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
 
