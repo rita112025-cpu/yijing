@@ -127,6 +127,7 @@ function throwOnce(){
     $("say").textContent=JIAO[k].name;
     $("say2").textContent=JIAO[k].face+"，"+(now.done?JIAO[k].mean:"再擲第 "+(now.th.length+1)+" 次");
     dots();buttons();
+    if(!now.done)$("throwBtn").focus({preventScroll:true}); // 按鈕停用時會失去焦點，用鍵盤的人可以接著擲
     if(now.done){save();lockKinds(false);show();$("result").focus({preventScroll:true});$("result").scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"});}
   });
 }
