@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行運占星｜行運天體對本命盤主要相位</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="description" content="純前端行運占星：回歸黃道，行運十大天體對本命行星、上升與天頂的主要相位，含入相出相，紀錄只存在瀏覽器本機。">
+<style>
+:root{
+  --paper:#E9ECE3; --ink:#1B2320; --card:#F3F5EE; --border:#C3CABB;
+  --red:#B23A2E; --muted:#5A665E; --accent-soft:#E2E7D8; --indigo:#3B4E66;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  line-height:1.65;font-size:16px}
+h1,h2,h3,.serif{font-family:"Songti TC","PMingLiU","Noto Serif TC","SimSun",serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px 14px 48px}
+a{color:var(--red)}
+.back{display:inline-block;margin:6px 0 14px;text-decoration:none;font-size:15px}
+.back:hover{text-decoration:underline}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header.page{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+header.page h1{font-size:30px;margin:0 0 6px;letter-spacing:.04em}
+header.page p{margin:0;color:var(--muted);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:18px 16px;margin:0 0 18px}
+.card h2{font-size:21px;margin:0 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.note{font-size:13.5px;color:var(--muted)}
+.warn{border:1px solid var(--red);color:var(--red);border-radius:8px;
+  padding:10px 12px;margin:12px 0;font-size:14.5px;background:#F7EFEA}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .full{grid-column:1/-1}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}.grid .span2{grid-column:span 2}}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;
+  background:#FBFCF8;color:var(--ink);font-size:16px;font-family:inherit}
+.err{display:none;color:var(--red);font-size:13px;margin-top:3px}
+.err.show{display:block}
+.checkrow{display:flex;align-items:flex-start;gap:8px;font-weight:400}
+.checkrow input{width:auto;margin-top:5px;transform:scale(1.25)}
+button{appearance:none;border:1px solid var(--ink);background:var(--ink);color:#F3F5EE;
+  padding:11px 20px;border-radius:8px;font-size:16px;cursor:pointer;font-family:inherit}
+button.secondary{background:transparent;color:var(--ink)}
+button.small{padding:7px 12px;font-size:14px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--border);padding:8px;text-align:left;white-space:nowrap}
+th{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-size:15px;background:var(--accent-soft)}
+.tag{display:inline-block;border:1px solid var(--red);color:var(--red);border-radius:999px;
+  padding:0 8px;font-size:12.5px;line-height:1.7;vertical-align:middle}
+.tag.blue{border-color:var(--indigo);color:var(--indigo)}
+.reading p{margin:0 0 12px}
+.reading b{color:var(--red)}
+.reading ul{margin:0 0 12px;padding-left:22px}
+.reading li{margin-bottom:6px}
+textarea.copybox{min-height:180px;font-size:13.5px;display:none;margin-top:12px}
+.record{border:1px solid var(--border);border-radius:8px;padding:12px;margin:0 0 12px;background:#FBFCF8}
+.record .meta{font-size:13px;color:var(--muted);margin:4px 0 8px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:14px}
+.hidden{display:none!important}
+.status{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 回命理工具主站</a>
+  <header class="page">
+    <h1>行運占星</h1>
+    <p>回歸黃道（tropical）：把某一時刻的行運十大天體，疊到你的本命盤上，看它們與本命行星、上升、天頂形成的主要相位（合、六分、四分、三分、對分），並標示入相／出相。純前端計算，資料只留在你的瀏覽器。</p>
+  </header>
+  <main>
+  <section class="card" aria-labelledby="input-h">
+    <h2 id="input-h">出生資料與行運時刻</h2>
+    <form id="transit-form" novalidate>
+      <div class="grid">
+        <div><label for="in-year">出生年（西曆）</label>
+          <input id="in-year" inputmode="numeric" autocomplete="off" placeholder="例：1990">
+          <span class="err" id="err-year"></span></div>
+        <div><label for="in-month">月</label>
+          <input id="in-month" inputmode="numeric" autocomplete="off" placeholder="1–12">
+          <span class="err" id="err-month"></span></div>
+        <div><label for="in-day">日</label>
+          <input id="in-day" inputmode="numeric" autocomplete="off" placeholder="1–31">
+          <span class="err" id="err-day"></span></div>
+        <div><label for="in-tz">出生時區偏移（UTC+）</label>
+          <input id="in-tz" inputmode="decimal" autocomplete="off" value="8">
+          <span class="err" id="err-tz"></span></div>
+        <div><label for="in-hour">出生時（24 小時制）</label>
+          <input id="in-hour" inputmode="numeric" autocomplete="off" placeholder="0–23">
+          <span class="err" id="err-hour"></span></div>
+        <div><label for="in-minute">出生分</label>
+          <input id="in-minute" inputmode="numeric" autocomplete="off" placeholder="0–59">
+          <span class="err" id="err-minute"></span></div>
+        <div class="span2"><label for="in-place">出生地</label>
+          <select id="in-place"></select></div>
+        <div id="custom-lat-wrap" class="hidden"><label for="in-lat">自訂緯度（北緯為正）</label>
+          <input id="in-lat" inputmode="decimal" autocomplete="off" placeholder="例：25.03">
+          <span class="err" id="err-lat"></span></div>
+        <div id="custom-lon-wrap" class="hidden"><label for="in-lon">自訂經度（東經為正）</label>
+          <input id="in-lon" inputmode="decimal" autocomplete="off" placeholder="例：121.56">
+          <span class="err" id="err-lon"></span></div>
+        <div class="full">
+          <label class="checkrow" for="in-unknown">
+            <input type="checkbox" id="in-unknown">
+            <span>出生時間不詳（本命行星以中午 12:00 估算；不列上升與天頂的相位）</span>
+          </label>
+          <div class="warn hidden" id="unknown-warn">時間不詳時上升與天頂無法確定，本頁不會計算它們的相位；本命月亮以正午估算，位置可能差到約 6°，與月亮有關的相位只能當大方向。</div>
+        </div>
+        <div class="span2"><label for="tr-date">行運日期</label>
+          <input id="tr-date" type="date">
+          <span class="err" id="err-trdate"></span></div>
+        <div><label for="tr-time">行運時刻</label>
+          <input id="tr-time" type="time">
+          <span class="err" id="err-trtime"></span></div>
+        <div><label for="tr-tz">行運時區偏移（UTC+）</label>
+          <input id="tr-tz" inputmode="decimal" autocomplete="off" value="8">
+          <span class="err" id="err-trtz"></span></div>
+      </div>
+      <div class="btnrow">
+        <button type="submit" id="btn-calc">計算行運相位</button>
+        <button type="button" class="secondary" id="btn-now">行運時刻設為現在</button>
+        <span class="status" id="form-status"></span>
+      </div>
+      <p class="note">支援年份 1800–2050。行運時刻預設為現在，可改成過去或未來任一時刻。計算後會自動保存一筆記錄到本機瀏覽器（localStorage，相同輸入不重複新增），可在下方記錄區載入或刪除。不預填任何個人資料。</p>
+    </form>
+  </section>
+
+  <div id="result" class="hidden">
+    <section class="card">
+      <h2>行運天體位置</h2>
+      <div id="result-warnings"></div>
+      <div class="tablewrap"><table id="transit-table"></table></div>
+    </section>
+    <section class="card">
+      <h2>行運對本命的主要相位</h2>
+      <div class="tablewrap"><table id="aspect-table"></table></div>
+      <p class="note">容許度（orb）依行運天體分級：太陽、月亮 8°；水星、金星、火星 6°；木星、土星 5°；天王星、海王星、冥王星 3°；六分相再減 2°。「容許度差」越小，相位越精確。入相＝行運天體正朝精確相位靠近，出相＝已過精確點正在遠離。</p>
+    </section>
+    <section class="card reading">
+      <h2>白話判讀</h2>
+      <div id="reading"></div>
+      <p class="note">以上為規則判讀、無 AI 即時生成；屬象徵性詮釋、娛樂參考，非事實或預測。行運相位描述的是「這段時間容易被觸動的主題」，不是事件的保證。</p>
+      <div class="btnrow">
+        <button type="button" id="btn-copy">複製行運文字給 AI 解析</button>
+        <span class="status" id="copy-status"></span>
+      </div>
+      <textarea class="copybox" id="copy-fallback" readonly aria-label="行運文字（手動複製）"></textarea>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>我的記錄</h2>
+    <div id="record-list"></div>
+    <p class="note">記錄只保存在這台裝置的瀏覽器（localStorage），清除瀏覽器資料會一併刪除。</p>
+  </section>
+
+  <section class="card">
+    <h2>計算方式與精度限制</h2>
+    <ul>
+      <li><b>黃道</b>：回歸黃道（tropical，以春分點為牡羊座 0°），與本站本命盤相同基礎；恆星黃道（吠陀）的結果不同，不可混用。</li>
+      <li><b>行星</b>：JPL Keplerian elements（軌道根數，1800–2050 年適用範圍）求日心位置換算地心黃經，並加歲差進動修正至當日分點；太陽由地球位置反推。逆行以黃經日變化方向判定。</li>
+      <li><b>月亮</b>：Meeus 簡化級數（取主要週期項），誤差比行星大。</li>
+      <li><b>上升／天頂</b>：依出生時刻的地方恆星時與出生地經緯度計算；出生時間不詳時完全不列。</li>
+      <li><b>入相／出相</b>：比較行運時刻與其後半天的容許度差，差變小為入相、變大為出相。</li>
+      <li><b>精度</b>：近似天文計算，非 Swiss Ephemeris 精度。與精算星盤對照，行星通常在數角分內、保守估計約 0.5° 以內；月亮約 0.3° 以內。相位剛好落在容許度邊界、或行星接近星座交界時，是否成立可能與精算結果不同，請以精算工具核對。</li>
+    </ul>
+  </section>
+  </main>
+  <footer>象徵性詮釋，非事實或預測。重要決定請依現實資訊判斷。</footer>
+</div>
+<script src="../data/record-guard.js" data-key="transit-records-v1" data-type="array"></script>
+<script id="natal-core">
+/* 西洋占星計算核心：JPL Keplerian elements、Meeus 月亮簡化級數、Placidus 分宮。 */
+var NatalCore=(function(){'use strict';
+var SIGNS=['牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座','天秤座','天蠍座','射手座','摩羯座','水瓶座','雙魚座'];
+var GLYPH={太陽:'☉',月亮:'☽',水星:'☿',金星:'♀',火星:'♂',木星:'♃',土星:'♄',天王星:'♅',海王星:'♆',冥王星:'♇'};
+var ORDER=['太陽','月亮','水星','金星','火星','木星','土星','天王星','海王星','冥王星'];
+function norm360(x){x%=360;return x<0?x+360:x}
+function rad(d){return d*Math.PI/180} function deg(r){return r*180/Math.PI}
+function julianDay(y,m,d,ut){if(m<=2){y--;m+=12}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+ return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5+ut/24}
+function precession(T){return 1.396971*T+0.0003086*T*T}
+var ELEMENTS={
+'水星':[[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593],[0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081]],
+'金星':[[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255],[0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418]],
+'地球':[[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0],[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0]],
+'火星':[[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891],[0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343]],
+'木星':[[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909],[-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106]],
+'土星':[[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448],[-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]],
+'天王星':[[19.18916464,0.04725744,0.77263783,313.23810451,170.95427630,74.01692503],[-0.00196176,-0.00004397,-0.00242939,428.48202785,0.40805281,0.04240589]],
+'海王星':[[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574],[0.00026291,0.00005105,0.00035372,218.45945325,-0.32241464,-0.00508664]],
+'冥王星':[[39.48211675,0.24882730,17.14001206,238.92903833,224.06891629,110.30393684],[-0.00031596,0.00005170,0.00004818,145.20780515,-0.04062942,-0.01183482]]};
+function helio(name,T){var el=ELEMENTS[name][0],rt=ELEMENTS[name][1],p=[],i;
+ for(i=0;i<6;i++)p.push(el[i]+rt[i]*T);
+ var a=p[0],e=p[1],I=p[2],L=p[3],vp=p[4],Om=p[5],w=vp-Om,M=rad(norm360(L-vp));
+ var E=M+e*Math.sin(M);
+ for(i=0;i<50;i++){var dE=(M-(E-e*Math.sin(E)))/(1-e*Math.cos(E));E+=dE;if(Math.abs(dE)<1e-12)break}
+ var xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E);
+ var v=Math.atan2(yp,xp),r=Math.hypot(xp,yp),vw=v+rad(w),Or=rad(Om),Ir=rad(I);
+ return[r*(Math.cos(Or)*Math.cos(vw)-Math.sin(Or)*Math.sin(vw)*Math.cos(Ir)),
+        r*(Math.sin(Or)*Math.cos(vw)+Math.cos(Or)*Math.sin(vw)*Math.cos(Ir)),
+        r*(Math.sin(vw)*Math.sin(Ir))]}
+function planetLon(name,T){var earth=helio('地球',T),lon;
+ if(name==='太陽')lon=deg(Math.atan2(-earth[1],-earth[0]));
+ else{var p=helio(name,T);lon=deg(Math.atan2(p[1]-earth[1],p[0]-earth[0]))}
+ return norm360(lon+precession(T))}
+var MOON_TERMS=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1495],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,1,0,0,520],[1,0,-2,0,-487]];
+function moonLon(T){
+ var Lp=218.3164477+481267.88123421*T-0.0015786*T*T+T*T*T/538841-T*T*T*T/65194000;
+ var D=297.8501921+445267.1114034*T-0.0018819*T*T+T*T*T/545868-T*T*T*T/113065000;
+ var M=357.5291092+35999.0502909*T-0.0001536*T*T+T*T*T/24490000;
+ var Mp=134.9633964+477198.8675055*T+0.0087414*T*T+T*T*T/69699-T*T*T*T/14712000;
+ var F=93.2720950+483202.0175233*T-0.0036539*T*T-T*T*T/3526000+T*T*T*T/863310000;
+ var E=1-0.002516*T-0.0000074*T*T,sum=0,i,t;
+ for(i=0;i<MOON_TERMS.length;i++){t=MOON_TERMS[i];
+  sum+=t[4]*Math.pow(E,Math.abs(t[1]))*Math.sin(rad(t[0]*D+t[1]*M+t[2]*Mp+t[3]*F))}
+ sum+=3958*Math.sin(rad(119.75+131.849*T))+1962*Math.sin(rad(53.09+479264.29*T))+318*Math.sin(rad(313.45+481266.484*T));
+ return norm360(Lp+sum/1e6)}
+function lonAt(name,T){return name==='月亮'?moonLon(T):planetLon(name,T)}
+function speed(name,T){var d=1/36525;var a=lonAt(name,T-d),b=lonAt(name,T+d);
+ var diff=((b-a+540)%360)-180;return diff/2} /* deg/day */
+function angles(JD,T,lat,lon){
+ var gmst=norm360(280.46061837+360.98564736629*(JD-2451545)+0.000387933*T*T-T*T*T/38710000);
+ var lst=norm360(gmst+lon),eps=rad(23.4392911-0.0130042*T),ramc=rad(lst);
+ var asc=norm360(deg(Math.atan2(Math.cos(ramc),-(Math.sin(ramc)*Math.cos(eps)+Math.tan(rad(lat))*Math.sin(eps)))));
+ var mc=norm360(deg(Math.atan2(Math.tan(ramc),Math.cos(eps))));
+ /* atan2 quadrant fix: MC same half as RAMC */
+ if(Math.abs(((mc-lst+540)%360)-180)>90)mc=norm360(mc+180);
+ return{lst:lst,asc:asc,mc:mc,eps:eps,ramc:ramc}}
+function placidus(JD,T,lat,lon){
+ var an=angles(JD,T,lat,lon),eps=an.eps,ramc=an.ramc,tanLat=Math.tan(rad(lat));
+ function lonOfRa(ra){return Math.atan2(Math.sin(ra),Math.cos(ra)*Math.cos(eps))}
+ function cusp(f,diurnal){
+  function raOf(dsa){return diurnal?ramc+f*dsa:ramc+Math.PI-f*(Math.PI-dsa)}
+  var ra=raOf(Math.PI/2),i;
+  for(i=0;i<100;i++){
+   var dec=Math.asin(Math.sin(eps)*Math.sin(lonOfRa(ra)));
+   var arg=Math.max(-1,Math.min(1,-tanLat*Math.tan(dec)));
+   var next=raOf(Math.acos(arg));
+   if(Math.abs(next-ra)<1e-12){ra=next;break} ra=next}
+  return norm360(deg(lonOfRa(ra)))}
+ var c11=cusp(1/3,true),c12=cusp(2/3,true),c2=cusp(2/3,false),c3=cusp(1/3,false);
+ var cusps=[an.asc,c2,c3,norm360(an.mc+180),norm360(c11+180),norm360(c12+180),
+            norm360(an.asc+180),norm360(c2+180),norm360(c3+180),an.mc,c11,c12];
+ return{asc:an.asc,mc:an.mc,lst:an.lst,cusps:cusps,system:'Placidus'}}
+function equalHouses(JD,T,lat,lon){var an=angles(JD,T,lat,lon),c=[],i;
+ for(i=0;i<12;i++)c.push(norm360(an.asc+30*i));
+ return{asc:an.asc,mc:an.mc,lst:an.lst,cusps:c,system:'等宮制'}}
+function houseOf(lon,cusps){var i;for(i=0;i<12;i++){
+ var a=cusps[i],b=cusps[(i+1)%12],span=norm360(b-a),off=norm360(lon-a);
+ if(off<span)return i+1}return 12}
+var ASPECTS=[{name:'合相',angle:0,sym:'☌'},{name:'六分',angle:60,sym:'⚹'},
+ {name:'四分',angle:90,sym:'□'},{name:'三分',angle:120,sym:'△'},{name:'對分',angle:180,sym:'☍'}];
+function orbFor(a,b,asp){
+ var lum=(a==='太陽'||a==='月亮'||b==='太陽'||b==='月亮');
+ var outer=(['天王星','海王星','冥王星'].indexOf(a)>=0||['天王星','海王星','冥王星'].indexOf(b)>=0);
+ var base=lum?8:(outer?5:6);
+ return asp==='六分'?base-2:base}
+function compute(v){
+ var ut=v.hour+v.minute/60-v.tz;
+ var JD=julianDay(v.year,v.month,v.day,ut),T=(JD-2451545)/36525;
+ var houses=Math.abs(v.lat)>=66.5?equalHouses(JD,T,v.lat,v.lon):placidus(JD,T,v.lat,v.lon);
+ var planets=ORDER.map(function(name){
+  var lon=lonAt(name,T),sp=speed(name,T);
+  return{name:name,glyph:GLYPH[name],lon:lon,sign:Math.floor(lon/30),
+   degInSign:lon%30,house:houseOf(lon,houses.cusps),
+   retro:(name!=='太陽'&&name!=='月亮'&&sp<0),speed:sp}});
+ var aspects=[],i,j,k;
+ for(i=0;i<planets.length;i++)for(j=i+1;j<planets.length;j++){
+  var diff=Math.abs(((planets[i].lon-planets[j].lon+540)%360)-180);
+  for(k=0;k<ASPECTS.length;k++){var asp=ASPECTS[k];
+   var orb=Math.abs(diff-asp.angle);
+   if(orb<=orbFor(planets[i].name,planets[j].name,asp.name)){
+    aspects.push({a:planets[i].name,b:planets[j].name,name:asp.name,sym:asp.sym,orb:orb});break}}}
+ aspects.sort(function(x,y){return x.orb-y.orb});
+ var elements={'火':0,'土':0,'風':0,'水':0},modes={'開創':0,'固定':0,'變動':0};
+ planets.forEach(function(p){elements['火土風水'[p.sign%4]]++;modes[['開創','固定','變動'][p.sign%3]]++});
+ return{JD:JD,planets:planets,asc:houses.asc,mc:houses.mc,cusps:houses.cusps,
+  system:houses.system,aspects:aspects,elements:elements,modes:modes}}
+function fmtDeg(lon){var s=norm360(lon)%30,d=Math.floor(s),m=Math.floor((s-d)*60);
+ return d+'°'+(m<10?'0':'')+m+'′'}
+return{SIGNS:SIGNS,ORDER:ORDER,compute:compute,fmtDeg:fmtDeg,norm360:norm360,
+ julianDay:julianDay,lonAt:lonAt};
+})();
+</script>
+<script id="transit-core">
+/* 行運相位核心：行運天體對本命點的主要相位、容許度分級、入相出相。 */
+var TransitCore=(function(){'use strict';
+var ASPECTS=[{name:'合相',angle:0,sym:'☌'},{name:'六分',angle:60,sym:'⚹'},
+ {name:'四分',angle:90,sym:'□'},{name:'三分',angle:120,sym:'△'},{name:'對分',angle:180,sym:'☍'}];
+function orbLimit(transitName,aspectName){
+ var base;
+ if(transitName==='太陽'||transitName==='月亮')base=8;
+ else if(['水星','金星','火星'].indexOf(transitName)>=0)base=6;
+ else if(['木星','土星'].indexOf(transitName)>=0)base=5;
+ else base=3;
+ return aspectName==='六分'?base-2:base}
+function sep(a,b){return Math.abs(((a-b+540)%360)-180)}
+/* transit: [{name,glyph,lon,lonLater,retro}]；natalPoints: [{name,glyph,lon}] */
+function aspects(transit,natalPoints){
+ var out=[];
+ transit.forEach(function(t){
+  natalPoints.forEach(function(n){
+   var d=sep(t.lon,n.lon),dLater=sep(t.lonLater,n.lon),best=null;
+   ASPECTS.forEach(function(asp){
+    var orb=Math.abs(d-asp.angle);
+    if(orb<=orbLimit(t.name,asp.name)&&(!best||orb<best.orb)){
+     best={transit:t.name,transitGlyph:t.glyph,natal:n.name,natalGlyph:n.glyph,
+      name:asp.name,sym:asp.sym,angle:asp.angle,orb:orb,
+      applying:Math.abs(dLater-asp.angle)<orb-1e-9,
+      exact:orb<0.05}}});
+   if(best)out.push(best)})});
+ out.sort(function(x,y){return x.orb-y.orb});
+ return out}
+function transitBodies(JD){
+ var T=(JD-2451545)/36525,Tlater=(JD+0.5-2451545)/36525;
+ return NatalCore.ORDER.map(function(name){
+  var lon=NatalCore.lonAt(name,T),lonLater=NatalCore.lonAt(name,Tlater);
+  var dayLater=NatalCore.lonAt(name,(JD+1-2451545)/36525);
+  var diff=((dayLater-lon+540)%360)-180;
+  return{name:name,glyph:{太陽:'☉',月亮:'☽',水星:'☿',金星:'♀',火星:'♂',木星:'♃',土星:'♄',天王星:'♅',海王星:'♆',冥王星:'♇'}[name],
+   lon:lon,lonLater:lonLater,sign:Math.floor(NatalCore.norm360(lon)/30),
+   degInSign:NatalCore.norm360(lon)%30,
+   retro:(name!=='太陽'&&name!=='月亮'&&diff<0)}})}
+return{ASPECTS:ASPECTS,orbLimit:orbLimit,aspects:aspects,transitBodies:transitBodies};
+})();
+</script>
+<script>
+(function(){'use strict';
+var CITIES=[['台北市',25.03,121.56],['新北市（板橋）',25.01,121.46],['基隆市',25.13,121.74],
+['桃園市',24.99,121.30],['新竹市',24.80,120.97],['苗栗市',24.56,120.82],['台中市',24.14,120.68],
+['彰化市',24.05,120.54],['南投市',23.91,120.68],['雲林縣（斗六）',23.71,120.54],['嘉義市',23.48,120.45],
+['台南市',22.99,120.21],['高雄市',22.62,120.31],['屏東市',22.67,120.49],['宜蘭市',24.70,121.75],
+['花蓮市',23.97,121.61],['台東市',22.76,121.14],['澎湖縣（馬公）',23.57,119.58],
+['金門縣',24.43,118.32],['連江縣（馬祖）',26.16,119.95]];
+var TRANSIT_THEME={太陽:'注意力與自我表現被點亮',月亮:'情緒與日常節奏起伏較明顯',
+ 水星:'溝通、學習與文件往來變多',金星:'關係、喜好與金錢感受被觸動',
+ 火星:'行動力與摩擦同時升高',木星:'機會、擴張與信心放大',
+ 土星:'責任、限制與長期課題浮上檯面',天王星:'突發變化與想打破慣例的衝動',
+ 海王星:'夢想、同理與界線變模糊',冥王星:'深層的權力與轉化議題被翻動'};
+var NATAL_THEME={太陽:'核心自我',月亮:'情緒需求',水星:'思考溝通',金星:'關係與價值觀',
+ 火星:'行動方式',木星:'信念與機會感',土星:'責任感與壓力來源',天王星:'求變之處',
+ 海王星:'夢想與同理',冥王星:'深層轉化',上升:'外在形象與身體狀態',天頂:'事業與社會角色'};
+var ASPECT_TONE={合相:'兩股能量疊在一起、主題被放大',六分:'有可把握的協調機會，需要主動接住',
+ 四分:'容易感到拉扯與壓力，也是推動調整的動力',三分:'流暢順手、阻力較小',
+ 對分:'在兩端之間來回拉扯，常透過他人或關係照見自己'};
+var $=function(id){return document.getElementById(id)};
+var placeSel=$('in-place');
+CITIES.forEach(function(c,i){var o=document.createElement('option');o.value=i;o.textContent=c[0];placeSel.appendChild(o)});
+var oc=document.createElement('option');oc.value='custom';oc.textContent='自訂經緯度';placeSel.appendChild(oc);
+placeSel.addEventListener('change',function(){
+ var custom=placeSel.value==='custom';
+ $('custom-lat-wrap').classList.toggle('hidden',!custom);
+ $('custom-lon-wrap').classList.toggle('hidden',!custom)});
+$('in-unknown').addEventListener('change',function(){
+ var u=$('in-unknown').checked;
+ $('in-hour').disabled=u;$('in-minute').disabled=u;
+ $('unknown-warn').classList.toggle('hidden',!u)});
+function pad(n){return (n<10?'0':'')+n}
+function setNow(){
+ var d=new Date();
+ $('tr-date').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ $('tr-time').value=pad(d.getHours())+':'+pad(d.getMinutes());
+ $('tr-tz').value=String(-d.getTimezoneOffset()/60)}
+$('btn-now').addEventListener('click',setNow);
+setNow();
+function esc(s){return String(s).replace(/[&<>"']/g,function(ch){
+ return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
+function signDeg(lon){return NatalCore.SIGNS[Math.floor(NatalCore.norm360(lon)/30)]+' '+NatalCore.fmtDeg(lon)}
+var lastResult=null,lastInput=null;
+function readInput(){
+ var errors={},v={};
+ function intF(id,key,label,min,max){var s=$(id).value.trim();
+  if(s===''||!/^-?\d+$/.test(s)){errors[key]='請輸入'+label+'（整數）';return}
+  var n=parseInt(s,10);if(n<min||n>max){errors[key]=label+'須在 '+min+'–'+max+' 之間';return}v[key]=n}
+ function numF(id,key,label,min,max){var s=$(id).value.trim();var n=Number(s);
+  if(s===''||!isFinite(n)){errors[key]='請輸入'+label;return}
+  if(n<min||n>max){errors[key]=label+'須在 '+min+'–'+max+' 之間';return}v[key]=n}
+ intF('in-year','year','出生年',1800,2050);intF('in-month','month','月',1,12);intF('in-day','day','日',1,31);
+ if(!errors.year&&!errors.month&&!errors.day){
+  var dim=[31,((v.year%4===0&&v.year%100!==0)||v.year%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][v.month-1];
+  if(v.day>dim)errors.day=v.year+' 年 '+v.month+' 月沒有 '+v.day+' 日'}
+ v.unknownTime=$('in-unknown').checked;
+ if(v.unknownTime){v.hour=12;v.minute=0}
+ else{intF('in-hour','hour','時',0,23);intF('in-minute','minute','分',0,59)}
+ if(placeSel.value==='custom'){numF('in-lat','lat','緯度',-90,90);numF('in-lon','lon','經度',-180,180);
+  v.placeName='自訂地點'}
+ else{var c=CITIES[Number(placeSel.value)];v.lat=c[1];v.lon=c[2];v.placeName=c[0]}
+ numF('in-tz','tz','時區偏移',-12,14);
+ var dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec($('tr-date').value);
+ if(!dm)errors.trdate='請選擇行運日期';
+ else{v.trYear=+dm[1];v.trMonth=+dm[2];v.trDay=+dm[3];
+  if(v.trYear<1800||v.trYear>2050)errors.trdate='行運年份須在 1800–2050 之間'}
+ var tm=/^(\d{2}):(\d{2})/.exec($('tr-time').value);
+ if(!tm)errors.trtime='請選擇行運時刻';
+ else{v.trHour=+tm[1];v.trMinute=+tm[2]}
+ numF('tr-tz','trtz','行運時區偏移',-12,14);
+ v.trTz=v.trtz;delete v.trtz;
+ ['year','month','day','hour','minute','lat','lon','tz','trdate','trtime','trtz'].forEach(function(k){
+  var e=$('err-'+k);if(e){e.textContent=errors[k]||'';e.classList.toggle('show',!!errors[k])}});
+ return{ok:Object.keys(errors).length===0,value:v,errors:errors}}
+function computeAll(v){
+ var natal=NatalCore.compute(v);
+ var trJD=NatalCore.julianDay(v.trYear,v.trMonth,v.trDay,v.trHour+v.trMinute/60-v.trTz);
+ var bodies=TransitCore.transitBodies(trJD);
+ var points=natal.planets.map(function(p){return{name:p.name,glyph:p.glyph,lon:p.lon}});
+ if(!v.unknownTime){
+  points.push({name:'上升',glyph:'ASC',lon:natal.asc});
+  points.push({name:'天頂',glyph:'MC',lon:natal.mc})}
+ var aspects=TransitCore.aspects(bodies,points);
+ return{natal:natal,bodies:bodies,aspects:aspects}}
+function readingHTML(r,v){
+ var h='';
+ if(!r.aspects.length){
+  return '<p>在目前容許度內，行運天體與本命盤沒有形成主要相位。這在傳統解讀中通常表示這段時間外在觸動較少，節奏相對由自己主導。</p>'}
+ var slow=r.aspects.filter(function(a){return ['木星','土星','天王星','海王星','冥王星'].indexOf(a.transit)>=0});
+ h+='<p><b>整體</b>：共 '+r.aspects.length+' 條行運相位，其中木星以外的慢行星相位 '+slow.length+' 條——慢行星走得慢、影響期以月到年計，通常是這段時間的主軸；日月水金火的相位來去較快，比較像日常的觸發點。</p>';
+ var top=r.aspects.slice(0,6);
+ h+='<p><b>最精確的相位</b>（象徵性詮釋）：</p><ul>';
+ top.forEach(function(a){
+  h+='<li><b>行運'+a.transit+a.name+'本命'+a.natal+'</b>（容許度差 '+a.orb.toFixed(1)+'°，'+(a.applying?'入相、正在靠近精確點':'出相、已過精確點')+'）：'+TRANSIT_THEME[a.transit]+'，觸動本命的'+NATAL_THEME[a.natal]+'；'+ASPECT_TONE[a.name]+'。</li>'});
+ h+='</ul>';
+ if(slow.length){
+  var s0=slow[0];
+  h+='<p><b>長期主軸</b>：最精確的慢行星相位是行運'+s0.transit+s0.name+'本命'+s0.natal+'（差 '+s0.orb.toFixed(1)+'°，'+(s0.applying?'入相':'出相')+'）。這類相位前後影響可達數月，適合用來回顧「這段時間反覆出現的主題」，而不是預測某一天的事件。</p>'}
+ return h}
+function copyText(r,v){
+ var lines=[];
+ lines.push('請依西洋占星行運解讀（回歸黃道，象徵性詮釋、娛樂參考，請勿斷言命運或事件）：');
+ lines.push('出生：'+v.year+'/'+v.month+'/'+v.day+' '+(v.unknownTime?'時間不詳':(v.hour+':'+pad(v.minute)))+'，'+v.placeName+'（'+v.lat+', '+v.lon+'），UTC'+(v.tz>=0?'+':'')+v.tz);
+ lines.push('行運時刻：'+v.trYear+'/'+v.trMonth+'/'+v.trDay+' '+pad(v.trHour)+':'+pad(v.trMinute)+'，UTC'+(v.trTz>=0?'+':'')+v.trTz);
+ if(v.unknownTime)lines.push('出生時間不詳，上升與天頂不列；本命月亮以正午估算。');
+ else lines.push('本命上升 ASC：'+signDeg(r.natal.asc)+'；本命天頂 MC：'+signDeg(r.natal.mc));
+ lines.push('本命行星：'+r.natal.planets.map(function(p){return p.name+' '+signDeg(p.lon)}).join('、'));
+ lines.push('行運天體：'+r.bodies.map(function(p){return p.name+' '+signDeg(p.lon)+(p.retro?'（逆行）':'')}).join('、'));
+ lines.push('行運對本命主要相位（容許度依行運天體分級：日月 8°、水金火 6°、木土 5°、天海冥 3°，六分減 2°）：');
+ if(r.aspects.length)r.aspects.forEach(function(a){
+  lines.push('行運'+a.transit+a.name+'本命'+a.natal+'（差 '+a.orb.toFixed(1)+'°，'+(a.applying?'入相':'出相')+'）')});
+ else lines.push('無');
+ return lines.join('\n')}
+var REC_KEY='transit-records-v1';
+function loadRecords(){try{var a=JSON.parse(localStorage.getItem(REC_KEY)||'[]');
+ return Array.isArray(a)?a:[]}catch(e){return[]}}
+function saveRecords(a){try{localStorage.setItem(REC_KEY,JSON.stringify(a));return true}catch(e){return false}}
+function renderRecords(){
+ var list=loadRecords(),box=$('record-list');
+ if(!list.length){box.innerHTML='<p class="note">尚無記錄。計算後會自動保存到這台裝置。</p>';return}
+ box.innerHTML=list.map(function(rec,i){
+  return '<div class="record"><b>'+esc(rec.name)+'</b><div class="meta">'+esc(rec.summary)+'</div>'+
+  '<div class="btnrow" style="margin-top:6px"><button type="button" class="small secondary" data-load="'+i+'" aria-label="載入記錄 '+(i+1)+'">載入</button>'+
+  '<button type="button" class="small secondary" data-del="'+i+'" aria-label="刪除記錄 '+(i+1)+'">刪除</button></div></div>'}).join('');
+ box.querySelectorAll('[data-del]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   var a=loadRecords();a.splice(Number(btn.getAttribute('data-del')),1);
+   saveRecords(a);renderRecords()})});
+ box.querySelectorAll('[data-load]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   var rec=loadRecords()[Number(btn.getAttribute('data-load'))];
+   if(!rec)return;fillInput(rec.input);calculate(false)})})}
+function fillInput(v){
+ $('in-year').value=v.year;$('in-month').value=v.month;$('in-day').value=v.day;
+ $('in-hour').value=v.hour;$('in-minute').value=v.minute;$('in-tz').value=v.tz;
+ $('in-unknown').checked=!!v.unknownTime;
+ $('in-hour').disabled=!!v.unknownTime;$('in-minute').disabled=!!v.unknownTime;
+ $('unknown-warn').classList.toggle('hidden',!v.unknownTime);
+ var idx=-1;CITIES.forEach(function(c,i){if(c[0]===v.placeName)idx=i});
+ if(idx>=0){placeSel.value=String(idx)}
+ else{placeSel.value='custom';$('in-lat').value=v.lat;$('in-lon').value=v.lon}
+ placeSel.dispatchEvent(new Event('change'));
+ $('tr-date').value=v.trYear+'-'+pad(v.trMonth)+'-'+pad(v.trDay);
+ $('tr-time').value=pad(v.trHour)+':'+pad(v.trMinute);
+ $('tr-tz').value=v.trTz}
+function calculate(save){
+ var rd=readInput();
+ if(!rd.ok){$('form-status').textContent='請修正標紅欄位';return}
+ $('form-status').textContent='';
+ var v=rd.value,r=computeAll(v);
+ lastResult=r;lastInput=v;
+ $('result').classList.remove('hidden');
+ var warns='';
+ if(v.unknownTime)warns+='<div class="warn">出生時間不詳：本命行星以正午估算，上升與天頂的相位不列；與本命月亮有關的相位只能當大方向。</div>';
+ $('result-warnings').innerHTML=warns;
+ $('transit-table').innerHTML='<tr><th>行運天體</th><th>星座度數</th><th>狀態</th><th>本命位置</th></tr>'+
+  r.bodies.map(function(p,i){
+   return '<tr><td>'+p.glyph+' '+p.name+'</td><td>'+signDeg(p.lon)+'</td><td>'+(p.retro?'<span class="tag">逆行 ℞</span>':'順行')+'</td><td>'+signDeg(r.natal.planets[i].lon)+'</td></tr>'}).join('')+
+  (v.unknownTime?'':'<tr><td>ASC 上升（本命）</td><td colspan="3">'+signDeg(r.natal.asc)+'</td></tr><tr><td>MC 天頂（本命）</td><td colspan="3">'+signDeg(r.natal.mc)+'</td></tr>');
+ $('aspect-table').innerHTML='<tr><th>相位</th><th>角度</th><th>容許度差</th><th>入相／出相</th></tr>'+
+  (r.aspects.length?r.aspects.map(function(a){
+   return '<tr><td>行運'+a.transit+' '+a.sym+' '+a.name+' 本命'+a.natal+'</td><td>'+a.angle+'°</td><td>'+a.orb.toFixed(1)+'°</td><td>'+(a.exact?'<span class="tag">精確</span>':a.applying?'<span class="tag blue">入相</span>':'出相')+'</td></tr>'}).join('')
+   :'<tr><td colspan="4">無主要相位（在此容許度內）</td></tr>');
+ $('reading').innerHTML=readingHTML(r,v);
+ $('copy-fallback').style.display='none';$('copy-status').textContent='';
+ if(save!==false){
+  var list=loadRecords();
+  var key=JSON.stringify(v);
+  if(!list.some(function(rec){return JSON.stringify(rec.input)===key})){
+   list.unshift({name:'出生 '+v.year+'/'+v.month+'/'+v.day+' '+v.placeName+'・行運 '+v.trYear+'/'+v.trMonth+'/'+v.trDay,input:v,
+    summary:'相位 '+r.aspects.length+' 條'+(r.aspects.length?'，最精確：行運'+r.aspects[0].transit+r.aspects[0].name+'本命'+r.aspects[0].natal+'（差 '+r.aspects[0].orb.toFixed(1)+'°）':'')+(v.unknownTime?'・出生時間不詳，上升與天頂不列':'')});
+   if(!saveRecords(list.slice(0,50)))$('result-warnings').innerHTML='<div class="warn" role="alert">這次沒有存成功，這個瀏覽器目前無法儲存紀錄。需要留底的話，請用下方的「複製行運文字給 AI 解析」。</div>'+warns}}
+ renderRecords();
+ $('result').scrollIntoView({behavior:'smooth',block:'start'})}
+$('transit-form').addEventListener('submit',function(ev){ev.preventDefault();calculate(true)});
+$('btn-copy').addEventListener('click',function(){
+ if(!lastResult)return;
+ var text=copyText(lastResult,lastInput);
+ function fallback(){var ta=$('copy-fallback');ta.value=text;ta.style.display='block';
+  ta.focus();ta.select();$('copy-status').textContent='自動複製不可用，請手動複製下方文字'}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){
+   $('copy-status').textContent='已複製';$('copy-fallback').style.display='none'},fallback)}
+ else fallback()});
+renderRecords();
+})();
+</script>
+</body>
+</html>
