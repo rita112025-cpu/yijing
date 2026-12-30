@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人類圖</title>
+<meta name="description" content="用出生日期時間計算人類圖：類型、策略、內在權威、人生角色、九大能量中心與啟動閘門。象徵性詮釋，娛樂參考。">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{--paper:#E9ECE3;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;max-width:680px;padding:36px 28px 72px}
+a.back{color:var(--indigo);text-decoration:none;font-size:14px}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin:10px 0 24px}
+.eyebrow{letter-spacing:.25em;font-size:12px;color:var(--cinnabar);text-transform:uppercase}
+h1{margin:6px 0;font-size:30px}h2{font-size:20px;margin:4px 0 8px}h3{font-size:17px;margin:18px 0 4px}
+.sub{color:var(--ink-soft);margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label{display:block;font-size:14px;color:var(--ink-soft);margin:10px 0 4px}
+input,select{width:100%;min-width:0;min-height:44px;padding:8px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:15px;color:var(--ink)}
+.check input{width:20px;min-height:20px}
+button{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:8px;min-height:44px;padding:8px 18px;font:inherit;font-size:16px;cursor:pointer;margin:14px 8px 0 0}
+button.secondary{background:transparent;color:var(--indigo)}
+button.small{padding:4px 12px;font-size:14px;margin:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--cinnabar);outline-offset:2px}
+.note{font-size:14px;color:var(--ink-soft)}
+.err{color:var(--cinnabar);font-size:15px;margin:10px 0 0}.err:empty{display:none}
+.warn{background:#FFF8F0;border:1px solid var(--cinnabar);border-radius:8px;padding:10px 14px;font-size:15px;margin:12px 0}
+.big{font-size:32px;font-weight:700;margin:14px 0 0;color:var(--cinnabar);letter-spacing:.06em}
+.kw{color:var(--ink-soft);margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0}
+.grid div{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:10px;text-align:center}
+.grid b{display:block;font-size:19px;color:var(--indigo);line-height:1.4}
+.grid span{font-size:13px;color:var(--ink-soft)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+th,td{border-bottom:1px solid var(--rule);padding:5px 6px;text-align:left}
+th{color:var(--ink-soft);font-weight:600}
+.pers{color:#1B2320;font-weight:600}.des{color:var(--cinnabar);font-weight:600}
+textarea{width:100%;height:170px;border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:14px;background:#fff;color:var(--ink)}
+.rec{border-bottom:1px solid var(--rule);padding:10px 0}
+.rec p{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}
+.rec button{margin-right:8px}
+svg.bodygraph{width:100%;max-width:420px;height:auto;display:block;margin:8px auto}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 回命理工具主站</a>
+<header>
+<div class="eyebrow">Human Design</div>
+<h1>人類圖</h1>
+<p class="sub">用出生日期時間算類型、策略、內在權威、人生角色與九大能量中心。象徵性詮釋，娛樂參考。</p>
+</header>
+
+<div class="card">
+<div class="two">
+<div><label for="date">西曆出生日期</label><input type="date" id="date" min="1900-01-01" max="2050-12-31"></div>
+<div><label for="time">出生時間（24 小時制）</label><input type="time" id="time"></div>
+</div>
+<div class="two">
+<div><label for="tz">時區偏移（小時，台灣 +8）</label><input type="number" id="tz" value="8" step="0.25" min="-12" max="14"></div>
+<div><label for="label">稱呼（選填，方便認紀錄）</label><input type="text" id="label" maxlength="30" autocomplete="off"></div>
+</div>
+<label class="check"><input type="checkbox" id="unknownTime"> 出生時間不詳</label>
+<p class="note">人類圖只用出生時刻（換算成世界時間），出生地點不影響結果，所以不用填地點。時間不詳時，本頁不計算類型與權威等結論，只給說明——因為差幾小時，月亮等行星就可能換閘門，結論可能完全不同。</p>
+<button id="calcBtn" type="button">計算</button>
+<p class="err" id="err" role="alert"></p>
+<div id="result" tabindex="-1"></div>
+</div>
+
+<div class="card">
+<h2>紀錄</h2>
+<p class="note">紀錄含出生日期時間，只存在這台裝置的瀏覽器。共用電腦上用完可以刪除。</p>
+<p class="err" id="recErr" role="alert"></p>
+<div id="records"></div>
+</div>
+
+<footer>
+<p><b>計算依據</b>：回歸黃道。64 閘門均分 360°，每閘門 5.625°、每爻 0.9375°，41 號閘門始於黃經 302°（水瓶座 2°），閘門依 Rave Mandala 固定序列排列。個性圖（黑色）取出生時刻，設計圖（紅色）取出生前太陽黃經退 88° 的時刻；兩邊各 13 個點（太陽、地球、月亮、南北交點、水星至冥王星）。行星位置為近似計算（JPL Keplerian 軌道根數，月亮用 Meeus 簡化級數，交點用真交點近似式），誤差通常在角分級，不影響閘門；但行星落在閘門或爻邊界附近時可能差一爻，頁面會警告。出生時間本身若有誤差，月亮每小時移動約 0.5°，影響比計算誤差大。</p>
+<p>人類圖（Human Design）由 Ra Uru Hu 於 1987 年創立。本頁閘門只標編號與本站自撰關鍵詞，解讀文字為本站自撰，非官方授權工具，與 Jovian Archive 及國際人類圖學校無關。本站內容為象徵性詮釋與文化參考，非事實或預測；重大醫療、投資與法律事項請另尋專業意見。紀錄只存在你瀏覽器的本機儲存，不會上傳。</p>
+</footer>
+</div>
+
+<script src="../data/record-guard.js" data-key="humandesign-records" data-type="array"></script>
+<script>
+/* 人類圖計算核心：閘門序列、通道表、類型/權威判定、行星近似位置。 */
+var HDCore=(function(){'use strict';
+var GATE_SEQ=[41,19,13,49,30,55,37,63,22,36,25,17,21,51,42,3,27,24,2,23,8,20,16,35,45,12,15,52,39,53,62,56,31,33,7,4,29,59,40,64,47,6,46,18,48,57,32,50,28,44,1,43,14,34,9,5,26,11,10,58,38,54,61,60];
+var CENTERS={
+ head:{name:'頭腦中心',gates:[64,61,63]},
+ ajna:{name:'邏輯中心',gates:[47,24,4,17,43,11]},
+ throat:{name:'喉嚨中心',gates:[62,23,56,35,12,45,33,8,31,20,16]},
+ g:{name:'G 中心（自我）',gates:[13,1,7,10,25,15,2,46]},
+ heart:{name:'意志力中心',gates:[51,21,26,40]},
+ solar:{name:'情緒中心',gates:[36,22,37,6,49,55,30]},
+ sacral:{name:'薦骨中心',gates:[34,5,14,29,59,9,3,42,27]},
+ spleen:{name:'脾中心（直覺）',gates:[48,57,44,50,32,28,18]},
+ root:{name:'根中心（壓力）',gates:[58,38,54,53,60,52,19,39,41]}};
+var GATE_CENTER={};Object.keys(CENTERS).forEach(function(c){CENTERS[c].gates.forEach(function(g){GATE_CENTER[g]=c})});
+var CHANNELS=[[64,47],[61,24],[63,4],[17,62],[43,23],[11,56],[1,8],[13,33],[7,31],[10,20],[2,14],[5,15],[29,46],[10,34],[10,57],[25,51],[21,45],[26,44],[40,37],[35,36],[12,22],[6,59],[49,19],[30,41],[55,39],[20,34],[20,57],[16,48],[27,50],[34,57],[3,60],[9,52],[42,53],[18,58],[28,38],[32,54]];
+var GATE_KW={1:'創意表達',2:'方向感',3:'新開始的秩序',4:'提問與解答',5:'固定節奏',6:'親密中的磨合',7:'帶領方向',8:'貢獻與示範',9:'專注細節',10:'做自己的行為',11:'想法與和諧',12:'謹慎的表達',13:'聆聽經驗',14:'資源與技能',15:'包容的節奏',16:'技能與熱情',17:'跟隨的意見',18:'修正與挑剔',19:'需求與靠近',20:'當下覺察',21:'掌控資源',22:'開放的表達',23:'簡化說明',24:'回歸與合理化',25:'純真與接納',26:'說服與滋養',27:'照顧他人',28:'為意義掙扎',29:'堅持投入',30:'渴望與感受',31:'影響與帶領',32:'持續與辨識',33:'退隱與回顧',34:'純粹的力量',35:'進展與經驗',36:'危機中的經驗',37:'家庭與連結',38:'對抗與奮鬥',39:'挑釁與情緒',40:'獨處與釋放',41:'渴望與想像',42:'成長與完成',43:'突破的洞見',44:'相遇與警覺',45:'聚集資源',46:'身體的決心',47:'困惑與領悟',48:'深度與足夠',49:'原則與變革',50:'價值與責任',51:'震撼與啟動',52:'靜止與專注',53:'開始與發展',54:'野心與驅力',55:'豐盛與情緒',56:'刺激與故事',57:'直覺的清晰',58:'喜悅與修正',59:'親密的連結',60:'接受限制',61:'內在真相',62:'細節與精確',63:'懷疑與求證',64:'未完成的困惑'};
+function norm360(x){x%=360;return x<0?x+360:x}
+function rad(d){return d*Math.PI/180}function deg(r){return r*180/Math.PI}
+function julianDay(y,m,d,ut){if(m<=2){y--;m+=12}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+ return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5+ut/24}
+function precession(T){return 1.396971*T+0.0003086*T*T}
+var ELEMENTS={
+'水星':[[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593],[0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081]],
+'金星':[[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255],[0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418]],
+'地球':[[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0],[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0]],
+'火星':[[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891],[0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343]],
+'木星':[[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909],[-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106]],
+'土星':[[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448],[-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]],
+'天王星':[[19.18916464,0.04725744,0.77263783,313.23810451,170.95427630,74.01692503],[-0.00196176,-0.00004397,-0.00242939,428.48202785,0.40805281,0.04240589]],
+'海王星':[[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574],[0.00026291,0.00005105,0.00035372,218.45945325,-0.32241464,-0.00508664]],
+'冥王星':[[39.48211675,0.24882730,17.14001206,238.92903833,224.06891629,110.30393684],[-0.00031596,0.00005170,0.00004818,145.20780515,-0.04062942,-0.01183482]]};
+function helio(name,T){var el=ELEMENTS[name][0],rt=ELEMENTS[name][1],p=[],i;
+ for(i=0;i<6;i++)p.push(el[i]+rt[i]*T);
+ var a=p[0],e=p[1],I=p[2],L=p[3],vp=p[4],Om=p[5],w=vp-Om,M=rad(norm360(L-vp));
+ var E=M+e*Math.sin(M);
+ for(i=0;i<50;i++){var dE=(M-(E-e*Math.sin(E)))/(1-e*Math.cos(E));E+=dE;if(Math.abs(dE)<1e-12)break}
+ var xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E);
+ var v=Math.atan2(yp,xp),r=Math.hypot(xp,yp),vw=v+rad(w),Or=rad(Om),Ir=rad(I);
+ return[r*(Math.cos(Or)*Math.cos(vw)-Math.sin(Or)*Math.sin(vw)*Math.cos(Ir)),
+        r*(Math.sin(Or)*Math.cos(vw)+Math.cos(Or)*Math.sin(vw)*Math.cos(Ir)),
+        r*(Math.sin(vw)*Math.sin(Ir))]}
+function planetLon(name,T){var earth=helio('地球',T),lon;
+ if(name==='太陽')lon=deg(Math.atan2(-earth[1],-earth[0]));
+ else{var p=helio(name,T);lon=deg(Math.atan2(p[1]-earth[1],p[0]-earth[0]))}
+ return norm360(lon+precession(T))}
+var MOON_TERMS=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1495],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,1,0,0,520],[1,0,-2,0,-487]];
+function moonArgs(T){
+ return{Lp:218.3164477+481267.88123421*T-0.0015786*T*T+T*T*T/538841-T*T*T*T/65194000,
+ D:297.8501921+445267.1114034*T-0.0018819*T*T+T*T*T/545868-T*T*T*T/113065000,
+ M:357.5291092+35999.0502909*T-0.0001536*T*T+T*T*T/24490000,
+ Mp:134.9633964+477198.8675055*T+0.0087414*T*T+T*T*T/69699-T*T*T*T/14712000,
+ F:93.2720950+483202.0175233*T-0.0036539*T*T-T*T*T/3526000+T*T*T*T/863310000,
+ Om:125.04452-1934.136261*T+0.0020708*T*T+T*T*T/450000}}
+function moonLon(T){var a=moonArgs(T),E=1-0.002516*T-0.0000074*T*T,sum=0,i,t;
+ for(i=0;i<MOON_TERMS.length;i++){t=MOON_TERMS[i];
+  sum+=t[4]*Math.pow(E,Math.abs(t[1]))*Math.sin(rad(t[0]*a.D+t[1]*a.M+t[2]*a.Mp+t[3]*a.F))}
+ sum+=3958*Math.sin(rad(119.75+131.849*T))+1962*Math.sin(rad(53.09+479264.29*T))+318*Math.sin(rad(313.45+481266.484*T));
+ return norm360(a.Lp+sum/1e6)}
+function trueNodeLon(T){var a=moonArgs(T);
+ var corr=-1.4979*Math.sin(rad(2*(a.D-a.F)))-0.1500*Math.sin(rad(a.Mp))
+  -0.1226*Math.sin(rad(2*a.D))+0.1176*Math.sin(rad(2*a.F))
+  -0.0801*Math.sin(rad(2*(a.Mp-a.F)));
+ return norm360(a.Om+corr)}
+var POINTS=['太陽','地球','月亮','北交點','南交點','水星','金星','火星','木星','土星','天王星','海王星','冥王星'];
+function lonAt(name,JD){var T=(JD-2451545)/36525;
+ if(name==='月亮')return moonLon(T);
+ if(name==='北交點')return trueNodeLon(T);
+ if(name==='南交點')return norm360(trueNodeLon(T)+180);
+ if(name==='地球')return norm360(planetLon('太陽',T)+180);
+ return planetLon(name,T)}
+function gateLine(lon){var x=norm360(lon-302);
+ var gi=Math.floor(x/5.625),rem=x-gi*5.625,line=Math.floor(rem/0.9375)+1;
+ var edge=Math.min(rem%0.9375,0.9375-(rem%0.9375));
+ return{gate:GATE_SEQ[gi],line:line,edge:edge}}
+function activations(JD){return POINTS.map(function(n){var lon=lonAt(n,JD),gl=gateLine(lon);
+ return{point:n,lon:lon,gate:gl.gate,line:gl.line,edge:gl.edge}})}
+function designJD(birthJD){var target=norm360(lonAt('太陽',birthJD)-88);
+ var jd=birthJD-88/0.9856,i;
+ for(i=0;i<30;i++){var diff=((lonAt('太陽',jd)-target+540)%360)-180;
+  jd-=diff/0.9856;if(Math.abs(diff)<1e-7)break}
+ return jd}
+function chart(birthJD){
+ var pers=activations(birthJD),des=activations(designJD(birthJD));
+ var activeP={},activeD={},active={};
+ pers.forEach(function(a){activeP[a.gate]=true;active[a.gate]=true});
+ des.forEach(function(a){activeD[a.gate]=true;active[a.gate]=true});
+ var channels=CHANNELS.filter(function(c){return active[c[0]]&&active[c[1]]});
+ var defined={},adj={};
+ Object.keys(CENTERS).forEach(function(c){adj[c]=[]});
+ channels.forEach(function(c){var a=GATE_CENTER[c[0]],b=GATE_CENTER[c[1]];
+  defined[a]=true;defined[b]=true;adj[a].push(b);adj[b].push(a)});
+ function connected(from,to){var seen={},q=[from];seen[from]=true;
+  while(q.length){var n=q.pop();if(n===to)return true;
+   adj[n].forEach(function(m){if(!seen[m]){seen[m]=true;q.push(m)}})}return false}
+ var motors=['sacral','solar','heart','root'];
+ var motorToThroat=!!defined.throat&&motors.some(function(m){return defined[m]&&connected(m,'throat')});
+ var type,strategy;
+ if(!Object.keys(defined).length){type='反映者';strategy='等一個月亮週期（約 28 天）再做重大決定'}
+ else if(defined.sacral&&motorToThroat){type='顯示生產者';strategy='先回應，再告知相關的人，然後行動'}
+ else if(defined.sacral){type='生產者';strategy='等待回應：對來到面前的事感受身體的肯定或否定'}
+ else if(motorToThroat){type='顯示者';strategy='行動前先告知會受影響的人'}
+ else{type='投射者';strategy='等待被看見與邀請，再給出引導'}
+ var authority;
+ if(type==='反映者')authority='月亮權威';
+ else if(defined.solar)authority='情緒權威';
+ else if(defined.sacral)authority='薦骨權威';
+ else if(defined.spleen)authority='脾權威（直覺）';
+ else if(defined.heart)authority='意志權威';
+ else if(defined.g&&defined.throat&&connected('g','throat'))authority='自我投射權威';
+ else authority='環境權威（心智）';
+ var profile=pers[0].line+'/'+des[0].line;
+ var seenC={},groups=0;
+ Object.keys(defined).forEach(function(c){if(seenC[c])return;groups++;
+  var q=[c];seenC[c]=true;while(q.length){var n=q.pop();
+   adj[n].forEach(function(m){if(defined[m]&&!seenC[m]){seenC[m]=true;q.push(m)}})}});
+ var definition=['無定義','單一定義','二分定義','三分定義','四分定義'][groups];
+ return{pers:pers,des:des,activeP:activeP,activeD:activeD,active:active,
+  channels:channels,defined:defined,type:type,strategy:strategy,
+  authority:authority,profile:profile,definition:definition,
+  cross:[pers[0].gate,pers[1].gate,des[0].gate,des[1].gate]}}
+return{GATE_SEQ:GATE_SEQ,CENTERS:CENTERS,GATE_CENTER:GATE_CENTER,CHANNELS:CHANNELS,
+ GATE_KW:GATE_KW,POINTS:POINTS,julianDay:julianDay,gateLine:gateLine,
+ lonAt:lonAt,designJD:designJD,chart:chart};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=HDCore;
+</script>
+<script>
+(function(){'use strict';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var TYPE_TEXT={
+'顯示者':'在這套系統裡，你被描述為能自己啟動事情的人，動力不需要等別人點頭。相對地，行動前先讓會受影響的人知道，可以少很多阻力。這不是要你壓抑衝動，而是把「告知」當成減少摩擦的工具。',
+'生產者':'在這套系統裡，你的能量被描述為適合回應而非硬啟動：事情來到面前時，身體的肯定或否定比腦中的分析更可靠。做有回應的事比較不耗竭；硬撐沒感覺的事，容易累積挫折感。',
+'顯示生產者':'在這套系統裡，你兼有生產者的回應能量和快速行動的通道：先確認身體有回應，再告知相關的人，就能多線進行、跳步驟。重點在順序——先回應，後告知，再衝刺。',
+'投射者':'在這套系統裡，你被描述為看得清系統與人如何運作的引導者，能量不適合長時間硬撐。被看見、被邀請時給的建議最有力量；沒被邀請就主動指導，容易感到不被領情。',
+'反映者':'在這套系統裡，你的九個中心都未定義，被描述為能映照環境與群體狀態的人。重大決定適合拉長時間、換不同環境感受，再下結論；環境對不對，對你的影響比一般人大。'};
+var AUTH_TEXT={
+'情緒權威':'情緒中心有定義，決定適合等情緒波走完一輪再下：高點和低點時都不急著承諾，等心情回到相對平穩、答案還站得住時再定。',
+'薦骨權威':'決定適合聽身體當下的回應：面對具體選項時，肚子裡的「嗯」或「嗯嗯」比反覆分析更準。把問題問成是非題，比較容易聽到回應。',
+'脾權威（直覺）':'決定適合聽當下安靜的直覺訊號，它通常只出現一次、不大聲、不重複。錯過了也不用自責，下次留意身體的第一反應。',
+'意志權威':'決定適合先問自己「我真的想要嗎、願意投入嗎」。意志力是有限資源，只答應真心想做的承諾，比較不會半途耗盡。',
+'自我投射權威':'決定適合說出來聽：找信任的人把選項講一遍，聽自己說話時的語氣與方向，答案常在說的過程中浮現。',
+'環境權威（心智）':'決定適合換環境、找人聊聊再感受：不同地點與對象會照出不同的面向，蒐集幾輪感受後再定，不必逼自己當場有答案。',
+'月亮權威':'決定適合等約一個月亮週期（28 天左右），在這段時間換環境、跟不同的人聊，感受自己對選項的反應如何變化，再下結論。'};
+var LINE_TEXT={1:'探究——先把基礎弄懂才安心',2:'自然天賦——有些能力不用刻意練，被看見時發揮',3:'嘗試學習——從試錯和經驗中學',4:'人際網絡——機會常經由認識的人而來',5:'實際解決——容易被期待拿出實用辦法',6:'長程榜樣——人生分階段，後段更能以身作則'};
+var CENTER_FILL={head:'#F2D16B',ajna:'#8FB573',throat:'#C08552',g:'#E9C46A',heart:'#D64545',solar:'#C19A6B',sacral:'#E76F51',spleen:'#9C8B7A',root:'#A26769'};
+var CENTER_POS={
+ head:{cx:180,cy:52,shape:'180,18 138,86 222,86'},
+ ajna:{cx:180,cy:122,shape:'138,96 222,96 180,156'},
+ throat:{cx:180,cy:198,shape:'146,172 214,172 214,226 146,226'},
+ g:{cx:180,cy:286,shape:'180,240 226,286 180,332 134,286'},
+ heart:{cx:268,cy:286,shape:'246,258 296,286 246,314'},
+ solar:{cx:300,cy:348,shape:'338,318 264,300 264,396'},
+ sacral:{cx:180,cy:376,shape:'146,348 214,348 214,404 146,404'},
+ spleen:{cx:60,cy:348,shape:'22,318 96,300 96,396'},
+ root:{cx:180,cy:446,shape:'146,420 214,420 214,472 146,472'}};
+function gatePos(gate){
+ var c=HDCore.GATE_CENTER[gate],gates=HDCore.CENTERS[c].gates,i=gates.indexOf(gate);
+ var cols=gates.length>8?4:(gates.length>5?3:2);
+ var rows=Math.ceil(gates.length/cols),col=i%cols,row=Math.floor(i/cols);
+ var p=CENTER_POS[c];
+ return{x:p.cx+(col-(cols-1)/2)*17,y:p.cy+(row-(rows-1)/2)*16+8};
+}
+function bodygraph(c){
+ var s='<svg class="bodygraph" viewBox="0 0 360 490" role="img" aria-label="人類圖 Bodygraph，'+esc(c.type)+'，已定義中心：'+
+  Object.keys(c.defined).map(function(k){return HDCore.CENTERS[k].name}).join('、')+'">';
+ HDCore.CHANNELS.forEach(function(ch){
+  var a=gatePos(ch[0]),b=gatePos(ch[1]);
+  var on=c.active[ch[0]]&&c.active[ch[1]];
+  if(!on){s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#C3CABB" stroke-width="2"/>';return}
+  var mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  function col(g){return c.activeP[g]&&c.activeD[g]?'#7A4A3A':(c.activeP[g]?'#1B2320':'#B23A2E')}
+  s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+mx+'" y2="'+my+'" stroke="'+col(ch[0])+'" stroke-width="5" stroke-linecap="round"/>';
+  s+='<line x1="'+mx+'" y1="'+my+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+col(ch[1])+'" stroke-width="5" stroke-linecap="round"/>';
+ });
+ Object.keys(HDCore.CENTERS).forEach(function(k){
+  var p=CENTER_POS[k],fill=c.defined[k]?CENTER_FILL[k]:'#FFFFFF';
+  s+='<polygon points="'+p.shape+'" fill="'+fill+'" stroke="#5A6660" stroke-width="1.5"/>';
+  s+='<text x="'+p.cx+'" y="'+(p.cy-14)+'" text-anchor="middle" font-size="11" fill="#1B2320">'+esc(HDCore.CENTERS[k].name.replace(/（.*）/,''))+'</text>';
+  HDCore.CENTERS[k].gates.forEach(function(g){
+   var gp=gatePos(g),on=c.active[g];
+   if(on)s+='<circle cx="'+gp.x+'" cy="'+(gp.y-3)+'" r="8" fill="'+(c.activeP[g]&&c.activeD[g]?'#7A4A3A':(c.activeP[g]?'#1B2320':'#B23A2E'))+'"/>';
+   s+='<text x="'+gp.x+'" y="'+gp.y+'" text-anchor="middle" font-size="9" fill="'+(on?'#FFFFFF':'#8A948E')+'">'+g+'</text>';
+  });
+ });
+ s+='</svg>';
+ s+='<p class="note" style="text-align:center">彩色中心＝已定義，白色＝未定義。閘門底色：<span class="pers">黑色＝個性（出生時刻）</span>、<span class="des">紅色＝設計（出生前太陽退 88°）</span>、棕色＝兩邊都有。</p>';
+ return s;
+}
+function actTable(c){
+ var rows=HDCore.POINTS.map(function(n,i){
+  var d=c.des[i],p=c.pers[i];
+  return '<tr><td>'+n+'</td><td class="des">'+d.gate+'.'+d.line+'</td><td class="pers">'+p.gate+'.'+p.line+'</td><td>'+esc(HDCore.GATE_KW[p.gate])+'</td></tr>';
+ }).join('');
+ return '<table><tr><th>行星點</th><th>設計（紅）</th><th>個性（黑）</th><th>個性閘門關鍵詞（自撰）</th></tr>'+rows+'</table>';
+}
+var last=null,lastInput=null;
+function copyText(c,input){
+ var lines=['【人類圖 Human Design】','出生：'+input.date+' '+input.time+'（時區偏移 '+input.tz+' 小時）',
+ '類型：'+c.type,'策略：'+c.strategy,'內在權威：'+c.authority,
+ '人生角色：'+c.profile+'（'+LINE_TEXT[c.profile[0]]+'／'+LINE_TEXT[c.profile[2]]+'）',
+ '定義：'+c.definition,
+ '已定義中心：'+(Object.keys(c.defined).map(function(k){return HDCore.CENTERS[k].name}).join('、')||'無'),
+ '通道：'+(c.channels.map(function(ch){return ch.join('-')}).join('、')||'無'),
+ '十字閘門（個性太陽/地球｜設計太陽/地球）：'+c.cross[0]+'/'+c.cross[1]+'｜'+c.cross[2]+'/'+c.cross[3],
+ '啟動閘門（設計.爻／個性.爻）：'];
+ HDCore.POINTS.forEach(function(n,i){lines.push(n+'：'+c.des[i].gate+'.'+c.des[i].line+'／'+c.pers[i].gate+'.'+c.pers[i].line)});
+ lines.push('','請依人類圖系統象徵性解讀以上結果，說明類型、權威、角色與已定義中心如何互相配合，並給出可實際嘗試的建議。此為象徵性詮釋、娛樂參考，非事實或預測。');
+ return lines.join('\n');
+}
+function render(c,input){
+ last=c;lastInput=input;
+ var boundary=[];
+ [['個性',c.pers],['設計',c.des]].forEach(function(pair){
+  pair[1].forEach(function(a){if(a.edge<0.1)boundary.push(pair[0]+a.point+'（'+a.gate+'.'+a.line+'，距邊界 '+(a.edge*60).toFixed(0)+' 角分）')});
+ });
+ var html='<p class="big">'+esc(c.type)+'</p><p class="kw">策略：'+esc(c.strategy)+'</p>';
+ html+='<div class="grid">'+
+  '<div><span>內在權威</span><b>'+esc(c.authority)+'</b></div>'+
+  '<div><span>人生角色</span><b>'+esc(c.profile)+'</b></div>'+
+  '<div><span>定義</span><b>'+esc(c.definition)+'</b></div>'+
+  '<div><span>十字閘門</span><b>'+c.cross[0]+'/'+c.cross[1]+'｜'+c.cross[2]+'/'+c.cross[3]+'</b></div></div>';
+ if(boundary.length)html+='<div class="warn">邊界提醒：'+esc(boundary.join('、'))+' 落在爻邊界附近，近似計算或出生時間誤差可能讓它差一爻，解讀時保留彈性。</div>';
+ html+=bodygraph(c);
+ html+='<h3>白話解讀（本站自撰）</h3><p>'+esc(TYPE_TEXT[c.type])+'</p><p>'+esc(AUTH_TEXT[c.authority])+'</p>';
+ var lp=c.profile.split('/');
+ html+='<p>人生角色 '+esc(c.profile)+'：個性面是「'+esc(LINE_TEXT[lp[0]])+'」，設計面是「'+esc(LINE_TEXT[lp[1]])+'」。前者比較像你自己意識到的做事方式，後者比較像別人眼中、或身體自然呈現的樣子。</p>';
+ html+='<h3>已定義中心與通道</h3><p>已定義：'+(Object.keys(c.defined).map(function(k){return esc(HDCore.CENTERS[k].name)}).join('、')||'無（九個中心全未定義）')+
+  '<br>通道：'+(c.channels.map(function(ch){return ch.join('-')+'（'+esc(HDCore.GATE_KW[ch[0]])+'／'+esc(HDCore.GATE_KW[ch[1]])+'）'}).join('、')||'無')+'</p>';
+ html+='<h3>啟動閘門</h3>'+actTable(c);
+ html+='<button id="copyBtn" type="button">複製給 AI 解析</button><button id="saveBtn" type="button" class="secondary">存成紀錄</button>';
+ html+='<p class="note" id="copyMsg" role="status"></p><div id="copyFallback"></div>';
+ $('result').innerHTML=html;
+ $('copyBtn').addEventListener('click',function(){
+  var text=copyText(last,lastInput);
+  function manual(){$('copyFallback').innerHTML='<label for="copyArea">自動複製失敗，請手動複製下方文字</label><textarea id="copyArea" readonly></textarea>';
+   var ta=$('copyArea');ta.value=text;ta.focus();ta.select();
+   $('copyMsg').textContent='請手動複製下方文字。';}
+  function ok(){$('copyMsg').textContent='已複製，可以貼給 AI 解析。';}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,manual);
+  else manual();
+ });
+ $('saveBtn').addEventListener('click',function(){saveRecord(input,c)});
+}
+var KEY='humandesign-records';
+function loadRecords(){try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');
+ if(!Array.isArray(v))return[];
+ var ok=v.filter(function(r){return r&&typeof r==='object'&&r.date&&r.time});
+ if(ok.length<v.length&&window.RecordGuard)RecordGuard.backup();
+ return ok}catch(e){return[]}}
+function saveRecord(input,c){
+ var recs=loadRecords();
+ recs.unshift({label:input.label,date:input.date,time:input.time,tz:input.tz,
+  type:c.type,authority:c.authority,profile:c.profile,at:Date.now()});
+ try{localStorage.setItem(KEY,JSON.stringify(recs.slice(0,100)));
+  $('copyMsg').textContent='已存成紀錄（只存在這台裝置）。';renderRecords();
+ }catch(e){$('recErr').textContent='紀錄儲存失敗，可能是瀏覽器空間不足或原始紀錄損壞待保護。';}
+}
+function renderRecords(){
+ var recs=loadRecords(),box=$('records');
+ if(!recs.length){box.innerHTML='<p class="note">尚無紀錄。</p>';return}
+ box.innerHTML=recs.map(function(r,i){
+  return '<div class="rec"><p><b>'+esc(r.label||'未命名')+'</b>　'+esc(r.date)+' '+esc(r.time)+'（'+esc(r.tz)+'）<br>'+
+  esc(r.type||'')+'・'+esc(r.authority||'')+'・角色 '+esc(r.profile||'')+'</p>'+
+  '<button type="button" class="small secondary" data-load="'+i+'">載入重算</button>'+
+  '<button type="button" class="small secondary" data-del="'+i+'">刪除</button></div>';
+ }).join('');
+ box.querySelectorAll('[data-load]').forEach(function(b){b.addEventListener('click',function(){
+  var r=recs[+b.dataset.load];$('date').value=r.date;$('time').value=r.time;$('tz').value=r.tz;
+  $('label').value=r.label||'';$('unknownTime').checked=false;calculate();})});
+ box.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){
+  var all=loadRecords();all.splice(+b.dataset.del,1);
+  try{localStorage.setItem(KEY,JSON.stringify(all))}catch(e){}
+  renderRecords();})});
+}
+function calculate(){
+ $('err').textContent='';
+ var date=$('date').value,time=$('time').value,tz=parseFloat($('tz').value);
+ if(!date){$('err').textContent='請先填出生日期。';return}
+ var parts=date.split('-').map(Number);
+ if(parts[0]<1900||parts[0]>2050){$('err').textContent='本頁計算範圍為 1900–2050 年。';return}
+ if($('unknownTime').checked||!time){
+  last=null;lastInput=null;
+  $('result').innerHTML='<div class="warn">出生時間不詳：本頁不計算類型、權威、角色與中心定義。'+
+  '人類圖的設計圖取出生前約三個月，月亮每小時移動約 0.5°，差幾小時就可能換閘門、甚至換類型；'+
+  '用中午硬算出的結果可能完全不同，所以這裡不給結論。'+
+  '如果能查到出生時間（出生證明、戶籍登記或家人記憶的時辰），填入後即可計算；只知道時辰也可以先用該時辰中間的時間試算，並留意邊界提醒。</div>';
+  return;
+ }
+ if(isNaN(tz)||tz<-12||tz>14){$('err').textContent='時區偏移請填 -12 到 14 之間的數字（台灣為 8）。';return}
+ var tp=time.split(':').map(Number);
+ var ut=tp[0]+tp[1]/60-tz;
+ var jd=HDCore.julianDay(parts[0],parts[1],parts[2],ut);
+ var c=HDCore.chart(jd);
+ render(c,{date:date,time:time,tz:tz,label:$('label').value.trim()});
+ $('result').focus();
+}
+$('calcBtn').addEventListener('click',calculate);
+renderRecords();
+})();
+</script>
+</body>
+</html>
