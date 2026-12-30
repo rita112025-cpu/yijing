@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<!--
+  牌陣紀錄與解讀輔助工具（單一檔案、不連網）
+
+  資料結構（localStorage 鍵：spread-journal；匯出的 JSON 相同，另加 exportedAt）
+  {
+    "app": "spread-journal",
+    "version": 1,                         資料格式版本，日後改格式時用來辨認
+    "records": [{
+      "id": "…",                          唯一編號，匯入合併時用來比對同一筆
+      "createdAt": "ISO 時間（UTC）",
+      "updatedAt": "ISO 時間（UTC）",     合併時，同一筆以較新的為準
+      "date": "YYYY-MM-DD",               占卜日期（你所在地的日期）
+      "system": "thoth | lenormand",
+      "spread": "thoth-1 | thoth-3 | thoth-5-cross | lenormand-3-line | lenormand-5-line | lenormand-9-box",
+      "category": "work | money | relationship | decision | daily",
+      "question": "文字",
+      "cards": [{ "name": "牌名", "note": "關鍵字／位置備註" }],   依位置 1、2、3… 排列
+      "overall": "整體重點／牌組連動",
+      "advice": "行動建議",
+      "tags": ["標籤"],
+      "status": "pending | missed | partial | confirmed",   待驗證、未應驗、部分應驗、已應驗
+      "feedback": "事後結果回饋"
+    }]
+  }
+  其他鍵：spread-journal.draft（還沒儲存的表單）、spread-journal.damaged.*（讀不懂時留下的原始內容）
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>牌陣紀錄</title>
+<meta name="description" content="牌陣紀錄：記下 Thoth 塔羅與雷諾曼牌陣、解讀和行動建議，事後回來填結果，可複製為 Markdown 或備份 JSON。象徵性詮釋，文化參考。">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0e;--panel:#141416;--field:#19191b;--line:#2c2c30;--line2:#4a4a50;--ink:#ecebe8;--dim:#a3a29e;--bad:#eb9484;
+  font-size:16px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0}
+h1{font-size:20px;font-weight:600;line-height:1.3}
+h2{font-size:22px;font-weight:600;line-height:1.35}
+h3,legend,.lab{font-size:14px;font-weight:500;color:var(--dim);line-height:1.5}
+legend,.lab{display:block;margin-bottom:6px}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px;padding-top:10px}
+a.home{flex:0 0 100%;color:var(--dim);text-decoration:none;font-size:15px;min-height:32px;display:flex;align-items:center}
+a.home:hover{color:var(--ink)}
+nav{display:flex;gap:24px}
+nav button{background:none;border:0;border-bottom:2px solid transparent;padding:0;min-height:48px;color:var(--dim);cursor:pointer;white-space:nowrap}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+main.wrap{padding-top:28px;padding-bottom:56px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:18px 0 32px}
+
+.btn{background:transparent;border:1px solid var(--line2);border-radius:6px;min-height:44px;padding:8px 18px;cursor:pointer;line-height:1.4}
+.btn:hover{border-color:var(--dim)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:#0d0d0e;font-weight:600}
+.btn.main:hover{background:#fff}
+.btn.risk{color:var(--bad);border-color:#6b423b}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+input:not([type=radio]):not([type=file]),textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:44px}
+textarea{resize:vertical;line-height:1.6;display:block}
+::placeholder{color:#7d7c79;opacity:1}
+input:focus,textarea:focus,select:focus{border-color:var(--dim)}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative;flex:1 1 auto;display:flex}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg input+span{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;color:var(--dim);white-space:nowrap}
+.seg input:hover+span{border-color:var(--line2)}
+.seg input:checked+span{border-color:var(--ink);color:var(--ink);background:#222225}
+.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 新增表單 */
+.form{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px 48px;align-items:start}
+.stackv{display:grid;gap:22px}
+.editing{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border:1px solid var(--line2);border-radius:6px;padding:10px 14px;margin-bottom:24px}
+.editing p{flex:1 1 220px}
+.hint{color:var(--dim);font-size:14px}
+
+/* 牌陣 */
+.spread{display:grid;gap:12px;grid-template-columns:repeat(var(--c),minmax(0,1fr));max-width:var(--w)}
+.cell{border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;min-height:176px}
+.cell.mid{border-color:var(--line2)}
+.cell .pos{display:flex;justify-content:space-between;gap:6px;padding:8px 12px 0;color:var(--dim);font-size:13px;white-space:nowrap}
+.cell textarea{background:transparent;border:0;border-radius:0;resize:none;overflow:hidden;padding:8px 12px}
+.cell textarea:focus{outline:2px solid var(--dim);outline-offset:-2px;border-radius:6px}
+.cell .nm{font-size:18px;font-weight:600;line-height:1.4}
+.cell .nt{flex:1 0 auto;border-top:1px solid var(--line)}
+.cell .r-nm{padding:8px 12px 10px;font-size:18px;font-weight:600;line-height:1.4}
+.cell .r-nm small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.cell .r-nt{border-top:1px solid var(--line);padding:10px 12px;flex:1;white-space:pre-wrap;font-size:15px}
+.none{color:#7d7c79;font-weight:400}
+
+#sug{position:absolute;z-index:20;background:#1f1f22;border:1px solid var(--line2);border-radius:8px;max-height:264px;overflow-y:auto;padding:4px;box-shadow:0 10px 30px #000a}
+#sug div{padding:9px 10px;border-radius:5px;cursor:pointer;display:flex;gap:10px;justify-content:space-between;line-height:1.4}
+#sug div small{color:var(--dim);font-size:13px;text-align:right}
+#sug div[aria-selected=true],#sug div:hover{background:#34343a}
+
+/* 歷史 */
+.hist{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:32px 48px;align-items:start}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.filters .full{grid-column:span 2}
+.list{list-style:none;border-top:1px solid var(--line)}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 12px;cursor:pointer}
+.list button:hover{background:var(--panel)}
+.list button[aria-current=true]{background:#1f1f22}
+.list .q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
+.list .m{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:var(--dim)}
+.list .cs{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.dot{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.dot.missed{background:linear-gradient(135deg,transparent 40%,currentColor 40%,currentColor 60%,transparent 60%)}
+.dot.partial{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.dot.confirmed{background:currentColor}
+.detail{display:grid;gap:26px}
+.detail .txt{white-space:pre-wrap;max-width:68ch}
+.detail h3{margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags li{list-style:none;border:1px solid var(--line);border-radius:4px;padding:2px 9px;font-size:14px;color:var(--dim)}
+.follow{border:1px solid var(--line2);border-radius:8px;padding:18px;display:grid;gap:16px}
+.back{display:none}
+.empty{color:var(--dim);padding:28px 0;max-width:48ch}
+
+/* 備份 */
+.bak{display:grid;gap:36px;max-width:720px}
+.bak section{display:grid;gap:12px;justify-items:start}
+.bak details{width:100%}
+.bak summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--dim)}
+.bak details>div{display:grid;gap:12px;padding-top:8px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+
+.banner{border:1px solid #6b423b;border-radius:8px;padding:16px 18px;margin-bottom:24px;display:grid;gap:12px}
+.banner b{color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 32px));background:#26262a;border:1px solid var(--line2);border-radius:8px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;z-index:30;box-shadow:0 10px 30px #000a}
+#toast.bad{border-color:var(--bad)}
+#toast button{background:none;border:0;min-width:44px;min-height:36px;color:var(--dim);cursor:pointer}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:22px;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+dialog::backdrop{background:#000b}
+dialog .body{white-space:pre-wrap;margin:10px 0 18px;color:#d3d2ce}
+dialog h2{font-size:19px}
+dialog textarea{min-height:200px;margin-bottom:16px;font-size:16px}
+
+@media(max-width:1000px){
+  .seg.four label{flex-basis:40%}
+}
+@media(max-width:860px){
+  .form,.hist{grid-template-columns:minmax(0,1fr)}
+  .hist.open .side{display:none}
+  .hist:not(.open) #detail{display:none}
+  .back{display:inline-block;justify-self:start}
+}
+@media(max-width:560px){
+  main.wrap{padding-top:20px}
+  .spread{gap:6px}
+  .cell{min-height:150px}
+  .cell .pos{padding:6px 8px 0}
+  .cell textarea,.cell .r-nm,.cell .r-nt{padding-left:8px;padding-right:8px}
+  .cell .nm,.cell .r-nm{font-size:16px}
+  .spread.line5{grid-template-columns:minmax(0,1fr)}
+  .spread.line5 .cell{min-height:0;display:grid;grid-template-columns:52px minmax(0,2fr) minmax(0,3fr)}
+  .spread.line5 .pos{flex-direction:column;justify-content:flex-start;gap:0;padding:8px 0 8px 10px}
+  .spread.line5 .nt,.spread.line5 .r-nt{min-height:100%;border-top:0;border-left:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="home" href="../">← 回命理工具主站</a>
+  <h1>牌陣紀錄</h1>
+  <nav aria-label="主要頁面">
+    <button type="button" data-view="new">新增紀錄</button>
+    <button type="button" data-view="hist">歷史紀錄 <span id="count"></span></button>
+    <button type="button" data-view="bak">備份</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <section id="v-new" aria-label="新增紀錄">
+    <div class="editing" id="editing" hidden><p>正在修改 <span id="editName"></span></p><button type="button" class="btn" id="cancelEdit">取消修改</button></div>
+    <div class="form" id="form">
+      <div class="stackv">
+        <div><label class="lab" for="f-date">日期</label><input type="date" id="f-date" required></div>
+        <fieldset><legend>占卜系統</legend><div class="seg" id="s-system"></div></fieldset>
+        <fieldset><legend>牌陣類型</legend><div class="seg" id="s-spread"></div></fieldset>
+        <fieldset><legend>問題分類</legend><div class="seg" id="s-category"></div></fieldset>
+        <div><label class="lab" for="f-question">問題描述</label><textarea id="f-question" rows="4" placeholder="想釐清的事、背景、時間範圍"></textarea></div>
+      </div>
+      <div class="stackv">
+        <div>
+          <div class="spread" id="spread" role="group" aria-label="牌陣"></div>
+          <p class="hint" id="deckHint" style="margin-top:10px"></p>
+        </div>
+        <div><label class="lab" for="f-overall">整體重點／牌組連動</label><textarea id="f-overall" rows="5"></textarea></div>
+        <div><label class="lab" for="f-advice">行動建議</label><textarea id="f-advice" rows="3" placeholder="接下來可以做的一件具體的事"></textarea></div>
+        <div><label class="lab" for="f-tags">自訂標籤（用逗號分隔）</label><input id="f-tags" autocomplete="off" placeholder="例如：面試, 第一季"></div>
+        <div class="row"><button type="button" class="btn main" id="save">儲存紀錄</button><button type="button" class="btn" id="clear">清空表單</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-hist" aria-label="歷史紀錄" hidden>
+    <div class="hist" id="hist">
+      <div class="side">
+        <div class="filters">
+          <div class="full"><label class="lab" for="q">關鍵字</label><input type="search" id="q" autocomplete="off" placeholder="問題、牌名、解讀、標籤、回饋"></div>
+          <div><label class="lab" for="q-system">系統</label><select id="q-system"></select></div>
+          <div><label class="lab" for="q-category">分類</label><select id="q-category"></select></div>
+        </div>
+        <p class="hint" id="found" role="status" tabindex="-1" style="margin-bottom:8px"></p>
+        <ul class="list" id="list"></ul>
+      </div>
+      <div id="detail"></div>
+    </div>
+  </section>
+
+  <section id="v-bak" aria-label="備份" hidden>
+    <div class="bak">
+      <section>
+        <h2>備份與還原</h2>
+        <p>紀錄只存在這個瀏覽器裡，不會上傳。清除瀏覽資料會一起刪掉，換瀏覽器或換裝置也看不到。請定期匯出備份。</p>
+        <p class="hint">如果你也用下載到電腦的單機檔，兩邊的紀錄是分開的。要搬過來，請在單機檔匯出，再到這裡匯入。</p>
+      </section>
+      <section>
+        <h3>匯出</h3>
+        <button type="button" class="btn main" id="export">匯出 JSON 備份</button>
+        <p class="hint" id="exportInfo"></p>
+      </section>
+      <section>
+        <h3>匯入</h3>
+        <button type="button" class="btn" id="import">匯入 JSON 還原</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <p class="hint">會先檢查檔案，告訴你會新增或取代幾筆，你選好才動到現有紀錄。</p>
+      </section>
+      <section>
+        <details><summary>不能下載或選檔案時，改用文字</summary><div>
+          <div class="row"><button type="button" class="btn" id="copyJson">複製全部 JSON</button></div>
+          <label class="lab" for="paste" style="margin:8px 0 0">貼上備份的 JSON 文字</label>
+          <textarea id="paste" rows="5" spellcheck="false"></textarea>
+          <div class="row"><button type="button" class="btn" id="importPaste">檢查並匯入</button></div>
+        </div></details>
+      </section>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">這是記錄和反思用的工具。牌義屬於象徵性的解讀，不代表事情一定會發生。</div></footer>
+
+<div id="sug" role="listbox" aria-label="建議牌名" hidden></div>
+<div id="toast" hidden><span role="status" id="toastText"></span><button type="button" aria-label="關閉訊息">關閉</button></div>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><div class="body" id="dlgB"></div><textarea id="dlgX" readonly hidden aria-label="要複製的文字"></textarea><div class="row" id="dlgA"></div></dialog>
+
+<script>
+"use strict";
+{
+/* ───────── 固定資料 ───────── */
+const APP = "spread-journal", VERSION = 1, KEY = "spread-journal", DRAFT = KEY + ".draft";
+
+const SYSTEMS = { thoth: "Thoth 塔羅", lenormand: "雷諾曼 Lenormand" };
+const CATEGORIES = { work: "工作", money: "財運", relationship: "關係", decision: "決策", daily: "日常" };
+const STATUSES = { pending: "待驗證", missed: "未應驗", partial: "部分應驗", confirmed: "已應驗" };
+
+// cells: [位置名稱, 列, 欄]，順序就是第 1、2、3… 張
+const SPREADS = {
+  "thoth-1":          { system: "thoth", name: "單張", cols: 1, width: 260, cells: [["單張", 1, 1]] },
+  "thoth-3":          { system: "thoth", name: "三張", cols: 3, width: 760, cells: [["左", 1, 1], ["中", 1, 2], ["右", 1, 3]] },
+  "thoth-5-cross":    { system: "thoth", name: "五張十字", cols: 3, width: 760, mid: 0, cells: [["中央", 2, 2], ["左", 2, 1], ["右", 2, 3], ["上", 1, 2], ["下", 3, 2]] },
+  "lenormand-3-line": { system: "lenormand", name: "三張線性", cols: 3, width: 760, cells: [["左", 1, 1], ["中", 1, 2], ["右", 1, 3]] },
+  "lenormand-5-line": { system: "lenormand", name: "五張線性", cols: 5, width: 1000, mid: 2, line5: true, cells: [["左二", 1, 1], ["左一", 1, 2], ["中央", 1, 3], ["右一", 1, 4], ["右二", 1, 5]] },
+  "lenormand-9-box":  { system: "lenormand", name: "3x3 九宮格", cols: 3, width: 760, mid: 4, cells: [["左上", 1, 1], ["中上", 1, 2], ["右上", 1, 3], ["左中", 2, 1], ["中心", 2, 2], ["右中", 2, 3], ["左下", 3, 1], ["中下", 3, 2], ["右下", 3, 3]] },
+};
+const spreadsOf = s => Object.keys(SPREADS).filter(k => SPREADS[k].system === s);
+
+// 牌名建議：[編號, 中文, 英文]
+const DECKS = { thoth: [], lenormand: [] };
+"愚者 The Fool|魔法師 The Magus|女祭司 The Priestess|皇后 The Empress|皇帝 The Emperor|教皇 The Hierophant|戀人 The Lovers|戰車 The Chariot|調節 Adjustment|隱者 The Hermit|命運 Fortune|慾望 Lust|倒吊人 The Hanged Man|死神 Death|藝術 Art|惡魔 The Devil|塔 The Tower|星星 The Star|月亮 The Moon|太陽 The Sun|新紀元 The Aeon|宇宙 The Universe"
+  .split("|").forEach((s, i) => { const [zh, ...en] = s.split(" "); DECKS.thoth.push([String(i), zh, en.join(" ")]); });
+const NUM = "二三四五六七八九十";
+[["權杖", "Wands", "統御 Dominion|美德 Virtue|完成 Completion|競爭 Strife|致勝 Victory|勇氣 Valour|迅捷 Swiftness|力量 Strength|壓迫 Oppression"],
+ ["聖杯", "Cups", "愛 Love|豐盛 Abundance|奢華 Luxury|失望 Disappointment|享樂 Pleasure|沉淪 Debauch|怠惰 Indolence|快樂 Happiness|滿足 Satiety"],
+ ["寶劍", "Swords", "寧靜 Peace|悲傷 Sorrow|休戰 Truce|擊潰 Defeat|科學 Science|徒勞 Futility|阻礙 Interference|殘虐 Cruelty|淪亡 Ruin"],
+ ["圓盤", "Disks", "變易 Change|工作 Works|能力 Power|憂慮 Worry|成功 Success|失敗 Failure|謹慎 Prudence|獲益 Gain|財富 Wealth"]]
+  .forEach(([zh, en, pips]) => {
+    DECKS.thoth.push(["", zh + "王牌", "Ace of " + en]);
+    pips.split("|").forEach((p, i) => { const [a, b] = p.split(" "); DECKS.thoth.push(["", `${zh}${NUM[i]} ${a}`, `${i + 2} of ${en}, ${b}`]); });
+    [["公主", "Princess"], ["王子", "Prince"], ["皇后", "Queen"], ["騎士", "Knight"]].forEach(([a, b]) => DECKS.thoth.push(["", zh + a, `${b} of ${en}`]));
+  });
+"騎士 Rider|幸運草 Clover|船 Ship|房子 House|樹 Tree|雲 Clouds|蛇 Snake|棺材 Coffin|花束 Bouquet|鐮刀 Scythe|鞭子 Whip|鳥 Birds|小孩 Child|狐狸 Fox|熊 Bear|星星 Stars|鸛 Stork|狗 Dog|塔 Tower|花園 Garden|山 Mountain|十字路口 Crossroads|老鼠 Mice|心 Heart|戒指 Ring|書 Book|信 Letter|男人 Man|女人 Woman|百合 Lily|太陽 Sun|月亮 Moon|鑰匙 Key|魚 Fish|錨 Anchor|十字架 Cross"
+  .split("|").forEach((s, i) => { const [zh, en] = s.split(" "); DECKS.lenormand.push([String(i + 1), zh, en]); });
+const english = (system, name) => (DECKS[system].find(c => c[1] === name.trim()) || [])[2] || "";
+
+const HINTS = {
+  thoth: ["不使用逆位。打中文、英文或編號會出現建議牌名，也可以自己寫。", "主要訊息是什麼？火、水、風、土哪一種多、哪一種少，彼此增強還是削弱？"],
+  lenormand: ["打中文、英文或編號會出現建議牌名，也可以自己寫。", "相鄰的牌怎麼配對？例如「騎士＋信」連起來在說什麼？"],
+};
+
+/* ───────── 小工具 ───────── */
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null && k !== false)); return n; };
+const pad = n => String(n).padStart(2, "0");
+const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const isDate = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); if (!m) return false; const d = new Date(+m[1], m[2] - 1, +m[3]); return d.getMonth() === m[2] - 1 && d.getDate() === +m[3]; };
+const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const norm = s => s.normalize("NFKC").toLowerCase();
+const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+const grow = t => { t.style.flex = "none"; t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; t.style.flex = ""; };
+
+let toastTimer;
+function say(text, bad) {
+  clearTimeout(toastTimer);
+  $("toastText").textContent = text; $("toast").className = bad ? "bad" : ""; ($("dlg").open ? $("dlg") : document.body).append($("toast")); $("toast").hidden = false;
+  if (!bad) toastTimer = setTimeout(() => { $("toast").hidden = true; }, 5000);
+}
+$("toast").querySelector("button").onclick = () => { $("toast").hidden = true; };
+
+// 對話框：回傳按下的值，按 Esc 或取消回傳 null
+function ask(title, body, actions, text) {
+  return new Promise(done => {
+    const d = $("dlg"); let val = null;
+    $("dlgT").textContent = title; $("dlgB").textContent = body;
+    $("dlgX").hidden = text == null; $("dlgX").value = text ?? "";
+    $("dlgA").replaceChildren(...actions.map(a => el("button", { type: "button", className: "btn " + (a.kind || ""), textContent: a.label,
+      onclick: () => { if (a.run) return a.run(); val = a.value ?? null; d.close(); } })));
+    d.onclose = () => { document.body.append($("toast")); done(val); };
+    d.showModal();
+    if (actions[0].kind === "risk") $("dlgA").lastChild.focus();   // 刪除、清空這類先停在「取消」
+    if (text != null) { $("dlgX").focus(); $("dlgX").select(); }
+  });
+}
+const CANCEL = { label: "取消", value: null };
+
+/* ───────── 資料檢查 ───────── */
+function checkRecord(r) {
+  if (!isObj(r)) return { why: "不是一筆紀錄" };
+  if (typeof r.id !== "string" || !/^[\w-]{1,80}$/.test(r.id)) return { why: "編號不對" };
+  if (typeof r.date !== "string" || !isDate(r.date)) return { why: "日期不對" };
+  if (typeof r.system !== "string" || !has(SYSTEMS, r.system)) return { why: "不認得的占卜系統" };
+  if (typeof r.spread !== "string" || !has(SPREADS, r.spread) || SPREADS[r.spread].system !== r.system) return { why: "牌陣和系統對不上" };
+  if (typeof r.category !== "string" || !has(CATEGORIES, r.category)) return { why: "不認得的分類" };
+  const n = SPREADS[r.spread].cells.length;
+  if (!Array.isArray(r.cards) || r.cards.length !== n || !r.cards.every(c => isObj(c) && typeof c.name === "string" && typeof (c.note ?? "") === "string")) return { why: "牌的張數或內容不對" };
+  for (const k of ["question", "overall", "advice", "feedback"]) if (typeof (r[k] ?? "") !== "string") return { why: `「${k}」不是文字` };
+  if (!Array.isArray(r.tags ?? []) || !(r.tags ?? []).every(t => typeof t === "string")) return { why: "標籤格式不對" };
+  if (typeof (r.status ?? "pending") !== "string" || !has(STATUSES, r.status ?? "pending")) return { why: "不認得的驗證狀態" };
+  const time = t => typeof t === "string" && !isNaN(Date.parse(t)) ? new Date(t).toISOString() : null;
+  const created = time(r.createdAt) || r.date + "T00:00:00.000Z";
+  return { rec: { id: r.id, createdAt: created, updatedAt: time(r.updatedAt) || created, date: r.date, system: r.system, spread: r.spread, category: r.category,
+    question: r.question ?? "", cards: r.cards.map(c => ({ name: c.name, note: c.note ?? "" })), overall: r.overall ?? "", advice: r.advice ?? "",
+    tags: [...(r.tags ?? [])], status: r.status ?? "pending", feedback: r.feedback ?? "" } };
+}
+// 回傳 { error } 或 { records, bad: [[第幾筆, 原因]] }
+function readBackup(text) {
+  let o; try { o = JSON.parse(text.replace(/^\uFEFF/, "")); } catch { return { error: "內容不是完整的 JSON，可能被截斷或改壞了。" }; }
+  if (!isObj(o) || o.app !== APP || !Array.isArray(o.records)) return { error: "這不是牌陣紀錄的備份檔。" };
+  if (o.version !== VERSION) return { error: Number(o.version) > VERSION ? "這份資料是較新版本的工具做的，這一版讀不懂。" : "資料的版本編號不對。" };
+  const records = [], bad = [], seen = new Set();
+  o.records.forEach((r, i) => { const c = checkRecord(r);
+    if (c.rec && seen.has(c.rec.id)) bad.push([i + 1, "編號重複"]); else if (c.rec) { seen.add(c.rec.id); records.push(c.rec); } else bad.push([i + 1, c.why]); });
+  return { records, bad };
+}
+const pack = (records, extra) => JSON.stringify({ app: APP, version: VERSION, ...extra, records }, null, extra ? 2 : 0);
+
+/* ───────── 儲存 ───────── */
+let db = [], mode = "ok", brokenRaw = "", rawSaved = false;   // mode: ok | memory | broken
+let gone = "", held = [];   // 已存的資料在別處被清除：cleared 剛清除、restored 已寫回、replaced 別的分頁又存了新的；held 是清除前的紀錄
+
+function loadDb() {
+  let raw;
+  try { raw = localStorage.getItem(KEY); } catch { mode = "memory"; return; }
+  if (raw == null) {
+    try { localStorage.setItem(KEY + ".probe", "1"); localStorage.removeItem(KEY + ".probe"); } catch { mode = "memory"; return; }
+    db = []; mode = "ok"; return;
+  }
+  const r = readBackup(raw);
+  if (r.error || r.bad.length) { mode = "broken"; if (raw !== brokenRaw) rawSaved = false; brokenRaw = raw; db = r.records || []; return; }
+  db = r.records; mode = "ok";
+}
+// 每次寫入前先讀最新內容再改，兩個分頁同時開也不會互相蓋掉
+function commit(change) {
+  if (mode === "broken") return fail("已存的資料讀不懂，先照上方的說明處理，才能再存新的。");
+  if (mode === "memory") { db = change([...db]); refresh(); return true; }
+  let base = db, lost = false;
+  try { const raw = localStorage.getItem(KEY); lost = raw == null && db.length > 0;
+    if (raw != null) { const r = readBackup(raw); if (r.error || r.bad.length) { loadDb(); refresh(); return fail("已存的資料讀不懂，先照上方的說明處理，才能再存新的。"); } base = r.records; }
+  } catch { return fail("瀏覽器不讓這一頁讀寫資料，這次沒有存進去。"); }
+  const next = change([...base]), text = pack(next);
+  try { localStorage.setItem(KEY, text); if (localStorage.getItem(KEY) !== text) throw 0; }
+  catch { return fail("沒有存進去，瀏覽器給這一頁的空間可能滿了。原本的紀錄還在，請先到「備份」匯出，再刪掉不需要的紀錄。"); }
+  if (lost) gone = "restored";
+  db = next; refresh(); return true;
+}
+const fail = msg => { say(msg, true); return false; };
+
+function banner() {
+  const b = $("banner"); b.hidden = mode === "ok" && !gone; if (b.hidden) return;
+  if (mode === "ok") {
+    const save = (label, list) => el("button", { type: "button", className: "btn", textContent: label, onclick: () => { flush(); exportJson(list()); } });
+    const close = el("button", { type: "button", className: "btn", textContent: "知道了", onclick: () => { gone = ""; held = []; banner(); } });
+    const [head, text, ...btns] = {
+      cleared: ["已存的紀錄在別處被清除了。", ` 這一頁還留著 ${db.length} 筆，但關掉或重新整理就會不見。請現在匯出備份；或再儲存一次，這些紀錄就會一起寫回瀏覽器。`, save("匯出 JSON 備份", () => db)],
+      restored: ["已存的紀錄先前被清除過。", ` 這次儲存已經把這一頁留著的紀錄一起寫回瀏覽器，現在有 ${db.length} 筆。`, close],
+      replaced: ["另一個分頁存了新的資料。", ` 現在顯示的是那一份。清除前的 ${held.length} 筆不在裡面，可以先匯出，再用「匯入」合併回來。`, save(`匯出清除前的 ${held.length} 筆`, () => held), close],
+    }[gone];
+    return b.replaceChildren(el("p", {}, el("b", { textContent: head }), text), el("div", { className: "row" }, ...btns));
+  }
+  if (mode === "memory") return b.replaceChildren(el("p", {}, el("b", { textContent: "這個瀏覽器不讓本頁存資料。" }), " 你仍然可以記錄，但關掉或重新整理就會不見，離開前請先匯出備份。"));
+  b.replaceChildren(
+    el("p", {}, el("b", { textContent: "已存的紀錄有部分讀不懂。" }), ` 原始內容沒有動過，能讀出 ${db.length} 筆。請先把原始資料下載或複製下來，再決定要不要用能讀的部分繼續。`),
+    el("div", { className: "row" },
+      el("button", { type: "button", className: "btn", textContent: "下載原始資料", onclick: () => { if (download(`牌陣紀錄-原始資料-${stamp()}.txt`, brokenRaw, "text/plain")) rawSaved = true; } }),
+      el("button", { type: "button", className: "btn", textContent: "複製原始資料", onclick: async () => { if (await copy(brokenRaw, "已複製原始資料。")) rawSaved = true; } }),
+      el("button", { type: "button", className: "btn", textContent: db.length ? `用能讀的 ${db.length} 筆繼續` : "從空白開始", onclick: recover })));
+}
+async function recover() {
+  const ok = await ask(db.length ? `用能讀的 ${db.length} 筆繼續？` : "從空白開始？", "原始內容會另外留一份在這個瀏覽器裡，不會直接刪掉。", [{ label: "繼續", value: 1, kind: "main" }, CANCEL]);
+  if (!ok) return;
+  try { localStorage.setItem(`${KEY}.damaged.${Date.now()}`, brokenRaw); }
+  catch { if (!rawSaved) return fail("空間不夠另外留一份。請先下載或複製原始資料，再按一次。"); }
+  try { localStorage.setItem(KEY, pack(db)); } catch { return fail("沒有存進去，原始內容仍然保留。"); }
+  loadDb(); refresh(); say("可以繼續使用了。");
+}
+
+/* ───────── 下載與複製 ───────── */
+const stamp = (d = new Date()) => localDate(d).replace(/-/g, "") + "-" + pad(d.getHours()) + pad(d.getMinutes());
+function download(name, text, type) {
+  try { const url = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" })), a = el("a", { href: url, download: name });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); return true;
+  } catch { return fail("這個瀏覽器不能下載檔案，請改用複製。"); }
+}
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); say(done); return true; } catch {}
+  const t = el("textarea", { value: text, readOnly: true }); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  const from = document.activeElement; ($("dlg").open ? $("dlg") : document.body).append(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  t.remove(); from?.focus?.();
+  if (ok) { say(done); return true; }
+  if ($("dlg").open) return fail("瀏覽器不讓本頁複製。");
+  await ask("請手動複製", "瀏覽器不讓本頁自動複製。下面的文字已經選好，按 Ctrl+C（Mac 是 ⌘C），手機長按選「拷貝」。", [{ label: "關閉", value: null }], text);
+  return true;
+}
+function exportJson(list = db) {
+  if (mode === "broken") return fail("先用上方的按鈕下載原始資料。");
+  const name = `牌陣紀錄備份-${stamp()}.json`;
+  if (download(name, pack(list, { exportedAt: new Date().toISOString() }), "application/json")) say(`已送出下載：${name}（${list.length} 筆）。請確認檔案有存到。`);
+}
+
+/* ───────── Markdown ───────── */
+const mdHtml = s => s.replace(/<(?=[a-z/!?])/gi, "\\<");
+const mdCell = s => mdHtml(s.trim().replace(/\\/g, "\\\\")).replace(/\|/g, "\\|").replace(/\r\n?|\n/g, "<br>");
+const mdLine = s => mdHtml(s.trim().replace(/\s+/g, " "));
+// 保留換行；行首的 #、>、---、``` 加反斜線，免得變成標題或分隔線
+const mdText = s => { const L = s.trim().split(/\r\n?|\n/).map(l => mdHtml(l.trimEnd()).replace(/^(\s*)(#{1,6}(?=\s|$)|>|(?:[-=*_]\s*)+$|`{3,}|~{3,})/, "$1\\$2"));
+  return L.map((l, i) => l && L[i + 1] ? l + "  " : l).join("\n"); };
+function toMarkdown(r) {
+  const sp = SPREADS[r.spread], out = [`# 牌陣紀錄 ${r.date}`, "",
+    `- **占卜系統**：${SYSTEMS[r.system]}${r.system === "thoth" ? "（不使用逆位）" : ""}`, `- **牌陣**：${sp.name}`, `- **問題分類**：${CATEGORIES[r.category]}`, `- **驗證狀態**：${STATUSES[r.status]}`];
+  if (r.tags.length) out.push(`- **標籤**：${r.tags.map(mdLine).join("、")}`);
+  out.push("", "## 問題", "", mdText(r.question) || "（未填）", "", "## 牌陣", "", "| 順序 | 位置 | 牌名 | 關鍵字／位置備註 |", "| --- | --- | --- | --- |");
+  r.cards.forEach((c, i) => { const en = english(r.system, c.name); out.push(`| ${i + 1} | ${sp.cells[i][0]} | ${mdCell(c.name) || "（未填）"}${en ? `（${en}）` : ""} | ${mdCell(c.note)} |`); });
+  for (const [h, v] of [["整體重點／牌組連動", r.overall], ["行動建議", r.advice], ["事後結果回饋", r.feedback]]) if (v.trim()) out.push("", "## " + h, "", mdText(v));
+  return out.join("\n") + "\n";
+}
+
+/* ───────── 表單 ───────── */
+const blank = (system = "thoth", spread = "thoth-3", category = "daily") => ({ date: "", system, spread, category, question: "", cards: SPREADS[spread].cells.map(() => ({ name: "", note: "" })), overall: "", advice: "", tags: "" });
+let F = blank(), dateTouched = false, editId = null, editBase = "", parked = null;
+
+function seg(box, name, opts, value, onpick) {
+  box.replaceChildren(...opts.map(([v, t]) => el("label", {}, el("input", { type: "radio", name, value: v, checked: v === value, onchange: () => onpick(v) }), el("span", { textContent: t }))));
+}
+function drawForm() {
+  $("f-date").value = dateTouched ? F.date : (F.date = localDate());
+  for (const k of ["question", "overall", "advice", "tags"]) $("f-" + k).value = F[k];
+  seg($("s-system"), "system", Object.entries(SYSTEMS), F.system, v => switchTo(v, null));
+  seg($("s-category"), "category", Object.entries(CATEGORIES), F.category, v => { F.category = v; keepDraft(); });
+  drawSpread();
+  $("editing").hidden = !editId; $("save").textContent = editId ? "儲存修改" : "儲存紀錄"; $("clear").hidden = !!editId;
+  if (editId) $("editName").textContent = `${F.date} ${SYSTEMS[F.system]} ${SPREADS[F.spread].name}`;
+}
+function layout(box, sp, cell) {
+  box.className = "spread" + (sp.line5 ? " line5" : ""); box.style.setProperty("--c", sp.cols); box.style.setProperty("--w", sp.width + "px");
+  box.replaceChildren(...sp.cells.map(([place, row, col], i) => { const c = el("div", { className: "cell" + (sp.mid === i ? " mid" : "") }, el("div", { className: "pos" }, el("span", { textContent: i + 1 }), sp.cells.length > 1 ? el("span", { textContent: place }) : null), ...cell(i, place));
+    if (!sp.line5) c.style.gridArea = `${row}/${col}`; return c; }));
+}
+function drawSpread() {
+  const sp = SPREADS[F.spread]; hideSug();
+  seg($("s-spread"), "spread", spreadsOf(F.system).map(k => [k, SPREADS[k].name]), F.spread, v => switchTo(F.system, v));
+  layout($("spread"), sp, (i, place) => {
+    const mk = (k, cls, ph, lab) => { const t = el("textarea", { className: cls, rows: 1, value: F.cards[i][k], placeholder: ph, id: `c${i}-${k}`, spellcheck: false, autocomplete: "off" });
+      t.setAttribute("aria-label", `第 ${i + 1} 張（${place}）${lab}`); t.addEventListener("input", () => { F.cards[i][k] = t.value; grow(t); keepDraft(); }); return t; };
+    const nm = mk("name", "nm", "牌名", "牌名"), nt = mk("note", "nt", "關鍵字／備註", "關鍵字或位置備註"); suggest(nm, nt);
+    return [nm, nt];
+  });
+  $("deckHint").textContent = HINTS[F.system][0]; $("f-overall").placeholder = HINTS[F.system][1];
+  growAll();
+}
+const growAll = () => document.querySelectorAll("#spread textarea").forEach(grow);
+
+// 換系統或牌陣：放得下的照順序留著，放不下的先問
+async function switchTo(system, spread) {
+  const old = F.cards, n0 = old.length;
+  if (!spread) { const same = spreadsOf(system).find(k => SPREADS[k].cells.length === n0); spread = same || spreadsOf(system).find(k => SPREADS[k].cells.length >= n0) || spreadsOf(system).at(-1); }
+  const n = SPREADS[spread].cells.length, extra = old.slice(n).map((c, i) => [n + i + 1, c]).filter(([, c]) => c.name.trim() || c.note.trim());
+  const foreign = system !== F.system && old.slice(0, n).some(c => english(F.system, c.name) && !english(system, c.name));
+  let clearNames = false;
+  if (extra.length || foreign) {
+    const lines = [];
+    if (extra.length) lines.push(`「${SPREADS[spread].name}」只有 ${n} 格，下面 ${extra.length} 張放不下，切換後會移除：`, ...extra.map(([i, c]) => `第 ${i} 張：${[c.name.trim(), c.note.trim()].filter(Boolean).join("／")}`));
+    if (foreign) lines.push((lines.length ? "\n" : "") + `格子裡有 ${SYSTEMS[F.system]} 的牌名，${SYSTEMS[system]} 沒有這些牌。備註都會留著，牌名要留還是清掉？`);
+    const a = await ask("切換牌陣？", lines.join("\n"), foreign ? [{ label: "切換，牌名留著", value: "keep", kind: "main" }, { label: "切換，清掉牌名", value: "clear" }, CANCEL] : [{ label: "切換", value: "keep", kind: "main" }, CANCEL]);
+    if (!a) return drawForm();
+    clearNames = a === "clear";
+  }
+  F.cards = SPREADS[spread].cells.map((_, i) => ({ name: clearNames ? "" : old[i]?.name ?? "", note: old[i]?.note ?? "" }));
+  F.system = system; F.spread = spread; drawForm(); keepDraft();
+}
+
+const formText = () => [F.question, F.overall, F.advice, F.tags, ...F.cards.flatMap(c => [c.name, c.note])].join("").trim();
+function keepDraft() { if (editId) return; try { formText() || dateTouched ? localStorage.setItem(DRAFT, JSON.stringify({ ...F, dateTouched })) : localStorage.removeItem(DRAFT); } catch {} }
+function readDraft() {
+  try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (!isObj(d)) return;
+    const c = checkRecord({ ...d, id: "draft", tags: [], date: localDate() }); if (!c.rec || typeof d.tags !== "string") return;
+    dateTouched = d.dateTouched === true && isDate(d.date);
+    F = { date: dateTouched ? d.date : "", system: d.system, spread: d.spread, category: d.category, question: d.question, cards: c.rec.cards, overall: d.overall, advice: d.advice, tags: d.tags };
+  } catch {}
+}
+$("f-date").addEventListener("input", e => { F.date = e.target.value; dateTouched = true; keepDraft(); });
+for (const k of ["question", "overall", "advice", "tags"]) $("f-" + k).addEventListener("input", e => { F[k] = e.target.value; keepDraft(); });
+// 頁面開過午夜：日期沒改過就跟著換成今天
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !dateTouched && !editId) $("f-date").value = F.date = localDate(); });
+
+$("save").onclick = () => {
+  if (!dateTouched && !editId) $("f-date").value = F.date = localDate();
+  if (!isDate(F.date)) { $("f-date").focus(); return fail("請先填日期。"); }
+  if (!F.cards.some(c => c.name.trim())) { $("c0-name").focus(); return fail("請至少填一張牌名。"); }
+  const now = new Date().toISOString(), empty = F.cards.filter(c => !c.name.trim()).length;
+  const tags = [...new Set(F.tags.split(/[,，]/).map(t => t.trim()).filter(Boolean))];
+  const data = { date: F.date, system: F.system, spread: F.spread, category: F.category, question: F.question.trim(), cards: F.cards.map(c => ({ name: c.name.trim(), note: c.note.trim() })), overall: F.overall.trim(), advice: F.advice.trim(), tags };
+  const id = editId || newId();
+  const ok = commit(list => { const i = list.findIndex(r => r.id === id);
+    if (i < 0) list.push({ id, createdAt: now, updatedAt: now, ...data, status: "pending", feedback: "" }); else list[i] = { ...list[i], ...data, updatedAt: now };
+    return list; });
+  if (!ok) return;
+  const was = editId; finishForm(); openId = id;
+  if (!was) clearFilters();
+  show("hist"); say((was ? "已儲存修改" : "已儲存") + (empty ? `，有 ${empty} 格沒有牌名。` : "。"));
+};
+function finishForm() {
+  if (editId) { editId = null; F = parked.F; dateTouched = parked.dateTouched; parked = null; } else { F = blank(F.system, F.spread, F.category); dateTouched = false; }
+  drawForm(); keepDraft();
+}
+$("clear").onclick = async () => {
+  if (formText() && !await ask("清空表單？", "還沒儲存的內容會全部清掉。", [{ label: "清空", value: 1, kind: "risk" }, CANCEL])) return;
+  F = blank(F.system, F.spread, F.category); dateTouched = false; drawForm(); keepDraft();
+};
+const editDirty = () => editId && JSON.stringify(F) !== editBase;
+$("cancelEdit").onclick = async () => {
+  if (editDirty() && !await ask("放棄這次的修改？", "這筆紀錄會維持原本儲存的內容。", [{ label: "放棄修改", value: 1, kind: "risk" }, CANCEL])) return;
+  finishForm(); show("hist");
+};
+async function startEdit(r) {
+  if (editDirty() && !await ask("放棄另一筆的修改？", "你正在修改另一筆紀錄，還沒儲存。", [{ label: "放棄並改這筆", value: 1, kind: "risk" }, CANCEL])) return;
+  if (!editId) parked = { F, dateTouched };
+  editId = r.id; dateTouched = true;
+  F = { date: r.date, system: r.system, spread: r.spread, category: r.category, question: r.question, cards: r.cards.map(c => ({ ...c })), overall: r.overall, advice: r.advice, tags: r.tags.join(", ") };
+  editBase = JSON.stringify(F); drawForm(); show("new");
+}
+addEventListener("beforeunload", e => { flush(); if (editDirty() || (mode === "memory" && (db.length || formText()))) e.preventDefault(); });
+
+/* ───────── 牌名建議 ───────── */
+let sugFor = null, sugAt = -1;
+const hideSug = () => { $("sug").hidden = true; sugFor?.removeAttribute("aria-expanded"); sugFor = null; sugAt = -1; };
+function suggest(input, next) {
+  const pick = zh => { input.value = zh; input.dispatchEvent(new Event("input")); hideSug(); next.focus(); };
+  const open = all => {
+    const words = norm(input.value).split(/\s+/).filter(Boolean), hits = DECKS[F.system].filter(([no, zh, en]) => { const hay = norm(`${zh} ${en}`); return words.every(w => /^\d+$/.test(w) ? no === w || en.startsWith(w + " ") : hay.includes(w)); });
+    if ((!words.length && !all) || !hits.length || (hits.length === 1 && hits[0][1] === input.value)) return hideSug();
+    const box = $("sug"), at = input.getBoundingClientRect(), vw = document.documentElement.clientWidth; sugFor = input; sugAt = -1;
+    box.replaceChildren(...hits.map(([no, zh, en], i) => { const d = el("div", { id: "sug-" + i, onclick: () => pick(zh) }, el("span", { textContent: (no ? no + " " : "") + zh }), el("small", { textContent: en })); d.setAttribute("role", "option"); return d; }));
+    const w = Math.min(Math.max(at.width, 280), vw - 24); box.style.width = w + "px";
+    box.style.left = Math.max(12, Math.min(at.left, vw - w - 12)) + scrollX + "px"; box.style.top = at.bottom + 4 + scrollY + "px"; box.hidden = false; box.scrollTop = 0; input.setAttribute("aria-expanded", "true");
+  };
+  input.setAttribute("role", "combobox"); input.setAttribute("aria-controls", "sug"); input.setAttribute("aria-autocomplete", "list");
+  input.addEventListener("input", () => { if (/\n/.test(input.value)) { input.value = F.cards[+input.id.split("-")[0].slice(1)].name = input.value.replace(/\s*\n\s*/g, " "); grow(input); keepDraft(); } if (document.activeElement === input) open(false); });
+  input.addEventListener("blur", hideSug);
+  input.addEventListener("keydown", e => {
+    if (e.isComposing || e.keyCode === 229) return;           // 注音、拼音選字中，不攔按鍵
+    const items = $("sug").children, shown = sugFor === input;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!shown) { if (e.key === "ArrowDown") { e.preventDefault(); open(true); } return; }
+      e.preventDefault(); items[sugAt]?.removeAttribute("aria-selected"); sugAt = (sugAt + (e.key === "ArrowDown" ? 1 : sugAt < 0 ? 0 : -1) + items.length) % items.length;
+      items[sugAt].setAttribute("aria-selected", "true"); items[sugAt].scrollIntoView?.({ block: "nearest" }); input.setAttribute("aria-activedescendant", items[sugAt].id); }
+    else if (e.key === "Enter") { e.preventDefault(); shown && sugAt >= 0 ? items[sugAt].click() : (hideSug(), next.focus()); }
+    else if (e.key === "Escape" && shown) { e.preventDefault(); hideSug(); }
+  });
+}
+$("sug").addEventListener("pointerdown", e => e.preventDefault());
+$("sug").addEventListener("mousedown", e => e.preventDefault());
+
+/* ───────── 歷史 ───────── */
+let openId = null, pending = null, pendTimer;
+const dot = s => el("span", { className: "st" }, el("span", { className: "dot " + s }), STATUSES[s]);
+const hay = r => norm([r.date, SYSTEMS[r.system], SPREADS[r.spread].name, CATEGORIES[r.category], STATUSES[r.status], r.question, r.overall, r.advice, r.feedback, ...r.tags, ...r.cards.flatMap(c => [c.name, english(r.system, c.name), c.note])].join("\n"));
+function drawList() {
+  const words = norm($("q").value).split(/\s+/).filter(Boolean), s = $("q-system").value, c = $("q-category").value;
+  const hits = db.filter(r => (!s || r.system === s) && (!c || r.category === c) && (!words.length || (h => words.every(w => h.includes(w)))(hay(r))))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  $("count").textContent = db.length || "";
+  $("found").textContent = !db.length ? "" : hits.length === db.length ? `共 ${db.length} 筆` : `符合 ${hits.length} 筆，共 ${db.length} 筆`;
+  $("list").replaceChildren(...hits.map(r => { const b = el("button", { type: "button", onclick: () => { flush(); openId = r.id; drawList(); drawDetail(); $("list").querySelector("[aria-current]")?.focus({ preventScroll: true }); if (matchMedia("(max-width:860px)").matches) scrollTo(0, 0); } },
+    el("div", { className: "m" }, el("span", { textContent: `${r.date}　${CATEGORIES[r.category]}` }), dot(r.status)),
+    el("div", { className: "q", textContent: r.question || "（沒有寫問題）" }),
+    el("div", { className: "cs", textContent: `${r.system === "thoth" ? "Thoth" : "雷諾曼"} ${SPREADS[r.spread].name}：${r.cards.map(x => x.name || "—").join("、")}` }));
+    b.dataset.id = r.id; if (r.id === openId) b.setAttribute("aria-current", "true"); return el("li", {}, b); }));
+  if (!hits.length) $("list").replaceChildren(el("li", { className: "empty", textContent: db.length ? "沒有符合的紀錄，換個關鍵字或把篩選改回「全部」。" : "還沒有紀錄。到「新增紀錄」記下第一個牌陣，或到「備份」匯入。" }));
+}
+function drawDetail() {
+  const r = db.find(x => x.id === openId), box = $("detail"); $("hist").classList.toggle("open", !!r);
+  if (!r) return box.replaceChildren(db.length ? el("p", { className: "empty", textContent: "點左邊的紀錄看完整牌陣。" }) : "");
+  const sp = SPREADS[r.spread], grid = el("div");
+  layout(grid, sp, i => { const c = r.cards[i], en = english(r.system, c.name);
+    return [el("div", { className: "r-nm" + (c.name ? "" : " none") }, c.name || "未填", en ? el("small", { textContent: en }) : null), el("div", { className: "r-nt", textContent: c.note })]; });
+  const block = (h, v) => v ? el("div", {}, el("h3", { textContent: h }), el("p", { className: "txt", textContent: v })) : null;
+  const st = el("div", { className: "seg four" });
+  st.replaceChildren(...Object.entries(STATUSES).map(([v, t]) => el("label", {}, el("input", { type: "radio", name: "status", value: v, checked: v === r.status, onchange: () => { flush(); if (patch(r.id, { status: v })) say(`驗證狀態改為「${t}」。`); else drawDetail(); } }), el("span", {}, el("span", { className: "dot " + v }), t))));
+  const note = el("span", { className: "hint", id: "fbNote" });
+  const fb = el("textarea", { id: "feedback", rows: 4, value: r.feedback, placeholder: "後來發生了什麼？哪裡對得上，哪裡對不上？", oninput: () => { pending = { id: r.id, feedback: fb.value }; note.textContent = "還沒儲存…"; clearTimeout(pendTimer); pendTimer = setTimeout(flush, 600); }, onblur: () => flush() });
+  box.replaceChildren(el("div", { className: "detail" },
+    el("button", { type: "button", className: "btn back", textContent: "回到列表", onclick: () => { flush(); const id = openId; openId = null; drawDetail(); drawList(); ([...$("list").querySelectorAll("button")].find(b => b.dataset.id === id) || $("found")).focus(); } }),
+    el("div", {}, el("p", { className: "hint", textContent: [r.date, SYSTEMS[r.system], sp.name, CATEGORIES[r.category]].join("　") }), el("h2", { className: "txt", textContent: r.question || "（沒有寫問題）" })),
+    grid, block("整體重點／牌組連動", r.overall), block("行動建議", r.advice),
+    r.tags.length ? el("ul", { className: "tags" }, ...r.tags.map(t => el("li", { textContent: t }))) : null,
+    el("div", { className: "follow" }, el("fieldset", {}, el("legend", { textContent: "驗證狀態" }), st), el("div", {}, el("label", { className: "lab", htmlFor: "feedback", textContent: "事後結果回饋（自動儲存）" }), fb, note)),
+    el("div", { className: "row" },
+      el("button", { type: "button", className: "btn main", textContent: "複製為 Markdown", onclick: () => { flush(); copy(toMarkdown(db.find(x => x.id === r.id) || r), "已複製為 Markdown，可以貼給 AI 了。"); } }),
+      el("button", { type: "button", className: "btn", textContent: "修改內容", onclick: () => { flush(); startEdit(db.find(x => x.id === r.id) || r); } }),
+      el("button", { type: "button", className: "btn risk", textContent: "刪除", onclick: () => remove(r) }))));
+}
+const patch = (id, p) => commit(list => list.map(r => r.id === id ? { ...r, ...p, updatedAt: new Date().toISOString() } : r));
+function flush() {
+  clearTimeout(pendTimer); if (!pending) return; const { id, feedback } = pending;
+  if (patch(id, { feedback })) { pending = null; if ($("fbNote")) $("fbNote").textContent = "已儲存"; } else if ($("fbNote")) $("fbNote").textContent = "沒有存進去，文字還在這一格。";
+}
+async function remove(r) {
+  if (!await ask("刪除這筆紀錄？", `${r.date} ${SYSTEMS[r.system]} ${SPREADS[r.spread].name}\n${r.question.slice(0, 80)}\n\n刪掉後不能復原，除非你有匯出過備份。`, [{ label: "刪除", value: 1, kind: "risk" }, CANCEL])) return;
+  pending = null; if (!commit(list => list.filter(x => x.id !== r.id))) return;
+  if (editId === r.id) finishForm();
+  openId = null; drawList(); drawDetail(); say("已刪除。");
+}
+function clearFilters() { $("q").value = ""; $("q-system").value = ""; $("q-category").value = ""; }
+for (const [id, map] of [["q-system", SYSTEMS], ["q-category", CATEGORIES]]) $(id).append(el("option", { value: "", textContent: "全部" }), ...Object.entries(map).map(([v, t]) => el("option", { value: v, textContent: t })));
+$("q").addEventListener("input", drawList); $("q-system").onchange = $("q-category").onchange = drawList;
+
+/* ───────── 匯出匯入 ───────── */
+$("export").onclick = () => { flush(); exportJson(); };
+$("copyJson").onclick = () => { flush(); mode === "broken" ? fail("先用上方的按鈕處理原始資料。") : copy(pack(db, { exportedAt: new Date().toISOString() }), `已複製 ${db.length} 筆紀錄的 JSON。`); };
+$("import").onclick = () => $("file").click();
+$("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; let t; try { t = await f.text(); } catch { return fail("讀不到這個檔案，現有紀錄沒有變動。"); } importText(t, f.name); };
+$("importPaste").onclick = async () => { if (!$("paste").value.trim()) return fail("請先貼上 JSON 文字。"); if (await importText($("paste").value, "貼上的文字")) $("paste").value = ""; };
+async function importText(text, name) {
+  flush();
+  if (mode === "broken") return fail("先照上方的說明處理原本的資料，才能匯入。");
+  const r = readBackup(text);
+  if (r.error) return fail(`沒有匯入：${r.error}現有紀錄沒有變動。`);
+  if (!r.records.length) return fail(r.bad.length ? `沒有匯入：${r.bad.length} 筆都讀不懂（第 ${r.bad[0][0]} 筆：${r.bad[0][1]}）。現有紀錄沒有變動。` : "這份備份裡沒有紀錄，現有紀錄沒有變動。");
+  loadDb(); if (mode === "broken") { refresh(); return false; }
+  const mine = new Map(db.map(x => [x.id, x])), isNew = r.records.filter(x => !mine.has(x.id)), newer = r.records.filter(x => mine.has(x.id) && x.updatedAt > mine.get(x.id).updatedAt), kept = r.records.length - isNew.length - newer.length;
+  const lines = [`${name}：可以匯入 ${r.records.length} 筆。`];
+  if (r.bad.length) lines.push(`另外 ${r.bad.length} 筆讀不懂，會略過：${r.bad.slice(0, 3).map(([i, w]) => `第 ${i} 筆${w}`).join("、")}${r.bad.length > 3 ? "…" : ""}`);
+  const acts = [];
+  if (db.length) {
+    lines.push("", `合併：新增 ${isNew.length} 筆，更新 ${newer.length} 筆，${kept} 筆維持你現有的版本。同一筆以較新的為準。`, `全部取代：移除現有 ${db.length} 筆，換成檔案裡的 ${r.records.length} 筆。建議先匯出現有紀錄。`);
+    acts.push({ label: "合併", value: "merge", kind: "main" }, { label: "先匯出現有紀錄", run: () => exportJson() }, { label: "全部取代", value: "replace", kind: "risk" }, CANCEL);
+  } else acts.push({ label: `匯入 ${r.records.length} 筆`, value: "merge", kind: "main" }, CANCEL);
+  const a = await ask("匯入備份", lines.join("\n"), acts); if (!a) return false;
+  let add = 0, upd = 0;
+  const ok = commit(list => { if (a === "replace") return r.records;
+    const m = new Map(list.map(x => [x.id, x])); for (const x of r.records) { const o = m.get(x.id); if (!o) { add++; m.set(x.id, x); } else if (x.updatedAt > o.updatedAt) { upd++; m.set(x.id, x); } } return [...m.values()]; });
+  if (!ok) return false;
+  openId = null; clearFilters(); show("hist"); say(a === "replace" ? `已取代，現在有 ${db.length} 筆。` : `已匯入：新增 ${add} 筆，更新 ${upd} 筆。`); return true;
+}
+
+/* ───────── 畫面切換 ───────── */
+let view = "new";
+function show(v) {
+  if (v !== view) flush(); view = v;
+  for (const k of ["new", "hist", "bak"]) $("v-" + k).hidden = k !== v;
+  document.querySelectorAll("nav button").forEach(b => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (v === "new") growAll(); if (v === "hist") { drawList(); drawDetail(); }
+  scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => { b.onclick = () => { if (b.dataset.view === "hist" && view === "hist") { flush(); openId = null; } show(b.dataset.view); }; });
+function refresh() { banner(); drawList(); $("exportInfo").textContent = mode === "broken" ? "先處理上方讀不懂的資料。" : `目前有 ${db.length} 筆紀錄。`; }
+// 另一個分頁改了資料。整份被清除時，畫面上的紀錄先留著，並提醒匯出
+addEventListener("storage", e => { if (e.key !== KEY && e.key !== null) return;
+  if (e.newValue == null) { if (mode === "ok" && db.length) { gone = "cleared"; held = [...db]; banner(); } return; }
+  if (gone === "cleared") gone = "replaced"; loadDb(); refresh(); if (!pending && document.activeElement?.id !== "feedback") drawDetail(); });
+addEventListener("pagehide", flush);
+let lastW = innerWidth; addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; hideSug(); growAll(); });
+
+loadDb(); readDraft(); drawForm(); refresh(); show("new");
+}
+</script>
+</body>
+</html>
