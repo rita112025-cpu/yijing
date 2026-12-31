@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雷諾曼 36 張抽牌</title>
+<meta name="description" content="雷諾曼（Petit Lenormand）36 張抽牌：三張牌陣與九宮格，附 36 張牌義圖鑑與撲克牌對應。象徵性詮釋娛樂參考。">
+<style>
+:root{--paper:#E9ECE3;--ink:#1B2320;--ink-soft:#5A6660;--indigo:#3B4E66;--cinnabar:#B23A2E;--rule:#C3CABB;--card:#F4F6EF}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;max-width:680px;padding:36px 28px 72px}
+a.back{color:var(--indigo);text-decoration:none;font-size:14px}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin:10px 0 24px}
+.eyebrow{letter-spacing:.25em;font-size:12px;color:var(--cinnabar);text-transform:uppercase}
+h1{margin:6px 0;font-size:30px}.sub{color:var(--ink-soft);margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label{display:block;font-size:14px;color:var(--ink-soft);margin:10px 0 4px}
+input[type=text]{width:100%;padding:10px 12px;font-size:17px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+button{background:var(--indigo);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;cursor:pointer;margin:14px 8px 0 0}
+button.secondary{background:transparent;color:var(--indigo);border:1px solid var(--indigo)}
+button.small{padding:4px 10px;font-size:13px;margin:0}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mode button{background:transparent;color:var(--indigo);border:1px solid var(--rule);margin:0;padding:6px 14px;font-size:14px}
+.mode button.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.note{font-size:14px;color:var(--ink-soft)}
+.board{display:grid;gap:12px;justify-content:center;margin:18px 0 6px}
+.board.three{grid-template-columns:repeat(3,118px)}
+.board.nine{grid-template-columns:repeat(3,118px)}
+.slot{text-align:center}
+.slot .pos{font-size:13px;color:var(--cinnabar);letter-spacing:.08em;margin-bottom:6px}
+.slot .face{height:160px;border-radius:10px;background:linear-gradient(145deg,#F7F8F2,#D8DDD0);border:1px solid var(--rule);box-shadow:0 3px 8px rgba(27,35,32,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:8px}
+.slot .num{font-size:12px;color:var(--ink-soft)}
+.slot .icon{font-size:44px;line-height:1.25}
+.slot .cname{font-size:16px;font-weight:600}
+.slot .pcard{font-size:12px;color:var(--ink-soft)}
+.slot.hidden .num,.slot.hidden .icon,.slot.hidden .cname,.slot.hidden .pcard{visibility:hidden}
+.slot.hidden .face::after{content:"點選翻開";color:var(--ink-soft);font-size:13px}
+.slot .face:focus{outline:3px solid var(--cinnabar);outline-offset:3px}
+.slot .face:focus-visible{outline:3px solid var(--cinnabar);outline-offset:3px}
+.reading{border-top:1px solid var(--rule);padding:12px 0}
+.reading h3{margin:0 0 4px;font-size:17px}
+.kw{color:var(--ink-soft);font-size:14px;margin:0}
+textarea{width:100%;height:160px;border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:14px;background:#fff;color:var(--ink)}
+.rec{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding:8px 0;gap:10px}
+.rec .meta{font-size:14px}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
+h2{font-size:20px;margin:4px 0 8px}
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.gcell{border:1px solid var(--rule);border-radius:10px;padding:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.gcell .icon{font-size:30px;line-height:1.2}
+.gcell .cname{font-weight:600;font-size:15px}
+.gcell .meta{font-size:12px;color:var(--ink-soft)}
+#guideDetail{margin-top:12px}
+@media(max-width:460px){.board.three,.board.nine{grid-template-columns:repeat(3,96px)}.slot .face{height:140px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 回命理工具主站</a>
+<header>
+<div class="eyebrow">Petit Lenormand</div>
+<h1>雷諾曼 36 張抽牌</h1>
+<p class="sub">36 張標準牌組：三張牌陣（情境／行動／結果）與九宮格（中心為核心）。象徵性詮釋，娛樂參考。</p>
+</header>
+
+<div class="card">
+<div class="mode" id="spreadMode">
+<button type="button" data-spread="three" class="on">三張牌陣</button>
+<button type="button" data-spread="nine">九宮格</button>
+</div>
+<p class="note" id="spreadDesc"></p>
+<label for="question">想問的問題（選填）</label>
+<input type="text" id="question" placeholder="例：接下來這段時間，工作上要注意什麼？" autocomplete="off">
+<button id="drawBtn" type="button">抽牌</button>
+<p class="note">同一牌陣不重複抽同一張牌；雷諾曼通行讀法不分正逆位，重點在相鄰牌的組合。全部翻開後才會寫入紀錄，未翻完不留紀錄。</p>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>36 張圖鑑</h2>
+<p class="note">編號與撲克牌對應依通行 Petit Lenormand 標準牌組（每張牌對應一張 6 到 A 的撲克牌）。點任一張看牌義。</p>
+<div id="guide"></div>
+<div id="guideDetail"></div>
+</div>
+
+<div class="card">
+<h2>紀錄</h2>
+<div id="records"><p class="note">尚無紀錄。抽牌並全部翻開後會自動存到這台瀏覽器的本機儲存。</p></div>
+</div>
+
+<footer>
+<p>誠實說明：雷諾曼牌組源自約 1799 年德國的「希望之遊戲」（Das Spiel der Hoffnung），後來借用巴黎占卜師 Marie Anne Lenormand 之名流傳，並非她本人設計。本頁編號與撲克牌對應依通行標準牌組核對，牌義與組合判讀為本站自撰；與塔羅、La Vera Sibilla 是不同系統，不混用牌義。</p>
+<p>本站內容為象徵性詮釋與文化參考，非事實或預測；重大醫療、投資與法律事項請另尋專業意見。紀錄只存在你瀏覽器的本機儲存，不會上傳。</p>
+</footer>
+</div>
+
+<script src="../data/record-guard.js" data-key="lenormand-records" data-type="array"></script>
+<script>
+"use strict";
+/* 編號, 名稱, 圖示, 撲克牌, 關鍵詞, 牌義（本站自撰） */
+var CARDS=[
+[1,"騎士","🐎","9♥","消息、到來、速度","有消息或人正在靠近，事情開始動起來；適合主動迎接、快速回應，拖延反而讓機會冷掉。"],
+[2,"幸運草","🍀","6♦","小幸運、機會、輕鬆","一個小小的好運或短暫的機會窗口，不必想得太重，順手把握、輕鬆以對就好。"],
+[3,"船","⛵","10♠","移動、距離、遠方","與移動、遠行或距離有關：可能是出差旅行，也可能是心思飄向遠方；先確認方向再啟程。"],
+[4,"房子","🏠","K♥","家、安定、根基","家與安全感是主題，適合整理居住環境、鞏固基本盤；事情需要一個穩定的落點。"],
+[5,"樹","🌳","7♥","健康、根基、緩慢成長","成長是慢的，但根扎得深；留意身體與長期累積，急不得的事就讓它按季節走。"],
+[6,"雲","☁️","K♣","混亂、不明朗、猶豫","局面暫時看不清楚，資訊互相矛盾；先等霧散一點再做決定，別在混亂中簽字。"],
+[7,"蛇","🐍","Q♣","曲折、複雜、迂迴","路不是直的，中間有繞路與複雜的人事；多留一分警覺，話不要一次說滿。"],
+[8,"棺材","⚰️","9♦","結束、休息、告一段落","某件事到了告一段落的時候；好好收尾、休息，把空間讓給下一件事，不必硬撐。"],
+[9,"花束","💐","Q♠","禮物、邀請、愉悅","一份善意、邀請或讓人開心的事靠近；適合接受好意，也適合主動表達感謝。"],
+[10,"鐮刀","🌾","J♦","切斷、果斷、收割","需要一刀切清楚的時刻：果斷決定、收割成果，同時留意突然的變化別傷到自己。"],
+[11,"鞭子","〰️","J♣","爭執、重複、壓力","反覆的摩擦或爭論消耗精力；先停下重複的模式，換個方式談，別硬碰硬。"],
+[12,"鳥","🐦","7♦","交談、消息、緊張","話很多、消息來回飛，帶一點緊張感；適合溝通協調，但先分清哪些是雜音。"],
+[13,"孩子","🧒","J♠","新開始、小、單純","一個小小的新開始，或需要用單純眼光看的事；規模不大，但值得好好照顧它長大。"],
+[14,"狐狸","🦊","9♣","謹慎、自利、工作","職場與利益場合的提醒：多查證、留書面，別太快相信表面說法；也適合用聰明的方法處理工作。"],
+[15,"熊","🐻","10♣","力量、資源、權威","有份量的力量或資源在場，可能是主管、長輩或自己的底氣；站穩立場，別被氣勢壓著走。"],
+[16,"星星","⭐","6♥","希望、方向、清晰","方向變得清楚，心裡有光；適合定目標、做規劃，相信自己看見的那條路。"],
+[17,"鸛","🕊️","Q♥","改變、遷移、好轉","變化正在發生，多半往好的方向：搬遷、換環境、狀態更新；順著調整，別抗拒。"],
+[18,"狗","🐕","10♥","朋友、忠誠、信任","可信賴的朋友或夥伴在身邊；適合求助、合作，也記得回應別人的忠誠。"],
+[19,"塔","🗼","6♠","機構、界線、獨處","與機構、規則或權威有關，也象徵需要拉開距離、獨處思考；先弄清規則再行動。"],
+[20,"花園","🌷","8♠","社交、公開、聚會","事情走向公開與社交場合：聚會、發表、見人；適合露面，但言行會被看見。"],
+[21,"山","⛰️","8♣","阻礙、延遲、挑戰","前方有一座山：阻礙與延遲是真的，硬闖不如繞路或分段攻；先估計體力再出發。"],
+[22,"十字路口","🛤️","Q♦","選擇、岔路、決定","站在岔路口，需要選一條路；把選項攤開比較，選了就走，猶豫本身也是成本。"],
+[23,"老鼠","🐭","7♣","損耗、流失、焦慮","小地方在漏：時間、金錢或精力被一點一點耗掉；找出漏點補起來，焦慮會跟著下降。"],
+[24,"心","❤️","J♥","感情、喜愛、真心","感情與真心是主題，適合坦誠表達、做自己真正喜歡的選擇；心之所向值得認真看待。"],
+[25,"戒指","💍","A♣","承諾、約定、循環","承諾、契約或一段關係的約定浮現；適合確認條件、履行承諾，也留意重複的循環。"],
+[26,"書","📖","10♦","秘密、學習、未公開","有尚未公開的資訊，或需要學習研究才能看懂的事；先查證，別急著下結論。"],
+[27,"信","✉️","7♠","文件、訊息、通知","書面訊息、文件或通知是關鍵；仔細讀內容，重要事項留文字紀錄。"],
+[28,"男人","👨","A♥","男性、問卜者或對方","代表一位男性，可能是問卜者本人或事情中的對方；看他與相鄰牌的關係。"],
+[29,"女人","👩","A♠","女性、問卜者或對方","代表一位女性，可能是問卜者本人或事情中的對方；看她與相鄰牌的關係。"],
+[30,"百合","⚜️","K♠","成熟、平靜、經驗","成熟與平靜的能量，適合用經驗處理事情、放慢節奏；也與長輩或資深者有關。"],
+[31,"太陽","☀️","A♦","成功、活力、明朗","陽光普照：事情明朗、有活力，適合公開推進、完成重要的事，信心可以放出來。"],
+[32,"月亮","🌙","8♥","感受、名聲、直覺","感受與直覺敏銳，也與名聲、被看見有關；留意情緒訊號，但別只憑感覺做重大決定。"],
+[33,"鑰匙","🗝️","8♦","解答、關鍵、確定","關鍵的解答就在手邊，事情有確定的解法；找到那把鑰匙，門就能打開。"],
+[34,"魚","🐟","K♦","金錢、流動、生意","金錢與資源的流動是主題，適合談生意、理財；讓流動順暢，別讓它停滯。"],
+[35,"錨","⚓","9♠","穩定、堅持、工作落點","穩定與堅持：事情需要定錨，適合長期投入、守住崗位；也提醒別被綁死在原地。"],
+[36,"十字架","✝️","6♣","負擔、責任、課題","一份責任或課題壓在肩上，躲不掉但可以分段承擔；先分清哪些是你的、哪些不是。"]
+];
+var SPREADS={
+ three:{label:"三張牌陣",desc:"三張牌依序看情境、行動與結果，雷諾曼的讀法重在相鄰組合。",positions:["情境","行動","結果"]},
+ nine:{label:"九宮格",desc:"九張牌排成 3×3，中心是核心；上下左右與對角都可連著讀。",positions:["左上","上","右上","左","核心","右","左下","下","右下"]}
+};
+var currentSpread="three";
+var lastDraw=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function randInt(n){
+ if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
+ return Math.floor(Math.random()*n);
+}
+function drawCards(count){
+ var pool=CARDS.map(function(_,i){return i;});
+ var picked=[];
+ for(var k=0;k<count;k++){picked.push(pool.splice(randInt(pool.length),1)[0]);}
+ return picked;
+}
+/* 相鄰組合判讀：左牌為主題、右牌為修飾（本站自撰規則） */
+function pairText(a,b){
+ var A=CARDS[a],B=CARDS[b];
+ return A[1]+"＋"+B[1]+"：以「"+A[4].split("、")[0]+"」為主題，受到「"+B[4].split("、")[0]+"」的修飾——"+A[5].split("；")[0]+"，同時留意"+B[4]+"這一面。";
+}
+function pairsOf(spread,picked){
+ var pairs=[];
+ if(spread==="three"){pairs=[[0,1],[1,2]];}
+ else{pairs=[[3,4],[4,5],[1,4],[4,7],[0,4],[4,8],[2,4],[4,6]];}
+ return pairs.map(function(pr){return pairText(picked[pr[0]],picked[pr[1]]);});
+}
+function renderResult(){
+ var box=$("result");
+ if(!lastDraw){box.innerHTML="";return;}
+ var spread=SPREADS[lastDraw.spread];
+ var html='<div class="board '+lastDraw.spread+'">';
+ lastDraw.picked.forEach(function(idx,i){
+  var c=CARDS[idx];
+  html+='<div class="slot hidden" data-i="'+i+'"><div class="pos">'+esc(spread.positions[i])+'</div>'
+   +'<div class="face" role="button" tabindex="0" aria-label="翻開第 '+(i+1)+' 張牌">'
+   +'<div class="num">No.'+c[0]+'</div><div class="icon">'+c[2]+'</div>'
+   +'<div class="cname">'+esc(c[1])+'</div><div class="pcard">'+esc(c[3])+'</div>'
+   +'</div></div>';
+ });
+ html+='</div><p class="note" style="text-align:center">點牌逐一翻開，或<button type="button" class="small secondary" id="flipAll">全部翻開</button></p><div id="readings"></div>';
+ box.innerHTML=html;
+ var slots=box.querySelectorAll(".slot");
+ slots.forEach(function(st){
+  var face=st.querySelector(".face");
+  face.addEventListener("click",function(){flip(st);});
+  face.addEventListener("keydown",function(ev){
+   if(ev.key==="Enter"||ev.key===" "||ev.key==="Spacebar"){ev.preventDefault();flip(st);}
+  });
+ });
+ $("flipAll").addEventListener("click",function(){slots.forEach(flip);});
+}
+function flip(st){
+ if(!st.classList.contains("hidden"))return;
+ st.classList.remove("hidden");
+ var i=Number(st.getAttribute("data-i")),c=CARDS[lastDraw.picked[i]];
+ var face=st.querySelector(".face");
+ if(face)face.setAttribute("aria-label",SPREADS[lastDraw.spread].positions[i]+"："+c[1]+"（No."+c[0]+"，"+c[3]+"）");
+ var all=[].every.call(document.querySelectorAll(".slot"),function(s){return !s.classList.contains("hidden");});
+ if(all&&lastDraw&&!lastDraw.saved){lastDraw.saved=true;lastDraw.saveFailed=!saveRecord();renderReadings();}
+}
+function renderReadings(){
+ var spread=SPREADS[lastDraw.spread];
+ var html=lastDraw.saveFailed?'<p class="note" role="alert" style="color:var(--cinnabar)">這次沒有存成功，這個瀏覽器目前無法儲存紀錄。需要留底的話，請用下方的「複製給 AI 解析」。</p>':"";
+ lastDraw.picked.forEach(function(idx,i){
+  var c=CARDS[idx];
+  html+='<div class="reading"><h3>'+esc(spread.positions[i])+'：'+c[2]+' '+esc(c[1])+'（No.'+c[0]+'，'+esc(c[3])+'）</h3>'
+   +'<p class="kw">關鍵詞：'+esc(c[4])+'</p><p>'+esc(c[5])+'</p></div>';
+ });
+ html+='<div class="reading"><h3>相鄰組合</h3>'+pairsOf(lastDraw.spread,lastDraw.picked).map(function(t){return '<p>'+esc(t)+'</p>';}).join("")+'</div>';
+ html+='<div class="reading"><h3>整體摘要</h3><p>'+esc(summaryText())+'</p></div>';
+ html+='<button type="button" id="copyBtn">複製給 AI 解析</button><div id="copyBox"></div>';
+ $("readings").innerHTML=html;
+ $("copyBtn").addEventListener("click",copyForAI);
+}
+function summaryText(){
+ var names=lastDraw.picked.map(function(idx){return CARDS[idx][1];}).join("、");
+ var s="這組牌（"+names+"）";
+ if(lastDraw.spread==="three")s+="從情境走到結果：先看清現在的局面，行動那張是你能著力的地方，結果隨行動調整、不是定局。";
+ else s+="以核心牌「"+CARDS[lastDraw.picked[4]][1]+"」為中心向外看：周圍八張是它牽動的面向，先處理與核心相鄰、最有感的那幾張。";
+ s+="以上為象徵性詮釋，娛樂參考。";
+ return s;
+}
+function copyText(){
+ var spread=SPREADS[lastDraw.spread];
+ var lines=["請依雷諾曼（Petit Lenormand）36 張系統解讀以下抽牌結果（象徵性詮釋、娛樂參考，請勿斷言命運；雷諾曼不分正逆位，重相鄰組合，不要混用塔羅或 Sibilla 牌義）："];
+ lines.push("牌陣："+spread.label+"（"+spread.positions.join("／")+"）");
+ if(lastDraw.question)lines.push("問題："+lastDraw.question);
+ lastDraw.picked.forEach(function(idx,i){
+  var c=CARDS[idx];
+  lines.push(spread.positions[i]+"：No."+c[0]+" "+c[1]+"（"+c[3]+"，關鍵詞："+c[4]+"）");
+ });
+ lines.push("請逐一說明每個位置的牌，並解讀相鄰牌的組合，最後給整體串連與可以自己想一想的問題。");
+ return lines.join("\n");
+}
+function copyForAI(){
+ var text=copyText();
+ function fallback(){
+  $("copyBox").innerHTML='<p class="note">自動複製失敗，請手動複製下面整段：</p><textarea readonly>'+esc(text)+'</textarea>';
+  var ta=$("copyBox").querySelector("textarea");ta.focus();ta.select();
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){
+   $("copyBox").innerHTML='<p class="note">已複製，貼給 AI 即可。</p>';
+  },fallback);
+ }else fallback();
+}
+var LS_KEY="lenormand-records";
+function validRecord(rec){
+ return rec&&typeof rec==="object"&&typeof rec.t==="number"&&SPREADS[rec.spread]&&Array.isArray(rec.picked)
+  &&rec.picked.length===SPREADS[rec.spread].positions.length
+  &&rec.picked.every(function(idx){return CARDS[idx];});
+}
+function loadRecords(){
+ try{
+  var a=JSON.parse(localStorage.getItem(LS_KEY)||"[]");
+  if(!Array.isArray(a))return[];
+  var ok=a.filter(validRecord);
+  if(ok.length<a.length&&window.RecordGuard)RecordGuard.backup();
+  return ok;
+ }catch(e){return[];}
+}
+function saveRecord(){
+ var recs=loadRecords(),ok=true;
+ recs.unshift({t:Date.now(),spread:lastDraw.spread,question:lastDraw.question,picked:lastDraw.picked.slice()});
+ try{localStorage.setItem(LS_KEY,JSON.stringify(recs.slice(0,100)));}catch(e){ok=false;}
+ renderRecords();
+ return ok;
+}
+function renderRecords(){
+ var recs=loadRecords(),box=$("records");
+ if(!recs.length){box.innerHTML='<p class="note">尚無紀錄。抽牌並全部翻開後會自動存到這台瀏覽器的本機儲存。</p>';return;}
+ box.innerHTML=recs.map(function(rec,i){
+  var d=new Date(rec.t);
+  var names=rec.picked.map(function(idx){return CARDS[idx][1];}).join("、");
+  return '<div class="rec"><div class="meta"><strong>'+esc(SPREADS[rec.spread].label)+'</strong> '+esc(names)
+   +'<br><span class="note">'+d.toLocaleString("zh-TW")+(rec.question?"｜"+esc(rec.question):"")+'</span></div>'
+   +'<button type="button" class="small secondary" data-del="'+i+'">刪除</button></div>';
+ }).join("");
+ box.querySelectorAll("[data-del]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   var recs2=loadRecords();recs2.splice(Number(btn.getAttribute("data-del")),1);
+   try{localStorage.setItem(LS_KEY,JSON.stringify(recs2));}catch(e){}
+   renderRecords();
+  });
+ });
+}
+function renderGuide(){
+ $("guide").innerHTML=CARDS.map(function(c,i){
+  return '<button type="button" class="gcell" data-card="'+i+'"><div class="icon">'+c[2]+'</div>'
+   +'<div class="cname">No.'+c[0]+' '+esc(c[1])+'</div><div class="meta">'+esc(c[3])+'｜'+esc(c[4])+'</div></button>';
+ }).join("");
+ $("guide").querySelectorAll("[data-card]").forEach(function(cell){
+  cell.addEventListener("click",function(){showGuide(Number(cell.getAttribute("data-card")));});
+ });
+}
+function showGuide(i){
+ var c=CARDS[i];
+ $("guideDetail").innerHTML='<div class="reading"><h3>'+c[2]+' No.'+c[0]+' '+esc(c[1])+'（'+esc(c[3])+'）</h3>'
+  +'<p class="kw">關鍵詞：'+esc(c[4])+'</p><p>'+esc(c[5])+'</p></div>';
+}
+function setSpread(key){
+ currentSpread=key;
+ document.querySelectorAll("#spreadMode button").forEach(function(b){
+  b.classList.toggle("on",b.getAttribute("data-spread")===key);
+ });
+ $("spreadDesc").textContent=SPREADS[key].desc+"位置："+SPREADS[key].positions.join("、")+"。";
+}
+document.querySelectorAll("#spreadMode button").forEach(function(b){
+ b.addEventListener("click",function(){setSpread(b.getAttribute("data-spread"));});
+});
+$("drawBtn").addEventListener("click",function(){
+ lastDraw={spread:currentSpread,question:$("question").value.trim(),
+  picked:drawCards(SPREADS[currentSpread].positions.length)};
+ renderResult();
+});
+setSpread("three");
+renderGuide();
+renderRecords();
+</script>
+</body>
+</html>
