@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { openPage, counter } = require('../../data/tests/mini-dom.js');
 const { eq, done } = counter();
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const natalSrc = html.match(/var NatalCore=[\s\S]*?\n\}\)\(\);\n/)[0];
 const NatalCore = eval(natalSrc.replace('var NatalCore=', ''));
 const transitSrc = html.match(/var TransitCore=[\s\S]*?\n\}\)\(\);\n/)[0];

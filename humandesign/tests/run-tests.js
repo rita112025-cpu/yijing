@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { openPage, counter } = require('../../data/tests/mini-dom.js');
 const { eq, done } = counter();
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const coreSrc = html.match(/var HDCore=[\s\S]*?module\.exports=HDCore;\n/)[0];
 const HD = eval(coreSrc.replace('module.exports=HDCore', 'HDCore'));
 

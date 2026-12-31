@@ -5,10 +5,10 @@ const C = require('../cards.js'), E = require('../engine.js'), A = require('../a
 let pass = 0, fail = 0;
 const t = (n, ok, x = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x ? '｜' + x : '')); };
 const uniq = a => new Set(a).size === a.length;
-const raw = fs.readFileSync(path.join(__dirname, 'la-vera-sibilla-52-cards.csv'), 'utf8');
+const raw = fs.readFileSync(path.join(__dirname, 'la-vera-sibilla-52-cards.csv'), 'utf8').replace(/\r\n/g, '\n');
 const sha = crypto_.createHash('sha256').update(raw).digest('hex');
 t('CSV 副本雜湊值與 tarot repo 記錄相同', sha === 'cdbdeb8fb7cf64df1978d902532b369e02abb9fe173b784164a7b21324d236b3', sha.slice(0, 12));
-if (process.argv[2]) t('CSV 副本與指定檔案逐位元相同', fs.readFileSync(process.argv[2], 'utf8') === raw);
+if (process.argv[2]) t('CSV 副本與指定檔案逐位元相同', fs.readFileSync(process.argv[2], 'utf8').replace(/\r\n/g, '\n') === raw);
 const rows = raw.trim().split(/\r?\n/).slice(1).map(l => l.split(','));
 const SYM = { Hearts: '♥', Clubs: '♣', Spades: '♠', Diamonds: '♦' }, SHOW = { 11: 'J', 12: 'Q', 13: 'K' };
 const bad = rows.filter((r, i) => { const c = C[i], s = C.SUITS.find(s => s.key === c.suit);
