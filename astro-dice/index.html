@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>占星骰子</title>
+<meta name="description" content="占星骰子：寫下想問的事，擲出行星、星座、宮位三顆十二面骰，合成一段對照問題的白話解讀。不需要生日。象徵性詮釋，文化參考。">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{--paper:#E9ECE3;--ink:#1B2320;--ink-soft:#55615B;--indigo:#3B4E66;--cinnabar:#A93428;--rule:#C3CABB;--card:#F4F6EF;--serif:"Songti TC","Noto Serif TC","PMingLiU",serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);color-scheme:light;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+.wrap{width:100%;max-width:680px;padding:32px 24px 72px}
+@media(max-width:480px){.wrap{padding:24px 16px 64px}}
+a{color:var(--indigo)}a.back{text-decoration:none;font-size:15px}
+header{border-bottom:1px solid var(--rule);padding-bottom:14px;margin:8px 0 18px}
+h1{font-family:var(--serif);font-size:38px;line-height:1.25;letter-spacing:.12em;margin:4px 0}
+h2{font-family:var(--serif);font-size:22px;letter-spacing:.06em;margin:0 0 8px}
+h3{font-size:17px;margin:20px 0 4px}
+p{margin:0 0 8px;overflow-wrap:anywhere}
+.sub,.note{color:var(--ink-soft)}.sub{margin:0}.note{font-size:14px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:16px 0}
+label,legend{display:block;font-size:15px;color:var(--ink-soft);margin:10px 0 4px;padding:0}
+input[type=text],select,textarea{width:100%;min-height:44px;padding:9px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+input:disabled,select:disabled{background:#ECEFE6;color:var(--ink);opacity:1}
+fieldset{border:0;margin:14px 0 0;padding:0}
+.keep{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;color:var(--ink)}
+.keep{font-size:15px}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--indigo)}
+button{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:8px;min-height:44px;padding:8px 18px;font:inherit;font-size:16px;cursor:pointer;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:var(--indigo)}
+button.chip{display:block;width:100%;text-align:left;background:#fff;color:var(--indigo);border-color:var(--rule);margin:6px 0 0;padding:8px 12px}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--indigo);color:#fff}
+:focus-visible{outline:3px solid var(--cinnabar);outline-offset:2px}
+[hidden]{display:none!important}
+.hint{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:10px 0 0;background:#FBFCF7}
+.hint p{margin:0}
+.err{color:var(--cinnabar);font-size:15px;margin:0}.err:empty{display:none}
+.warn{border:1px solid var(--cinnabar);border-radius:8px;padding:10px 12px;margin:12px 0;background:#FFF8F0}
+/* 擲骰的星盤布 */
+.stage{position:relative;margin:16px 0;border-radius:12px;overflow:hidden;background:#2A4DB0;color:#fff}
+.stage svg{display:block;width:100%;height:auto;font-family:Georgia,"Times New Roman",serif;font-weight:700}
+.labs{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:-6px 0 0;padding:0;list-style:none;position:relative}
+.labs li{margin:0}
+.labs small{display:block;font-size:14px;color:#D5DEFA;line-height:1.4}
+.labs b{display:block;font-size:19px;line-height:1.4;min-height:1.4em}
+.bar{padding:14px 18px 20px;text-align:center}
+.bar p{margin:0 0 2px}
+#say{font-family:var(--serif);font-size:24px;line-height:1.35;letter-spacing:.04em}
+#say2{color:#D5DEFA}
+#rollBtn,#nextBtn{background:#FFD354;border-color:#FFD354;color:#2B1C00;font-size:19px;font-weight:600;min-height:54px;min-width:190px;max-width:100%;margin:12px 0 0;letter-spacing:.08em}
+#rollBtn:focus-visible,#nextBtn:focus-visible{outline-color:#fff}
+#rHead{font-family:var(--serif);font-size:28px;line-height:1.45;letter-spacing:.04em;margin:0 0 12px;text-wrap:pretty}#rHead span{display:inline-block}
+@media(max-width:480px){#rHead{font-size:25px}}
+#rMain,#rWhere{font-size:18px}
+#rThink{font-family:var(--serif);font-size:20px;line-height:1.6}
+.faces{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px}
+.faces li{display:flex;gap:10px;align-items:center;margin:0}
+.faces strong,.faces li div span{display:block;line-height:1.45}
+.faces li div span{font-size:14px;color:var(--ink-soft)}
+#rDice{grid-template-columns:1fr}
+@media(min-width:600px){#rDice{grid-template-columns:repeat(3,1fr)}}
+ol,ul.plain{padding-left:1.4em;margin:4px 0 8px}li{margin:2px 0;overflow-wrap:anywhere}
+textarea{height:170px;font-size:15px}
+dl{margin:0}dt{font-weight:600;border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}dt:first-child{border:0;margin:0;padding:0}dd{margin:0}
+.rec{border-top:1px solid var(--rule);padding:12px 0}.rec:first-child{border:0}
+.rec p{margin:0 0 4px}
+.rec button{min-height:40px;padding:4px 14px;font-size:15px;margin-top:6px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:var(--serif);font-size:20px;letter-spacing:.04em}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";font-family:inherit;margin-right:8px;color:var(--cinnabar)}
+details[open] summary::before{content:"－"}
+details.card{padding:8px 18px}details.card>div{padding-bottom:12px}
+.ic{flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 21px Georgia,serif}
+.ic svg{width:30px;height:30px;display:block}
+.d0{background:#FFD354;color:#3A2200}.d1{background:#C63A2A;color:#fff}.d2{background:#fff;color:#1D3A8F;box-shadow:inset 0 0 0 1.5px #1D3A8F}
+footer{color:var(--ink-soft);font-size:14px;border-top:1px solid var(--rule);margin-top:28px;padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" id="back" href="../">← 回命理工具主站</a>
+<header>
+<h1>占星骰子</h1>
+<p class="sub">寫下一件想問的事，擲三顆骰子，看現在的重點是什麼、可以怎麼做、從哪裡著手。</p>
+</header>
+
+<main>
+<form class="card" id="form">
+<label for="q">想問的事</label>
+<input type="text" id="q" maxlength="120" autocomplete="off" placeholder="例：換工作之前，我最需要先看清楚什麼？">
+<div id="qHint" aria-live="polite"></div>
+<label for="cat">類別</label>
+<select id="cat"></select>
+<p class="note" style="margin:6px 0 0">類別會依你寫的字自動判斷，不對就改。擲完再改，解讀也會跟著變。</p>
+</form>
+<div id="stop" class="warn" role="alert" hidden></div>
+
+<div class="stage">
+<svg viewBox="0 0 480 236" role="img" aria-label="行星、星座、宮位三顆十二面骰子">
+<g transform="translate(240 150)" fill="none" stroke="#fff" stroke-width="1.5" opacity=".34"><ellipse rx="118" ry="99"/><ellipse rx="206" ry="173"/><ellipse rx="300" ry="252"/><path d="M114 26L290 65M83 70L212 178M31 96L78 243M-31 96L-78 243M-83 70L-212 178M-114 26L-290 65M-114 -26L-290 -65M-83 -70L-212 -178M-31 -96L-78 -243M31 -96L78 -243M83 -70L212 -178M114 -26L290 -65"/><path d="M206.0 0.0L212.0 0.0M205.2 15.1L211.2 15.5M202.9 30.0L208.8 30.9M199.0 44.8L210.6 47.4M193.6 59.2L199.2 60.9M186.7 73.1L192.1 75.3M178.4 86.5L183.6 89.0M168.7 99.3L173.7 102.1M157.8 111.2L162.4 114.5M145.7 122.4L154.1 129.5M132.4 132.6L136.3 136.4M118.2 141.7L121.6 145.9M103.0 149.9L106.0 154.2M87.1 156.8L89.6 161.4M70.5 162.6L72.5 167.3M53.3 167.1L56.4 176.9M35.8 170.4L36.8 175.4M18.0 172.4L18.5 177.4M0.0 173.0L0.0 178.1M-18.0 172.4L-18.5 177.4M-35.8 170.4L-36.8 175.4M-53.3 167.1L-56.4 176.9M-70.5 162.6L-72.5 167.3M-87.1 156.8L-89.6 161.4M-103.0 149.9L-106.0 154.2M-118.2 141.7L-121.6 145.9M-132.4 132.6L-136.3 136.4M-145.7 122.4L-154.1 129.5M-157.8 111.2L-162.4 114.5M-168.7 99.3L-173.7 102.1M-178.4 86.5L-183.6 89.0M-186.7 73.1L-192.1 75.3M-193.6 59.2L-199.2 60.9M-199.0 44.8L-210.6 47.4M-202.9 30.0L-208.8 30.9M-205.2 15.1L-211.2 15.5M-206.0 0.0L-212.0 0.0M-205.2 -15.1L-211.2 -15.5M-202.9 -30.0L-208.8 -30.9M-199.0 -44.8L-210.6 -47.4M-193.6 -59.2L-199.2 -60.9M-186.7 -73.1L-192.1 -75.3M-178.4 -86.5L-183.6 -89.0M-168.7 -99.3L-173.7 -102.1M-157.8 -111.2L-162.4 -114.5M-145.7 -122.4L-154.1 -129.5M-132.4 -132.6L-136.3 -136.4M-118.2 -141.7L-121.6 -145.9M-103.0 -149.9L-106.0 -154.2M-87.1 -156.8L-89.6 -161.4M-70.5 -162.6L-72.5 -167.3M-53.3 -167.1L-56.4 -176.9M-35.8 -170.4L-36.8 -175.4M-18.0 -172.4L-18.5 -177.4M-0.0 -173.0L-0.0 -178.1M18.0 -172.4L18.5 -177.4M35.8 -170.4L36.8 -175.4M53.3 -167.1L56.4 -176.9M70.5 -162.6L72.5 -167.3M87.1 -156.8L89.6 -161.4M103.0 -149.9L106.0 -154.2M118.2 -141.7L121.6 -145.9M132.4 -132.6L136.3 -136.4M145.7 -122.4L154.1 -129.5M157.8 -111.2L162.4 -114.5M168.7 -99.3L173.7 -102.1M178.4 -86.5L183.6 -89.0M186.7 -73.1L192.1 -75.3M193.6 -59.2L199.2 -60.9M199.0 -44.8L210.6 -47.4M202.9 -30.0L208.8 -30.9M205.2 -15.1L211.2 -15.5"/></g>
+<g id="dice"></g>
+</svg>
+<ul class="labs" aria-live="polite"><li><small>行星骰</small><b id="lab0"></b></li><li><small>星座骰</small><b id="lab1"></b></li><li><small>宮位骰</small><b id="lab2"></b></li></ul>
+<div class="bar">
+<div role="status"><p id="say">想好要問的事</p><p id="say2">先在心裡說一遍，再擲</p></div>
+<button type="button" id="rollBtn">擲骰子</button><button type="button" id="nextBtn" hidden>問下一件事</button>
+</div>
+</div>
+
+<section class="card" id="result" tabindex="-1" aria-label="這次的解讀" hidden>
+<p id="rHead"></p>
+<p id="rAsk"></p>
+<div class="warn" id="rWarn" hidden></div>
+<p id="rMain"></p>
+<p id="rWhere"></p>
+<p id="rOver"></p>
+<ul class="faces" id="rDice"></ul>
+<h3>可以先做的一步</h3><p id="rStep"></p>
+<h3>留給自己的問題</h3><p id="rThink"></p>
+<button type="button" class="ghost" id="copyBtn">複製給 AI 解讀</button>
+<div id="copyBox" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>紀錄</h2>
+<label class="keep"><input type="checkbox" id="keep" checked>連同問題文字一起存</label>
+<p class="err" id="recErr" role="alert"></p>
+<div id="records"></div>
+</section>
+
+<details class="card"><summary>三顆骰子的 36 個面</summary><div>
+<h3>行星骰：現在的重點是什麼</h3><ul class="faces" id="faces0"></ul>
+<h3>星座骰：適合怎麼做</h3><ul class="faces" id="faces1"></ul>
+<h3>宮位骰：從哪裡著手</h3><ul class="faces" id="faces2"></ul>
+</div></details>
+
+<details class="card"><summary>怎麼問比較好</summary><div>
+<ol><li>一次問一件事，寫得越具體，解讀越好對照。</li><li>用「我可以怎麼做」、「我需要留意什麼」來問，不要問是或不是。</li><li>同一件事先看一次就好，等情況有變化再問。</li></ol>
+<p class="note">結果用瀏覽器的亂數決定，每顆骰子的 12 個面機會相同，三顆合起來有 1,728 種組合。動畫開始前結果就定了。</p>
+</div></details>
+
+<details class="card"><summary>各家說法不同，本頁怎麼選</summary><div><dl id="choices"></dl></div></details>
+
+<details class="card"><summary>資料來源</summary><div><ul class="plain" id="sources"></ul>
+<p class="note">查閱日期 2027-01-01。骰面和讀法依上列說明整理，解讀文字由本站自撰，不代表任何占星師的說法。</p></div></details>
+</main>
+
+<footer>
+<p>這是象徵性的解讀與文化參考，不是事實或預測，也無法用科學方法驗證。重大醫療、投資與法律決定，請另外請教專業人員。</p>
+<p>紀錄只存在這個瀏覽器，不會上傳。</p>
+</footer>
+</div>
+<script src="../data/record-guard.js" data-key="astro-dice-records" data-type="array"></script>
+<script src="text.js"></script>
+<script src="engine.js"></script>
+<script src="dice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
