@@ -38,6 +38,7 @@ const top = (p, k) => { let best = -1, v = -1; for (let i = 0; i < 12; i++) { if
   const f = s => AD.form(s);
   eq('問法判斷', ['', Q, '我該不該換工作', '我考得過嗎', '我要留在原公司還是換工作？', '他還是會回來嗎', '我什麼時候會加薪', '主管在想什麼', '他是不是喜歡我', '今年運勢如何'].map(f), ['none', 'open', 'yes', 'yes', 'or', 'yes', 'when', 'mind', 'mind', 'broad']);
   eq('取出那件事', ['我該不該換工作', '這個月搬家可以嗎？', '我什麼時候會加薪', '要多久才會復合', '幾月搬家好'].map(AD.topic), ['我換工作', '這個月搬家', '我加薪', '復合', '搬家']);
+  eq('「該不該學…」歸到學習', ['我該不該學畫畫', '跟同學吵架了'].map(AD.guessCat), ['study', 'people']);
   const ex = Object.keys(CATS).flatMap(k => CATS[k].ex.map(s => [k, s]));
   eq('範例問題：不被挑毛病、會歸到自己的類別', ex.filter(([k, s]) => AD.hint(s, k, CATS) || AD.guessCat(s) !== k || AD.serious(s, '')), []);
   const go2 = ['我該不該換工作', '留下還是離開公司', '我什麼時候會加薪', '他是不是喜歡我', '今年運勢如何', '我可以相信他嗎'].flatMap(s => AD.hint(s, 'other', CATS).go);
