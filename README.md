@@ -1,6 +1,6 @@
 # 命理工具主站
 
-主站入口（GitHub Pages 首頁 `index.html`），連結本站二十三個純前端工具：
+主站入口（GitHub Pages 首頁 `index.html`），連結本站二十六個純前端工具：
 
 - 易經占卜（金錢卦・梅花易數・時間取卦）：本站 `divination/`
 - 八字命盤：本站 `bazi/`
@@ -25,6 +25,9 @@
 - 擲杯問事（聖筊・笑筊・陰筊）：本站 `jiaobei/`
 - 人類圖：本站 `humandesign/`
 - 牌陣紀錄（Thoth 塔羅・雷諾曼）：本站 `spread-journal/`
+- 行運占星：本站 `transit/`
+- 雷諾曼 36 張：本站 `lenormand/`
+- 占星骰子（行星・星座・宮位）：本站 `astro-dice/`
 
 內容為象徵性詮釋與文化參考，非事實或預測；紀錄存瀏覽器本機，不上傳。
 
